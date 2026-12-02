@@ -1,0 +1,59 @@
+[
+  {
+    "id": "marketing-ad-script",
+    "label": "Ad Script",
+    "open": "Left menu > Marketing > Ad Script",
+    "purpose": "A list of your ads with the script written for each one. Each ad is linked to its Meta page, campaign, ad set and ad.",
+    "who": "Super admin",
+    "caution": "Delete on a card removes that saved script. Only use it when you are sure.",
+    "steps": [
+      { "title": "Read the saved ads", "text": "Each card shows the ad name and the campaign, ad set and page it runs on. Press the three dots on a card to see its Concept, Angle, Format, Avatar, tags and the full Hook, Body and Footer.", "demo": { "label": "Show script", "kind": "button", "value": "⋯" } },
+      { "title": "Filter the list", "text": "Use the All campaigns and All ads dropdowns at the top to show only some ads.", "demo": { "label": "Campaign", "kind": "select", "value": "All campaigns" } },
+      { "title": "Create an ad: Meta details", "text": "Press + Create ad. In step 1, pick the Page, Campaign Name, Adset Name and Ad Name from Meta. Press + Add meta info if the same script runs on more than one ad.", "demo": { "label": "Create ad", "kind": "button", "value": "+ Create ad" } },
+      { "title": "Creative and script", "text": "In step 2, choose the Concept, Angle, Format and Avatar. In step 3, type tags (press Enter after each) and write the Hook, Body and Footer.", "demo": { "label": "Hook", "kind": "input", "value": "Is your sugar high even after tablets?" } },
+      { "title": "Review and save", "text": "Step 4 shows everything together. Press Save Ad. Use Edit on a card to change it later, and Customise options to change the Concept, Angle, Format and Avatar lists.", "demo": { "label": "Save Ad", "kind": "button", "value": "Save Ad" } }
+    ]
+  },
+  {
+    "id": "marketing-meta-campaigns",
+    "label": "Meta Campaigns",
+    "open": "Left menu > Marketing > Meta Campaigns",
+    "purpose": "Tells the system which Meta campaigns belong to which funnel. Spend and CPL for a funnel only count the campaigns picked here.",
+    "who": "Super admin",
+    "caution": "Changing a funnel's list changes the spend, CPL and ROAS shown for that funnel on other pages.",
+    "steps": [
+      { "title": "Read the funnel cards", "text": "There is one card per funnel (and one for Pennovate). It shows how many campaigns are picked and their names. A green dot means the campaign is running now.", "demo": { "label": "199 - MHS", "kind": "stat", "value": "2 campaigns" } },
+      { "title": "Edit a funnel", "text": "Press Edit on a card. Every Meta campaign is listed, with the picked ones at the top. Press Refresh if a new campaign is missing.", "demo": { "label": "Edit", "kind": "button", "value": "Edit" } },
+      { "title": "Tick campaigns", "text": "Type in Search campaigns to find one, then tick or untick its box.", "demo": { "label": "Search campaigns", "kind": "input", "value": "Joint" } },
+      { "title": "Press Update", "text": "Press Update to save. Press Back without saving and it asks if you want to Update, Wait or Discard.", "demo": { "label": "Update", "kind": "button", "value": "Update" } }
+    ]
+  },
+  {
+    "id": "marketing-comparing",
+    "label": "Comparing",
+    "open": "Left menu > Marketing > Comparing",
+    "purpose": "Puts every funnel side by side for the same dates: spend, CPL, online and offline paid, leads, appointments, show-ups and conversions.",
+    "who": "Super admin, and managers who were given the Marketing page",
+    "caution": "This page only shows numbers. Hiding a column or row only changes your own view.",
+    "steps": [
+      { "title": "Pick the dates", "text": "Use the date range at the top. The switch beside the table counts appointments by the appointment date instead of the booking day.", "demo": { "label": "Date range", "kind": "select", "value": "Last 7 days" } },
+      { "title": "Read the table", "text": "Each column is a funnel and Total adds them up. CPL is spend divided by online paid. The % rows show how many leads, appointments and show-ups became paid.", "demo": { "label": "CPL", "kind": "stat", "value": "₹442" } },
+      { "title": "Open the leads", "text": "Click a number such as Paid or Total Leads to see the people behind it. Search by name or phone in the list.", "demo": { "label": "Paid", "kind": "stat", "value": "44" } },
+      { "title": "Hide or add columns", "text": "Press ⋮ next to CATEGORIES. Edit Columns or Edit Rows puts a minus on each one to hide it, then press Done. Add Columns or Add Row brings them back.", "demo": { "label": "Table options", "kind": "button", "value": "⋮" } }
+    ]
+  },
+  {
+    "id": "marketing-analytics",
+    "label": "Analytics",
+    "open": "Left menu > Marketing > Analytics",
+    "purpose": "The full picture of your ads: a funnel from link clicks to conversions, key numbers like CPL and ROAS, and a table of every ad.",
+    "who": "Super admin",
+    "caution": "This page only shows numbers. Changing a filter changes what you see, not the real data.",
+    "steps": [
+      { "title": "Set the filters", "text": "The top bar has the date range, funnels, campaigns and ads. It opens on the same dates as the Sales Board.", "demo": { "label": "Campaigns", "kind": "select", "value": "All campaigns" } },
+      { "title": "Read the funnel", "text": "The funnel shows Link Clicks, Landing Page Views, Total Leads, Payment Success and Conversions, with Spent beside it. PS, PF and OC narrow it to payment success, payment failed or order created.", "demo": { "label": "Spent", "kind": "stat", "value": "₹2,08,167" } },
+      { "title": "Open a KPI card", "text": "Click a card such as Cost Per Lead or ROAS to see how it is worked out and tips to improve it. CPL = spend ÷ payment success. ROAS = revenue the coaches entered ÷ (spend − ₹199 × payment success).", "demo": { "label": "ROAS", "kind": "stat", "value": "20.4" } },
+      { "title": "Use the ads table", "text": "One row per ad. Click a column title to sort, switch Ads to Adset or Campaign for totals, and search by name. Click an ad name to play it, or a number to see the leads behind it.", "demo": { "label": "View", "kind": "select", "value": "Ads" } }
+    ]
+  }
+]

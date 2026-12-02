@@ -1,0 +1,489 @@
+{
+ "role": "setter",
+ "intro": "This app is where you work your leads. Each lead is a person who may want a 1:1 consultation (a private call with a health coach). Your job is mostly to call leads, note down what happened, and fix a 1:1 appointment when they agree.",
+ "bigIdea": [
+  {
+   "title": "Call from the list",
+   "text": "Every lead has a Call button in its row, and the app places the call for you."
+  },
+  {
+   "title": "Fill the form after the call",
+   "text": "A form opens for each call, and you choose the result: 1:1 Booked, Not Booked, DNP or Call back."
+  },
+  {
+   "title": "Your numbers show on Dashboard",
+   "text": "Your cards and your monthly Appointments bar update as you save calls."
+  }
+ ],
+ "remember": "Closing a window or leaving a form half-filled is safe, because the app keeps your typing for a day, but once an appointment is fixed you cannot change its time yourself.",
+ "screens": [
+  {
+   "id": "dashboard",
+   "label": "Dashboard",
+   "open": "Left menu > Dashboard",
+   "purpose": "A quick picture of your work. It shows your number cards (including Efficiency: Show Up ÷ Assigned) and a leaderboard of setters.",
+   "who": "You (the setter) see your own numbers; the leaderboard shows other setters too.",
+   "caution": null,
+   "steps": [
+    {
+     "title": "Read the cards",
+     "text": "The six cards are Assigned, Untouched, Call Back, Not Picked, Not Booked and Booked, and each shows how many leads you have there.",
+     "demo": {
+      "label": "Assigned",
+      "kind": "stat",
+      "value": "24"
+     }
+    },
+    {
+     "title": "Check Untouched",
+     "text": "Untouched is the number of leads you have not called yet.",
+     "demo": {
+      "label": "Untouched",
+      "kind": "stat",
+      "value": "12"
+     }
+    },
+    {
+     "title": "Watch Booked",
+     "text": "Booked counts leads who have a 1:1 appointment fixed.",
+     "demo": {
+      "label": "Booked",
+      "kind": "stat",
+      "value": "7"
+     }
+    }
+   ]
+  },
+  {
+   "id": "assigned",
+   "label": "Assigned",
+   "open": "Left menu > Assigned",
+   "purpose": "Your main work list. It holds the leads waiting for you to call, and call backs that have come due appear at the top.",
+   "who": "You (the setter).",
+   "caution": "Do not press Call on a lead while another call is still on. The Call button stays grey until your first call is finished.",
+   "steps": [
+    {
+     "title": "Open the list",
+     "text": "Click Assigned in the left menu to see your leads with their Name, Phone and Registered time.",
+     "demo": {
+      "label": "Assigned",
+      "kind": "stat",
+      "value": "24"
+     }
+    },
+    {
+     "title": "Narrow by date",
+     "text": "Use the Registered date button to show leads by the day they signed up.",
+     "demo": {
+      "label": "Registered date",
+      "kind": "button",
+      "value": "This week"
+     }
+    },
+    {
+     "title": "Narrow by assigned day",
+     "text": "Use the Assigned date button to show leads by the day they were given to you.",
+     "demo": {
+      "label": "Assigned date",
+      "kind": "button",
+      "value": "Today"
+     }
+    },
+    {
+     "title": "Move between pages",
+     "text": "When you have many leads, use Next and Prev at the bottom to move through them 50 at a time.",
+     "demo": {
+      "label": "Next →",
+      "kind": "button",
+      "value": "Next →"
+     }
+    },
+    {
+     "title": "When the list is empty",
+     "text": "If Assigned is empty but you have Not Picked leads, the app offers a button to call them now.",
+     "demo": {
+      "label": "OK — call Not Picked leads",
+      "kind": "button",
+      "value": "OK — call Not Picked leads"
+     }
+    }
+   ]
+  },
+  {
+   "id": "overall-leads",
+   "label": "Overall Leads",
+   "open": "Left menu > Overall Leads",
+   "purpose": "Every lead that was ever given to you, in one list, with filters so you can find one quickly.",
+   "who": "You (the setter).",
+   "caution": null,
+   "steps": [
+    {
+     "title": "Search",
+     "text": "Type a name or number in the search box to find a lead.",
+     "demo": {
+      "label": "Search name or number…",
+      "kind": "input",
+      "value": "Asha 98xxxxxx01"
+     }
+    },
+    {
+     "title": "Filter by status",
+     "text": "The status filter lets you tick Untouched, Call Back, Not Picked, Not Booked or Booked.",
+     "demo": {
+      "label": "All statuses",
+      "kind": "select",
+      "value": "Call Back"
+     }
+    },
+    {
+     "title": "Filter by payment",
+     "text": "The payment filter shows Payment success, Payment failed or Order created.",
+     "demo": {
+      "label": "All payments",
+      "kind": "select",
+      "value": "Payment success"
+     }
+    },
+    {
+     "title": "Filter by show-up",
+     "text": "The show-up filter shows Booked, Showed up or Not showed up for the 1:1 call.",
+     "demo": {
+      "label": "All show-ups",
+      "kind": "select",
+      "value": "Showed up"
+     }
+    },
+    {
+     "title": "Read the columns",
+     "text": "Show Up tells you if the lead attended their 1:1, and Completed shows when you last updated the lead.",
+     "demo": {
+      "label": "Show Up",
+      "kind": "stat",
+      "value": "Booked"
+     }
+    }
+   ]
+  },
+  {
+   "id": "call-a-lead",
+   "label": "Calling a lead",
+   "open": "Left menu > Assigned (or Overall Leads) > Call button in the lead's row",
+   "purpose": "This is how you start a call. The app rings your phone line first, then connects the lead.",
+   "who": "You (the setter).",
+   "caution": "Your softphone (the calling app on your computer) must be ready first, or your line will not ring.",
+   "steps": [
+    {
+     "title": "Press Call",
+     "text": "Click the Call button in the row of the lead you want.",
+     "demo": {
+      "label": "Call",
+      "kind": "button",
+      "value": "Call"
+     }
+    },
+    {
+     "title": "Confirm your softphone",
+     "text": "If the app asks Is your softphone / extension on?, click Yes, I'm ready — start.",
+     "demo": {
+      "label": "Yes, I'm ready — start",
+      "kind": "button",
+      "value": "Yes, I'm ready — start"
+     }
+    },
+    {
+     "title": "Pick up your line",
+     "text": "Answer your own phone first, and the lead is connected after that.",
+     "demo": {
+      "label": "Your line ringing",
+      "kind": "stat",
+      "value": "Ringing"
+     }
+    },
+    {
+     "title": "Talk to the lead",
+     "text": "When the lead answers, the form shows that the customer is on the call. You can fill in the form while you talk.",
+     "demo": {
+      "label": "Customer ringing",
+      "kind": "stat",
+      "value": "On call"
+     }
+    }
+   ]
+  },
+  {
+   "id": "call-form",
+   "label": "Fill up call details",
+   "open": "Opens by itself after you call a lead",
+   "purpose": "The form where you save what happened. You choose a result and write remarks. Saving it moves the lead to the right place.",
+   "who": "You (the setter).",
+   "caution": "Remarks is required for every result except DNP. If you close the form in the middle of a call, the lead may be saved as Incomplete.",
+   "steps": [
+    {
+     "title": "Check the name",
+     "text": "Confirm the lead's Name. The phone number is shown but cannot be changed.",
+     "demo": {
+      "label": "1. Name *",
+      "kind": "input",
+      "value": "Asha Kumar"
+     }
+    },
+    {
+     "title": "Fill the health details",
+     "text": "Pick Sugar Level, Age, Gender and Professional from the small buttons, and choose a Location from the list.",
+     "demo": {
+      "label": "Sugar Level *",
+      "kind": "select",
+      "value": "160-200"
+     }
+    },
+    {
+     "title": "Write your remarks",
+     "text": "Write what was said in Remarks. The app will not save without it, except for DNP.",
+     "demo": {
+      "label": "Remarks *",
+      "kind": "input",
+      "value": "Wants evening slot, asked about fees"
+     }
+    },
+    {
+     "title": "Pick the call result",
+     "text": "Under Call Status click 1:1 Booked, Not Booked, DNP or Call back.",
+     "demo": {
+      "label": "1:1 Booked",
+      "kind": "button",
+      "value": "1:1 Booked"
+     }
+    },
+    {
+     "title": "Save",
+     "text": "Click Complete Call. For Not Booked the button says Save (Not Booked), and for Call back it says Save call back.",
+     "demo": {
+      "label": "Complete Call",
+      "kind": "button",
+      "value": "Complete Call"
+     }
+    }
+   ]
+  },
+  {
+   "id": "fix-appointment",
+   "label": "Fixing an appointment",
+   "open": "Fill up call details > 1:1 Booked",
+   "purpose": "When the lead agrees, you pick the date and time slot of the 1:1 consultation in the same form.",
+   "who": "You (the setter).",
+   "caution": "Once an appointment is fixed, the field is locked and you cannot change the time yourself. If an hour is full, the app tells you and you must choose another time.",
+   "steps": [
+    {
+     "title": "Choose 1:1 Booked",
+     "text": "Click 1:1 Booked under Call Status.",
+     "demo": {
+      "label": "1:1 Booked",
+      "kind": "button",
+      "value": "1:1 Booked"
+     }
+    },
+    {
+     "title": "Pick the slot",
+     "text": "Click Appt Date & Time and choose a date and a slot.",
+     "demo": {
+      "label": "Appt Date & Time",
+      "kind": "select",
+      "value": "12 Jul 2026, 10:00 AM"
+     }
+    },
+    {
+     "title": "Fill the rest",
+     "text": "For 1:1 Booked, Name, Sugar Level, Age, Gender, Professional, Location, Appt Date & Time and Remarks are all required.",
+     "demo": {
+      "label": "Location *",
+      "kind": "select",
+      "value": "Chennai"
+     }
+    },
+    {
+     "title": "If the hour is full",
+     "text": "A message says that hour already has the maximum appointments. Nothing is saved, so pick another time and save again.",
+     "demo": {
+      "label": "Appt Date & Time",
+      "kind": "select",
+      "value": "12 Jul 2026, 11:00 AM"
+     }
+    },
+    {
+     "title": "Edit later if needed",
+     "text": "Use the pencil icon (Edit call details) in a lead's row to open the same form again with your old answers.",
+     "demo": {
+      "label": "Edit call details",
+      "kind": "button",
+      "value": "Edit call details"
+     }
+    }
+   ]
+  },
+  {
+   "id": "not-reached",
+   "label": "Call back and Not Picked",
+   "open": "Fill up call details > Call back or DNP",
+   "purpose": "Use these when the lead did not agree yet or did not pick up. The lead then waits in the right list.",
+   "who": "You (the setter).",
+   "caution": "For Call back you must pick a future date and time. A date in the past will not save.",
+   "steps": [
+    {
+     "title": "Choose Call back",
+     "text": "Click Call back, then choose the time in Call back on. When that time arrives, the lead returns to the top of Assigned.",
+     "demo": {
+      "label": "Call back on *",
+      "kind": "select",
+      "value": "15 Jul 2026, 04:00 PM"
+     }
+    },
+    {
+     "title": "Save the call back",
+     "text": "Click Save call back to finish.",
+     "demo": {
+      "label": "Save call back",
+      "kind": "button",
+      "value": "Save call back"
+     }
+    },
+    {
+     "title": "Lead did not pick",
+     "text": "Click DNP (it means the customer did not pick up). The first click calls the same lead again.",
+     "demo": {
+      "label": "DNP",
+      "kind": "button",
+      "value": "DNP"
+     }
+    },
+    {
+     "title": "Give a reason",
+     "text": "On the second DNP, choose a reason such as DNP, not reachable, out of service or switch off, then click Save DNP.",
+     "demo": {
+      "label": "Why couldn’t you reach them?",
+      "kind": "select",
+      "value": "switch off"
+     }
+    },
+    {
+     "title": "Not interested",
+     "text": "Choose Not Booked and pick a Reason such as not interested, wrong number or already paid, then click Save (Not Booked).",
+     "demo": {
+      "label": "Reason *",
+      "kind": "select",
+      "value": "not interested"
+     }
+    }
+   ]
+  },
+  {
+   "id": "leave-details",
+   "label": "Leave Details",
+   "open": "Left menu > Leave Details",
+   "purpose": "Ask for time off and watch your manager's answer.",
+   "who": "You (the setter).",
+   "caution": "Send the request before the leave day, so your manager can answer in time.",
+   "steps": [
+    {
+     "title": "Start a request",
+     "text": "Click + Add leave to open the small form.",
+     "demo": {
+      "label": "+ Add leave",
+      "kind": "button",
+      "value": "+ Add leave"
+     }
+    },
+    {
+     "title": "Choose the type",
+     "text": "In Leave type pick 2 hrs, Half day or Full day.",
+     "demo": {
+      "label": "Leave type",
+      "kind": "select",
+      "value": "Full day"
+     }
+    },
+    {
+     "title": "Pick the date",
+     "text": "Choose the Dates (a range for a full day) or the Date for shorter leave.",
+     "demo": {
+      "label": "Dates",
+      "kind": "input",
+      "value": "14 Jul → 15 Jul"
+     }
+    },
+    {
+     "title": "Add a reason",
+     "text": "Reason is optional. A short line helps your manager.",
+     "demo": {
+      "label": "Reason (optional)",
+      "kind": "input",
+      "value": "Family function"
+     }
+    },
+    {
+     "title": "Send and track",
+     "text": "Click Request leave. It shows as Requested, then changes to Accepted or Denied.",
+     "demo": {
+      "label": "Request leave",
+      "kind": "button",
+      "value": "Request leave"
+     }
+    }
+   ]
+  },
+  {
+   "id": "notifications",
+   "label": "Notifications",
+   "open": "Left menu > Notifications",
+   "purpose": "One inbox for updates about your leave requests and your leads.",
+   "who": "You (the setter). An admin can hide this page.",
+   "caution": null,
+   "steps": [
+    {
+     "title": "See the red badge",
+     "text": "A number beside Notifications in the left menu shows how many new items you have.",
+     "demo": {
+      "label": "Notifications",
+      "kind": "stat",
+      "value": "3"
+     }
+    },
+    {
+     "title": "Filter the list",
+     "text": "Use the buttons All, Target alerts or Leave to show only what you need.",
+     "demo": {
+      "label": "Target alerts",
+      "kind": "button",
+      "value": "Target alerts"
+     }
+    },
+    {
+     "title": "Read an item",
+     "text": "Each item has a title such as Leave accepted, Leave denied or Below target, with details underneath.",
+     "demo": {
+      "label": "Leave accepted",
+      "kind": "stat",
+      "value": "1"
+     }
+    },
+    {
+     "title": "Open the page",
+     "text": "Click an item to jump to Leave Details.",
+     "demo": {
+      "label": "Leave",
+      "kind": "button",
+      "value": "Leave"
+     }
+    }
+   ]
+  }
+ ],
+ "needsConfirmation": [
+  "Profile page: the setter console has no Profile tab in the menu (only a click on the round photo at the bottom-left to change your profile photo). Name/phone edit, password reset and attendance on a Profile page were not found for setters, so they are not covered.",
+  "Payment Setter: no separate console found. Only the telecaller role opens the setter console, and Payment Setter has permission groups (Assigned, Overall Leads, Profile) but no screens were found, so it is not covered.",
+  "Incoming call: the code has an Incoming call panel (search a lead or add a New lead) but no button that opens it was found, so it is not documented.",
+  "Appointment lock: the form says a fixed appointment cannot be changed; the server-side rule in admin.js was not checked.",
+  "Backend details (notes, call outcomes, setter routes) in admin-backend/src/routes/admin.js were not read; all content comes from Admin.jsx.",
+  "Lead tag, Joining next batch and the older Call note modal (opened from Dashboard rows) were not covered because their use by setters is unclear.",
+  "How to ask an admin to resume a paused account (Your account is paused) is not described."
+ ]
+}

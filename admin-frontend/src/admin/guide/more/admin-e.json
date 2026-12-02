@@ -1,0 +1,63 @@
+[
+  {
+    "id": "ad-farmer-creative",
+    "label": "Ad Farmer · Creative",
+    "open": "Left menu > Ad Farmer > Creative",
+    "purpose": "Shows who made each ad video (the editor and the agency) beside how it did: spend, leads, sales, ROAS and score. Use it to see whose work brings the sales.",
+    "who": "Super admin, and managers who were given the Ad Farmer page.",
+    "caution": "The Fill in view and the Angles & stories lists change saved names and codes for everyone. Only change them if you are sure.",
+    "steps": [
+      { "title": "Pick the dates", "text": "Pick the days at the top: Today, 7 days, 14 days, 30 days or All time. Every number on the page follows these dates.", "demo": { "label": "Dates", "kind": "button", "value": "All time" } },
+      { "title": "Add up by", "text": "Press Editor, Agency, Category, Persona, Angle or Format to add the results up that way. Editor gives one row per person who cuts the videos.", "demo": { "label": "Add up by", "kind": "button", "value": "Agency" } },
+      { "title": "Rank the results", "text": "Press a Rank by button to sort. ROAS is programme revenue (the Paid amount coaches recorded) divided by the ad spend left after the ₹199 payments (spend − ₹199 × payments), so higher is better; 1.00 means the ad cost is paid back. CPL is spend divided by paid ₹199 leads, so lower is better.", "demo": { "label": "Rank by", "kind": "button", "value": "ROAS" } },
+      { "title": "Open one name", "text": "Click a name to see every ad that person or agency made, in the table below. Press Show all to see every ad again.", "demo": { "label": "Editor", "kind": "button", "value": "Ravi Demo" } },
+      { "title": "Ads library", "text": "Ads library shows each ad as a card with its leads, sales, spend, ROAS and who made it.", "demo": { "label": "Ads library", "kind": "button", "value": "Ads library" } },
+      { "title": "Angles & stories", "text": "Angles & stories adds the results up by angle (what the ad argues), persona and format, so you can see which kind of ad works.", "demo": { "label": "Angles & stories", "kind": "button", "value": "Angles & stories" } }
+    ]
+  },
+  {
+    "id": "ad-farmer-playbook",
+    "label": "Ad Farmer · Playbook",
+    "open": "Left menu > Ad Farmer > Playbook",
+    "purpose": "The ladder every ad climbs: Testing first, then Winner, Graveyard, Retest or Killed. It shows the step each ad is on and where its score sends it next.",
+    "who": "Super admin, and managers who were given the Ad Farmer page.",
+    "caution": "Playbook never moves an ad in Meta by itself. You still make the copy in the Builder. The Steps and Prices panels change the rules for everyone.",
+    "steps": [
+      { "title": "Read the funnel", "text": "The funnel on the right counts the live ads on each step. Press a step to load its ads and any decision waiting there.", "demo": { "label": "Step", "kind": "button", "value": "L1 · Testing" } },
+      { "title": "Pick an ad", "text": "Press an ad under Best ads right now. Its card shows the cost per lead, the spend, the step it is on and where its score sends it next.", "demo": { "label": "Best ads right now", "kind": "button", "value": "AD103" } },
+      { "title": "Next in line", "text": "Next in line for Winner lists the ads closest to a Winner score of 75 and how many points short each one is.", "demo": { "label": "AD103", "kind": "stat", "value": "1 point short" } },
+      { "title": "Live only", "text": "Live only hides ads that are switched off in Ads Manager. Press it to see those ads too, and press again to hide them.", "demo": { "label": "Live only", "kind": "toggle", "value": "On" } },
+      { "title": "Follow one creative", "text": "Open Creative tracker and type an ad number to follow one video through every copy made of it and the ad set each copy went into.", "demo": { "label": "Search an ad number", "kind": "input", "value": "AD101" } }
+    ]
+  },
+  {
+    "id": "ad-farmer-insights",
+    "label": "Ad Farmer · Insights",
+    "open": "Left menu > Ad Farmer > More > Insights",
+    "purpose": "Explains what changed and why, using only the numbers Ad Farmer already has. It compares today with the same weekday, and the last few days with the days before.",
+    "who": "Super admin, and managers who were given the Ad Farmer page.",
+    "caution": "Insights only reads. Nothing here changes an ad. Today's numbers are only so far, because the day is not over.",
+    "steps": [
+      { "title": "Choose the comparison", "text": "At the top, choose what today is compared with (for example the same weekday) and which days the changes are worked out from.", "demo": { "label": "today vs", "kind": "select", "value": "the same weekday" } },
+      { "title": "The run-in chart", "text": "Each line is one ad, and its height is its place in the table on that day. Where lines cross, one ad went past another. Switch it to Leads, Opt-ins, Sales, Spend or CPL.", "demo": { "label": "Rank on", "kind": "button", "value": "Sales" } },
+      { "title": "Today hour by hour", "text": "Shows today's leads so far against the usual for this time of day, and the cost per lead day by day.", "demo": { "label": "Leads today", "kind": "stat", "value": "Ahead of the usual" } },
+      { "title": "Every ad, every metric", "text": "A table of every ad with spend, hook, hold, leads, sales, ROAS and cost per lead, coloured good or bad. Type in Find an ad to pick one out.", "demo": { "label": "Find an ad", "kind": "input", "value": "AD102" } },
+      { "title": "What changed", "text": "The What changed list names the biggest changes in plain words. Press anything on the page, such as an ad's line, and it opens here.", "demo": { "label": "What changed", "kind": "button", "value": "What changed" } }
+    ]
+  },
+  {
+    "id": "ad-farmer-sheet",
+    "label": "Ad Farmer · Sheet",
+    "open": "Left menu > Ad Farmer > More > Sheet",
+    "purpose": "The Master Sheet: every ad number used so far, and one row per ad set with its campaign, type and the ad numbers it holds. It is worked out from the ads in Ad Farmer, never typed by hand.",
+    "who": "Super admin, and managers who were given the Ad Farmer page.",
+    "caution": "Restore puts an old saved copy back over today's data. Only use it if you are told to, and press Cancel if you are not sure.",
+    "steps": [
+      { "title": "Number sequence", "text": "Each square is one ad number. Coloured squares are ads logged here, grey squares are old (legacy) ranges, and blank ones were never logged.", "demo": { "label": "Logged here", "kind": "stat", "value": "5" } },
+      { "title": "Next free number", "text": "Next shows the ad number the next new ad will get.", "demo": { "label": "next", "kind": "stat", "value": "AD106" } },
+      { "title": "Ad set rollup", "text": "One row per ad set: the campaign, the ad set name, its type and the range of ad numbers in it. Grey ranges come from the old history.", "demo": { "label": "Ads", "kind": "stat", "value": "AD101–AD103" } },
+      { "title": "Export CSV", "text": "Press Export CSV to save the table as a spreadsheet file.", "demo": { "label": "Export CSV", "kind": "button", "value": "Export CSV" } },
+      { "title": "Backups", "text": "On-disk backups lists the daily saved copies. Restore asks once more before it puts one back. Press Cancel to leave it as it is.", "demo": { "label": "Restore", "kind": "button", "value": "Cancel" } }
+    ]
+  }
+]

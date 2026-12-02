@@ -1,0 +1,128 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "funnel-backend",
+      "runtimeExecutable": "/Users/mhs/vsl-funnel-split/.claude/npm-wrapper.sh",
+      "runtimeArgs": [
+        "--prefix",
+        "funnel-backend",
+        "run",
+        "dev"
+      ],
+      "port": 8801
+    },
+    {
+      "name": "admin-backend",
+      "runtimeExecutable": "/Users/mhs/vsl-funnel-split/.claude/npm-wrapper.sh",
+      "runtimeArgs": [
+        "--prefix",
+        "admin-backend",
+        "run",
+        "dev"
+      ],
+      "port": 8802
+    },
+    {
+      "name": "199-funnel-backend",
+      "runtimeExecutable": "/Users/mhs/vsl-funnel-split/.claude/npm-wrapper.sh",
+      "runtimeArgs": [
+        "--prefix",
+        "199-funnel-backend",
+        "run",
+        "dev"
+      ],
+      "port": 8803
+    },
+    {
+      "name": "funnel2-backend",
+      "runtimeExecutable": "/Users/mhs/vsl-funnel-split/.claude/npm-wrapper.sh",
+      "runtimeArgs": [
+        "--prefix",
+        "funnel2-backend",
+        "run",
+        "dev"
+      ],
+      "port": 8804
+    },
+    {
+      "name": "funnel-frontend",
+      "runtimeExecutable": "/Users/mhs/vsl-funnel-split/.claude/npm-wrapper.sh",
+      "runtimeArgs": [
+        "--prefix",
+        "funnel-frontend",
+        "run",
+        "dev"
+      ],
+      "port": 6001
+    },
+    {
+      "name": "admin-frontend",
+      "runtimeExecutable": "/Users/mhs/vsl-funnel-split/.claude/npm-wrapper.sh",
+      "runtimeArgs": [
+        "--prefix",
+        "admin-frontend",
+        "run",
+        "dev"
+      ],
+      "port": 6002
+    },
+    {
+      "name": "199-funnel-frontend",
+      "runtimeExecutable": "/Users/mhs/vsl-funnel-split/.claude/npm-wrapper.sh",
+      "runtimeArgs": [
+        "--prefix",
+        "199-funnel-frontend",
+        "run",
+        "dev"
+      ],
+      "port": 6003
+    },
+    {
+      "name": "funnel2-frontend",
+      "runtimeExecutable": "/Users/mhs/vsl-funnel-split/.claude/npm-wrapper.sh",
+      "runtimeArgs": [
+        "--prefix",
+        "funnel2-frontend",
+        "run",
+        "dev"
+      ],
+      "port": 6004
+    },
+    {
+      "name": "aibot-backend",
+      "runtimeExecutable": "/Users/mhs/vsl-funnel-split/aibot-backend/run-dev.sh",
+      "runtimeArgs": [],
+      "port": 8000
+    },
+    {
+      "name": "adfarmer-rar-api",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /private/tmp/claude-501/adfarmer-rar/AdFarmer && PORT=5274 exec node server/index.js"
+      ],
+      "port": 5274
+    },
+    {
+      "name": "adfarmer-rar-web",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /private/tmp/claude-501/adfarmer-rar/AdFarmer && exec npx vite --port 5173 --strictPort"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "spl-webinar-frontend",
+      "runtimeExecutable": "/Users/mhs/vsl-funnel-split/.claude/npm-wrapper.sh",
+      "runtimeArgs": [
+        "--prefix",
+        "spl-webinar-frontend",
+        "run",
+        "dev"
+      ],
+      "port": 6005
+    }
+  ]
+}

@@ -1,0 +1,873 @@
+{
+ "_readme": "Real semantic-planner outputs captured from live golden runs against vsl_staging on 2026-09-30 (run live1 = before hardening, live2 = after). Trimmed to the fields the ambiguity logic reads. Used as a false-positive guard: none of these may turn into a clarification question when the profile documents the concept.",
+ "plans": [
+  {
+   "run": "live1",
+   "question": "How many leads converted this month?",
+   "intent": "count",
+   "confidence": "high",
+   "applied_business_rules": [
+    "exclude_test_data",
+    "converted",
+    "converted_this_period",
+    "af_tables_canonical_source_guidance"
+   ],
+   "required_tables": [
+    "leads"
+   ],
+   "assumptions": [
+    "Converted leads scoped to 'this month' must be filtered on CAST(NULLIF(hc_data->>'payment_date', '') AS DATE) falling within the current month, as defined in converted_this_period."
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "multiple_date_columns",
+     "note": "Filtering on leads.registered_at rather than the conversion date in hc_data->>'payment_date' produces an incorrect conversion count for a time period.",
+     "mitigation": "converted_this_period: use CAST(NULLIF(hc_data->>'payment_date', '') AS DATE) to scope to the current month."
+    },
+    {
+     "type": "ambiguous_metric",
+     "note": "Do not count from af_ad_leads or af_conversion_rows as they are secondary/incomplete copies.",
+     "mitigation": "af_tables_canonical_source_guidance: count leads from the canonical leads table."
+    }
+   ]
+  },
+  {
+   "run": "live1",
+   "question": "Show me conversion by source.",
+   "intent": "aggregate",
+   "confidence": "high",
+   "applied_business_rules": [
+    "exclude_test_data",
+    "converted",
+    "af_tables_canonical_source_guidance"
+   ],
+   "required_tables": [
+    "leads"
+   ],
+   "assumptions": [
+    "'source' refers to leads.source (top-level acquisition channel such as meta, sheet, pennovate, etc.), which is the primary source dimension on the canonical leads table, rather than utm_source.",
+    "'conversion' means full program conversions defined by the authoritative <converted> rule.",
+    "Showing total lead counts and conversion rate alongside raw conversion counts provides complete context for conversion by source."
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "ambiguous_metric",
+     "note": "'conversion' could refer to total converted count, conversion rate, or both.",
+     "mitigation": "Include both converted lead count and conversion percentage alongside total leads."
+    },
+    {
+     "type": "ratio",
+     "note": "Conversion rate ratio denominator could be zero if a source has zero leads.",
+     "mitigation": "Use NULLIF(COUNT(*), 0) to avoid division by zero."
+    }
+   ]
+  },
+  {
+   "run": "live1",
+   "question": "Which health coach has the most conversions?",
+   "intent": "ranking",
+   "confidence": "high",
+   "applied_business_rules": [
+    "exclude_test_data",
+    "converted"
+   ],
+   "required_tables": [
+    "leads",
+    "users"
+   ],
+   "assumptions": [
+    "Join leads to users on leads.hc_user_id = users.id as specified for coach leaderboards/conversions (not assigned_user_id, which is for telecallers).",
+    "Question asks for the top health coach across all time."
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "attribution",
+     "note": "Telecaller assigned_user_id could be confused with health coach hc_user_id.",
+     "mitigation": "Use leads.hc_user_id -> users.id as specified in RELATIONSHIPS for health coach conversions."
+    },
+    {
+     "type": "ambiguous_metric",
+     "note": "Deriving conversion from paid or payment_status instead of CRM standard.",
+     "mitigation": "Apply the converted business rule: (converted IS TRUE OR (hc_status = 'done' AND hc_data->>'status' = 'paid'))."
+    }
+   ]
+  },
+  {
+   "run": "live1",
+   "question": "How many leads are there in each status?",
+   "intent": "aggregate",
+   "confidence": "high",
+   "applied_business_rules": [
+    "lead_status_breakdown",
+    "exclude_test_data",
+    "payment_success",
+    "payment_failed",
+    "order_created_only"
+   ],
+   "required_tables": [
+    "leads"
+   ],
+   "assumptions": [
+    "Using documented default for bare/ambiguous 'status' via lead_status_breakdown: CASE WHEN (COALESCE(paid, false) OR COALESCE(payment_status, '') = 'success') THEN 'Payment Success' WHEN (NOT (COALESCE(paid, false) OR COALESCE(payment_status, '') = 'success') AND COALESCE(payment_status, '') = 'faile"
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "ambiguous_definition",
+     "note": "leads has no single canonical status column; bare status can mean slot_status, hc_status, or overall payment/funnel status.",
+     "mitigation": "Applied the lead_status_breakdown business rule which provides the validated default 3-bucket definition ('Payment Success', 'Payment Failed', 'Order Created')."
+    }
+   ]
+  },
+  {
+   "run": "live1",
+   "question": "which ad has the high CPL?",
+   "intent": "ranking",
+   "confidence": "high",
+   "applied_business_rules": [
+    "exclude_test_data",
+    "meta_ad_daily_leads_chasm_trap_prevention",
+    "ad_and_campaign_lead_attribution",
+    "ad_performance_ranking_needs_status_and_sample_size_context"
+   ],
+   "required_tables": [
+    "meta_ad_daily",
+    "leads",
+    "af_ads",
+    "af_spend_ads"
+   ],
+   "assumptions": [
+    "CPL is defined as total spend divided by attributed leads.",
+    "Only ads with at least 1 attributed lead are eligible for ranking by CPL (division by zero / undefined CPL excluded)."
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "fan_out",
+     "note": "Joining meta_ad_daily directly to leads creates a chasm trap multiplying spend and lead counts.",
+     "mitigation": "meta_ad_daily_leads_chasm_trap_prevention: Pre-aggregate spend by ad_id in one CTE, pre-aggregate lead counts by ad_id in another CTE, and join the pre-aggregated results on ad_id."
+    },
+    {
+     "type": "attribution",
+     "note": "Leads attribute to ads via two paths: leads.utm_content -> af_ads.utm_content -> af_spend_ads -> meta_ad_daily, and direct literal meta ad_id in leads.utm_content.",
+     "mitigation": "ad_and_campaign_lead_attribution: Use the COALESCE pattern over both attribution routes in a lead_ad CTE."
+    },
+    {
+     "type": "small_sample",
+     "note": "An ad with very few leads (e.g. 1 lead) may report an abnormally high CPL due to small sample noise.",
+     "mitigation": "ad_performance_ranking_needs_status_and_sample_size_context: Select spend, lead count, and delivery status alongside CPL so the answer reports sample size context and running status."
+    }
+   ]
+  },
+  {
+   "run": "live1",
+   "question": "which campaign has the best ROAS?",
+   "intent": "ranking",
+   "confidence": "high",
+   "applied_business_rules": [
+    "exclude_test_data",
+    "payment_collected",
+    "meta_ad_daily_leads_chasm_trap_prevention",
+    "ad_and_campaign_lead_attribution",
+    "ad_performance_ranking_needs_status_and_sample_size_context",
+    "af_tables_canonical_source_guidance"
+   ],
+   "required_tables": [
+    "meta_ad_daily",
+    "af_spend_ads",
+    "af_ads",
+    "af_campaigns",
+    "leads",
+    "payments"
+   ],
+   "assumptions": [
+    "ROAS is defined as total collected revenue from payments.amount divided by total ad spend from meta_ad_daily.spend.",
+    "Campaign attribution must follow the campaign_map bridging recipe documented in ad_and_campaign_lead_attribution to avoid dropping campaigns like C004.",
+    "Denominator/spend and lead/revenue sample size must be reported alongside ROAS per ad_performance_ranking_needs_status_and_sample_size_context."
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "fan_out",
+     "note": "Joining meta_ad_daily directly to leads and payments causes severe row multiplication and inflated aggregates.",
+     "mitigation": "meta_ad_daily_leads_chasm_trap_prevention: Pre-aggregate spend by campaign in one CTE, pre-aggregate payments/revenue per campaign via leads in another CTE, and then join the aggregated CTEs on campaign."
+    },
+    {
+     "type": "ratio",
+     "note": "Campaign spend can be zero or null, causing division by zero.",
+     "mitigation": "Use NULLIF(total_spend, 0) in the ROAS calculation."
+    },
+    {
+     "type": "small_sample",
+     "note": "A campaign with minimal spend or tiny revenue might show an artificially high ROAS.",
+     "mitigation": "ad_performance_ranking_needs_status_and_sample_size_context: Select and report total spend, total revenue, and lead counts alongside the ROAS."
+    },
+    {
+     "type": "multiple_monetary_columns",
+     "note": "leads.hc_data->>'paid_amount' overstates collected revenue by ~23x-167x compared to payments.amount.",
+     "mitigation": "payment_collected: Use SUM(payments.amount) for real collected revenue, never hc_data->>'paid_amount'."
+    },
+    {
+     "type": "attribution",
+     "note": "Text-matching meta_ad_daily.campaign_name to leads.utm_campaign fails for most spend (drops C004).",
+     "mitigation": "ad_and_campaign_lead_attribution: Map meta_ad_daily.campaign_name to af_campaigns.name via af_spend_ads, af_ads, and af_campaigns, handling numeric campaign IDs in leads.utm_campaign."
+    }
+   ]
+  },
+  {
+   "run": "live1",
+   "question": "what is the total revenue and spend for each campaign?",
+   "intent": "aggregate",
+   "confidence": "high",
+   "applied_business_rules": [
+    "exclude_test_data",
+    "payment_collected",
+    "meta_ad_daily_leads_chasm_trap_prevention",
+    "ad_and_campaign_lead_attribution",
+    "af_tables_canonical_source_guidance"
+   ],
+   "required_tables": [
+    "meta_ad_daily",
+    "af_spend_ads",
+    "af_ads",
+    "af_campaigns",
+    "leads",
+    "payments"
+   ],
+   "assumptions": [
+    "Revenue refers to actual payments collected from the payments table per payment_collected rule, rather than deal value/hc_data->>'paid_amount'.",
+    "Campaign attribution and alignment between meta_ad_daily spend and leads/payments must follow the campaign_map bridging pattern specified in ad_and_campaign_lead_attribution to prevent naming mismatch dropping C004.",
+    "Spend must be pre-aggregated from meta_ad_daily, and payments must be pre-aggregated via leads, prior to joining on campaign to avoid a fan-out chasm trap."
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "fan_out",
+     "note": "Joining meta_ad_daily directly to leads and payments multiplies daily spend rows against leads and payment transactions.",
+     "mitigation": "Follow meta_ad_daily_leads_chasm_trap_prevention: pre-aggregate spend per campaign in a CTE, pre-aggregate payments per campaign via attributed leads in a CTE, and join on the mapped campaign key."
+    },
+    {
+     "type": "attribution",
+     "note": "Meta campaigns use different names from funnel UTM campaigns (e.g. C004 naming mismatch).",
+     "mitigation": "Apply the campaign_map logic from ad_and_campaign_lead_attribution bridging meta_ad_daily to af_campaigns.name via af_spend_ads and af_ads."
+    },
+    {
+     "type": "multiple_monetary_columns",
+     "note": "Revenue could be confused with hc_data->>'paid_amount' or submissions.amount.",
+     "mitigation": "Adhere strictly to payment_collected by summing payments.amount."
+    }
+   ]
+  },
+  {
+   "run": "live1",
+   "question": "which ad has the best hook rate and hold rate?",
+   "intent": "ranking",
+   "confidence": "high",
+   "applied_business_rules": [
+    "ad_performance_ranking_needs_status_and_sample_size_context"
+   ],
+   "required_tables": [
+    "meta_ad_daily",
+    "af_spend_ads"
+   ],
+   "assumptions": [
+    "Ad status must be included via LEFT JOIN to af_spend_ads on meta_ad_daily.ad_id = af_spend_ads.meta_ad_id per rule ad_performance_ranking_needs_status_and_sample_size_context.",
+    "Raw impression counts must be reported alongside ratios to provide sample size context, as top rates may be skewed by low denominators.",
+    "A multi-row result (e.g. top 5 or 10) should be returned so that ads with high rates but tiny impression counts can be contrasted with statistically significant high performers."
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "small_sample",
+     "note": "Ads with very few impressions (e.g. 3 impressions) can achieve 100% hook rate or hold rate, skewing the ranking.",
+     "mitigation": "Report SUM(impressions), SUM(video_3s), and SUM(video_thruplay) alongside the rates and include multiple top rows per ad_performance_ranking_needs_status_and_sample_size_context."
+    },
+    {
+     "type": "ratio",
+     "note": "Division by zero if impressions sum to 0.",
+     "mitigation": "Use NULLIF(SUM(impressions), 0) in ratio calculations."
+    },
+    {
+     "type": "ambiguous_metric",
+     "note": "Question asks for 'best hook rate and hold rate' which involves two distinct metrics without a specified composite ranking formula.",
+     "mitigation": "Order primarily by hook_rate DESC and secondarily by hold_rate DESC, selecting both rates and their counts."
+    }
+   ]
+  },
+  {
+   "run": "live1",
+   "question": "which health coach has the most converted leads, and what is the total amount collected from payments linked to their leads?",
+   "intent": "ranking",
+   "confidence": "high",
+   "applied_business_rules": [
+    "converted",
+    "exclude_test_data",
+    "payment_collected",
+    "possessive_scope_stays_with_the_established_subset"
+   ],
+   "required_tables": [
+    "users",
+    "leads",
+    "payments"
+   ],
+   "assumptions": [
+    "Per possessive_scope_stays_with_the_established_subset, the payments metric must be calculated specifically for the converted leads of that health coach, not all leads assigned to that coach.",
+    "Payments are aggregated by summing payments.amount per the payment_collected rule, joining payments.phone to leads.phone."
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "fan_out",
+     "note": "Joining payments (multiple per lead) directly to leads before aggregating converted lead counts can inflate count of leads and payments if not pre-aggregated or grouped properly.",
+     "mitigation": "Aggregate payments per lead phone first, or aggregate leads by hc_user_id first and join with a pre-aggregated payments CTE scoped to converted leads."
+    },
+    {
+     "type": "other",
+     "note": "Calculating total payments for all leads assigned to the coach rather than only the converted leads violates the possessive_scope_stays_with_the_established_subset rule.",
+     "mitigation": "Ensure the payments join is restricted to the exact same subset of converted leads that determined the top health coach."
+    }
+   ]
+  },
+  {
+   "run": "live1",
+   "question": "what is the cost per lead by campaign?",
+   "intent": "comparison",
+   "confidence": "high",
+   "applied_business_rules": [
+    "ad_and_campaign_lead_attribution",
+    "meta_ad_daily_leads_chasm_trap_prevention",
+    "exclude_test_data",
+    "af_tables_canonical_source_guidance"
+   ],
+   "required_tables": [
+    "meta_ad_daily",
+    "af_spend_ads",
+    "af_ads",
+    "af_campaigns",
+    "leads"
+   ],
+   "assumptions": [
+    "Compute campaign-level CPL by building campaign_map to bridge Meta campaign names with funnel UTM campaign names per ad_and_campaign_lead_attribution rule.",
+    "Spend from meta_ad_daily is grouped by mapped campaign, and leads from leads are grouped by mapped campaign in separate CTEs prior to joining."
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "fan_out",
+     "note": "Joining meta_ad_daily directly to leads produces a chasm trap cross-product multiplying both spend and leads count.",
+     "mitigation": "meta_ad_daily_leads_chasm_trap_prevention: Pre-aggregate spend and lead counts in separate CTEs before joining on the bridged campaign name."
+    },
+    {
+     "type": "attribution",
+     "note": "leads.utm_campaign and meta_ad_daily.campaign_name use different naming standards.",
+     "mitigation": "ad_and_campaign_lead_attribution: Map meta_ad_daily.campaign_name to af_campaigns.name via af_spend_ads and af_ads, and handle numeric Meta campaign IDs in leads.utm_campaign."
+    },
+    {
+     "type": "ratio",
+     "note": "Campaigns with zero leads will cause division by zero.",
+     "mitigation": "Use NULLIF(lead_count, 0) when computing cost per lead."
+    }
+   ]
+  },
+  {
+   "run": "live1",
+   "question": "compare CPL and ROAS across our top 5 campaigns",
+   "intent": "comparison",
+   "confidence": "high",
+   "applied_business_rules": [
+    "exclude_test_data",
+    "payment_collected",
+    "meta_ad_daily_leads_chasm_trap_prevention",
+    "ad_and_campaign_lead_attribution",
+    "af_tables_canonical_source_guidance",
+    "ad_performance_ranking_needs_status_and_sample_size_context"
+   ],
+   "required_tables": [
+    "meta_ad_daily",
+    "af_spend_ads",
+    "af_ads",
+    "af_campaigns",
+    "leads",
+    "payments"
+   ],
+   "assumptions": [
+    "'Top 5 campaigns' is interpreted by default as top 5 campaigns by total ad spend, which is the standard marketing baseline for comparing CPL and ROAS.",
+    "Revenue for ROAS is calculated by joining payments.amount via leads.phone to the attributed campaign as required by payment_collected and ad_and_campaign_lead_attribution rules."
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "fan_out",
+     "note": "Joining meta_ad_daily directly to leads and payments causes a chasm trap multiplying spend, lead counts, and revenue.",
+     "mitigation": "Follow meta_ad_daily_leads_chasm_trap_prevention and ad_and_campaign_lead_attribution by pre-aggregating spend from meta_ad_daily, leads from leads, and revenue from payments in separate CTEs before joining on the mapped campaign key."
+    },
+    {
+     "type": "attribution",
+     "note": "Meta campaign naming differs from funnel UTM campaign naming, causing dropped spend/leads if joined naively.",
+     "mitigation": "Use the campaign_map CTE through af_spend_ads, af_ads, and af_campaigns as documented in ad_and_campaign_lead_attribution."
+    },
+    {
+     "type": "ratio",
+     "note": "Division by zero in CPL (when leads = 0) or ROAS (when spend = 0).",
+     "mitigation": "Use NULLIF(lead_count, 0) and NULLIF(total_spend, 0)."
+    },
+    {
+     "type": "small_sample",
+     "note": "Campaigns with very low spend or lead counts can show skewed CPL and ROAS.",
+     "mitigation": "Include the underlying spend, lead counts, and revenue amounts alongside the ratios per ad_performance_ranking_needs_status_and_sample_size_context."
+    }
+   ]
+  },
+  {
+   "run": "live1",
+   "question": "what was our total ad spend between 13 June 2026 and 28 June 2026?",
+   "intent": "aggregate",
+   "confidence": "high",
+   "applied_business_rules": [
+    "af_tables_canonical_source_guidance"
+   ],
+   "required_tables": [
+    "af_spend_rows"
+   ],
+   "assumptions": [
+    "Per af_tables_canonical_source_guidance, meta_ad_daily data only starts on 2026-06-29, so history before that date (2026-06-13 to 2026-06-28) is specifically answered from af_spend_rows using its iso column."
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "multiple_date_columns",
+     "note": "af_spend_rows has iso, date_start, and date_end.",
+     "mitigation": "Use af_spend_rows.iso as documented in af_tables_canonical_source_guidance."
+    }
+   ]
+  },
+  {
+   "run": "live1",
+   "question": "top 3 adds based on high roas and more sale count ?",
+   "intent": "ranking",
+   "confidence": "high",
+   "applied_business_rules": [
+    "exclude_test_data",
+    "payment_collected",
+    "payment_success",
+    "converted",
+    "sale_count_needs_a_stated_definition",
+    "meta_ad_daily_leads_chasm_trap_prevention",
+    "ad_and_campaign_lead_attribution",
+    "ad_performance_ranking_needs_status_and_sample_size_context"
+   ],
+   "required_tables": [
+    "meta_ad_daily",
+    "af_spend_ads",
+    "af_ads",
+    "leads",
+    "payments"
+   ],
+   "assumptions": [
+    "Default for ambiguous ranking 'sales' or 'sale count' uses paid_leads (reading A: payment_success) as the primary sale metric alongside converted_leads (reading B), ranking primarily by ROAS descending and secondarily by paid_leads descending.",
+    "ROAS is computed as SUM(payments.amount) / NULLIF(SUM(meta_ad_daily.spend), 0) per business rule payment_collected.",
+    "Per-ad attribution follows the COALESCE over both the af_ads/af_spend_ads path and direct numeric meta_ad_daily.ad_id match from leads.utm_content."
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "fan_out",
+     "note": "Joining meta_ad_daily, leads, and payments directly causes massive row multiplication and inflated spend/revenue.",
+     "mitigation": "Pre-aggregate spend per ad_id from meta_ad_daily, pre-aggregate sales/counts per ad_id from leads, and pre-aggregate revenue per ad_id from payments joined to attributed leads before final joining (rule: meta_ad_daily_leads_chasm_trap_prevention)."
+    },
+    {
+     "type": "ambiguous_metric",
+     "note": "'Sale count' can mean either paid leads or converted leads.",
+     "mitigation": "Compute and display both paid_leads and converted_leads separately as mandated by rule sale_count_needs_a_stated_definition."
+    },
+    {
+     "type": "ratio",
+     "note": "ROAS denominator (spend) can be zero or null.",
+     "mitigation": "Use NULLIF(spend, 0) to avoid division by zero."
+    },
+    {
+     "type": "small_sample",
+     "note": "Top ROAS ads often have tiny spend and minimal sales (e.g. spend 245 with 2 sales).",
+     "mitigation": "Include raw spend, revenue, paid leads count, converted leads count, and ad status from af_spend_ads per rule ad_performance_ranking_needs_status_and_sample_size_context."
+    }
+   ]
+  },
+  {
+   "run": "live2",
+   "question": "Show me conversion by source.",
+   "intent": "aggregate",
+   "confidence": "high",
+   "applied_business_rules": [
+    "exclude_test_data",
+    "converted",
+    "af_tables_canonical_source_guidance"
+   ],
+   "required_tables": [
+    "leads",
+    "af_spend_rows"
+   ],
+   "assumptions": [
+    "Conversion is counted using the CRM authoritative converted rule on canonical leads table, grouped by leads.utm_source (or COALESCE(leads.utm_source, 'Unknown'))."
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "ambiguous_definition",
+     "note": "'source' could refer to leads.utm_source or leads.source, but utm_source represents marketing attribution sources (ig, fb, facebook), while leads.source captures entry channels/test tags. In funnel marketing contexts, utm_source is standard.",
+     "mitigation": "Group primarily by leads.utm_source, handling nulls cleanly."
+    }
+   ]
+  },
+  {
+   "run": "live2",
+   "question": "Which health coach has the most conversions?",
+   "intent": "ranking",
+   "confidence": "high",
+   "applied_business_rules": [
+    "exclude_test_data",
+    "converted"
+   ],
+   "required_tables": [
+    "leads",
+    "users"
+   ],
+   "assumptions": [
+    "Leads are assigned to health coaches via leads.hc_user_id as defined in the leads.hc_user_id -> users.id relationship"
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "attribution",
+     "note": "Joining on leads.assigned_user_id instead of leads.hc_user_id attributes conversions to telecallers instead of health coaches.",
+     "mitigation": "Use leads.hc_user_id -> users.id per relationship documentation."
+    }
+   ]
+  },
+  {
+   "run": "live2",
+   "question": "which ad has the high CPL?",
+   "intent": "ranking",
+   "confidence": "high",
+   "applied_business_rules": [
+    "exclude_test_data",
+    "meta_ad_daily_leads_chasm_trap_prevention",
+    "ad_and_campaign_lead_attribution",
+    "ad_performance_ranking_needs_status_and_sample_size_context",
+    "payment_collected"
+   ],
+   "required_tables": [
+    "meta_ad_daily",
+    "leads",
+    "af_ads",
+    "af_spend_ads",
+    "payments"
+   ],
+   "assumptions": [
+    "High CPL means highest CPL (cost per lead) across ads with at least one attributed lead.",
+    "Both attribution routes (af_ads via utm_content and direct meta_ad_daily.ad_id match) must be combined per ad_and_campaign_lead_attribution."
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "fan_out",
+     "note": "Joining raw daily spend from meta_ad_daily to leads creates a chasm trap multiplying spend and lead counts.",
+     "mitigation": "meta_ad_daily_leads_chasm_trap_prevention"
+    },
+    {
+     "type": "small_sample",
+     "note": "An ad with only 1 lead may dominate the ranking with an artificially high CPL due to minimal sample size.",
+     "mitigation": "ad_performance_ranking_needs_status_and_sample_size_context"
+    },
+    {
+     "type": "other",
+     "note": "Highest CPL ad might be paused/inactive or unmonitored.",
+     "mitigation": "ad_performance_ranking_needs_status_and_sample_size_context"
+    }
+   ]
+  },
+  {
+   "run": "live2",
+   "question": "which campaign has the best ROAS?",
+   "intent": "ranking",
+   "confidence": "high",
+   "applied_business_rules": [
+    "ad_and_campaign_lead_attribution",
+    "meta_ad_daily_leads_chasm_trap_prevention",
+    "payment_collected",
+    "exclude_test_data",
+    "ad_performance_ranking_needs_status_and_sample_size_context",
+    "sale_count_needs_a_stated_definition"
+   ],
+   "required_tables": [
+    "meta_ad_daily",
+    "af_spend_ads",
+    "af_ads",
+    "af_campaigns",
+    "leads",
+    "payments"
+   ],
+   "assumptions": [
+    "Revenue is defined as actual collected cash from payments.amount per payment_collected rule, not leads.hc_data->>'paid_amount'",
+    "Campaign bridging uses campaign_map through af_* to align Meta campaign names and funnel campaign names"
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "fan_out",
+     "note": "Joining raw meta_ad_daily to leads and payments causes massive row multiplication and inflated spend and revenue calculations",
+     "mitigation": "Apply meta_ad_daily_leads_chasm_trap_prevention and ad_and_campaign_lead_attribution: pre-aggregate spend by mapped campaign, and pre-aggregate revenue by campaign, then join the CTEs"
+    },
+    {
+     "type": "ratio",
+     "note": "ROAS calculation can result in division by zero if spend is zero",
+     "mitigation": "Use NULLIF(total_spend, 0) in the ROAS calculation"
+    },
+    {
+     "type": "small_sample",
+     "note": "Top ranked ROAS could be driven by very low spend or few transactions",
+     "mitigation": "Report spend and total revenue alongside ROAS as per ad_performance_ranking_needs_status_and_sample_size_context"
+    }
+   ]
+  },
+  {
+   "run": "live2",
+   "question": "what is the total revenue and spend for each campaign?",
+   "intent": "aggregate",
+   "confidence": "high",
+   "applied_business_rules": [
+    "exclude_test_data",
+    "payment_collected",
+    "meta_ad_daily_leads_chasm_trap_prevention",
+    "ad_and_campaign_lead_attribution",
+    "af_tables_canonical_source_guidance",
+    "sale_count_needs_a_stated_definition"
+   ],
+   "required_tables": [
+    "meta_ad_daily",
+    "af_spend_ads",
+    "af_ads",
+    "af_campaigns",
+    "leads",
+    "payments",
+    "af_conversion_rows"
+   ],
+   "assumptions": [
+    "Revenue refers to actual payment collected via payments.amount per payment_collected rule",
+    "Campaign spend and revenue are bridged using the campaign_map mapping recipe documented in ad_and_campaign_lead_attribution to prevent naming mismatch dropping C004"
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "fan_out",
+     "note": "Joining meta_ad_daily, leads, and payments directly causes massive row multiplication and overinflates spend and revenue",
+     "mitigation": "meta_ad_daily_leads_chasm_trap_prevention: Pre-aggregate spend by campaign in a separate CTE, pre-aggregate lead revenue from payments in a separate CTE, then join the aggregated CTEs on the unified campaign key"
+    },
+    {
+     "type": "attribution",
+     "note": "Meta campaign names and leads.utm_campaign use different naming strings (Meta has C004 | 199 MAIN VSL..., leads have C004_ABO_MHS_Jul30, and some carry numeric campaign IDs)",
+     "mitigation": "ad_and_campaign_lead_attribution: Build campaign_map CTE via af_spend_ads -> af_ads -> af_campaigns to map meta_campaign to funnel_campaign, and map numeric IDs via meta_ad_daily.campaign_id"
+    }
+   ]
+  },
+  {
+   "run": "live2",
+   "question": "which ad has the best hook rate and hold rate?",
+   "intent": "ranking",
+   "confidence": "high",
+   "applied_business_rules": [
+    "ad_performance_ranking_needs_status_and_sample_size_context"
+   ],
+   "required_tables": [
+    "meta_ad_daily",
+    "af_spend_ads"
+   ],
+   "assumptions": [
+    "Rank primarily by hook rate or report both hook rate and hold rate; include status from af_spend_ads and total impressions to avoid small-sample distortion as mandated by the business rule."
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "small_sample",
+     "note": "Top rates can be dominated by paused ads or ads with very low impression counts.",
+     "mitigation": "Apply rule ad_performance_ranking_needs_status_and_sample_size_context: LEFT JOIN to af_spend_ads on meta_ad_daily.ad_id = af_spend_ads.meta_ad_id to report current status, and include SUM(impressions) alongside the rates so small sample sizes (e.g. 3 impressions) are transparent."
+    },
+    {
+     "type": "ratio",
+     "note": "Division by zero if impressions sum to zero.",
+     "mitigation": "Use NULLIF(SUM(impressions), 0) in both hook and hold rate calculations."
+    }
+   ]
+  },
+  {
+   "run": "live2",
+   "question": "which health coach has the most converted leads, and what is the total amount collected from payments linked to their leads?",
+   "intent": "ranking",
+   "confidence": "high",
+   "applied_business_rules": [
+    "exclude_test_data",
+    "converted",
+    "payment_collected",
+    "possessive_scope_stays_with_the_established_subset",
+    "sale_count_needs_a_stated_definition"
+   ],
+   "required_tables": [
+    "users",
+    "leads",
+    "payments",
+    "meta_ad_daily"
+   ],
+   "assumptions": [
+    "Following possessive_scope_stays_with_the_established_subset, the payments linked to 'their leads' must be filtered to the same converted leads subset rather than all assigned leads."
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "fan_out",
+     "note": "Joining payments (one-to-many on phone) to leads and aggregating count of leads alongside sum of payments causes row multiplication.",
+     "mitigation": "Pre-aggregate payments per lead phone before joining to leads, or aggregate total payments collected for the converted leads of the top coach."
+    }
+   ]
+  },
+  {
+   "run": "live2",
+   "question": "what is the cost per lead by campaign?",
+   "intent": "aggregate",
+   "confidence": "high",
+   "applied_business_rules": [
+    "exclude_test_data",
+    "meta_ad_daily_leads_chasm_trap_prevention",
+    "ad_and_campaign_lead_attribution",
+    "af_tables_canonical_source_guidance",
+    "payment_collected"
+   ],
+   "required_tables": [
+    "meta_ad_daily",
+    "af_spend_ads",
+    "af_ads",
+    "af_campaigns",
+    "leads",
+    "af_conversion_rows",
+    "payments"
+   ],
+   "assumptions": [
+    "Uses canonical meta_ad_daily for spend and leads table with exclude_test_data for leads count",
+    "Applies campaign_map bridge to reconcile Meta campaign names and funnel utm_campaign values"
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "fan_out",
+     "note": "Joining meta_ad_daily directly to leads produces a chasm trap cross-product inflating spend and lead counts",
+     "mitigation": "meta_ad_daily_leads_chasm_trap_prevention: Pre-aggregate spend and lead counts in separate CTEs before joining on mapped campaign key"
+    },
+    {
+     "type": "attribution",
+     "note": "Meta campaign names and utm_campaign values use different naming schemes (e.g., C004) causing severe match failure if joined directly on text",
+     "mitigation": "ad_and_campaign_lead_attribution: Build campaign_map CTE bridging meta_ad_daily -> af_spend_ads -> af_ads -> af_campaigns"
+    },
+    {
+     "type": "ratio",
+     "note": "Division by zero if any campaign has zero leads",
+     "mitigation": "Use NULLIF(l.lead_count, 0)"
+    }
+   ]
+  },
+  {
+   "run": "live2",
+   "question": "compare CPL and ROAS across our top 5 campaigns",
+   "intent": "comparison",
+   "confidence": "high",
+   "applied_business_rules": [
+    "exclude_test_data",
+    "payment_collected",
+    "meta_ad_daily_leads_chasm_trap_prevention",
+    "ad_and_campaign_lead_attribution",
+    "ad_performance_ranking_needs_status_and_sample_size_context",
+    "sale_count_needs_a_stated_definition"
+   ],
+   "required_tables": [
+    "meta_ad_daily",
+    "af_spend_ads",
+    "af_ads",
+    "af_campaigns",
+    "leads",
+    "payments"
+   ],
+   "assumptions": [
+    "'Top 5 campaigns' defaults to top 5 campaigns by total ad spend, as is standard practice for marketing attribution comparisons."
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "fan_out",
+     "note": "Joining raw meta_ad_daily, leads, and payments together produces a severe chasm trap / cartesian product multiplying spend, lead counts, and revenue.",
+     "mitigation": "meta_ad_daily_leads_chasm_trap_prevention and ad_and_campaign_lead_attribution: pre-aggregate campaign spend, campaign leads, and campaign revenue in separate CTEs using the campaign_map bridge, then join on the unified campaign key."
+    },
+    {
+     "type": "ratio",
+     "note": "Division by zero for CPL when lead_count is zero, or for ROAS when total_spend is zero.",
+     "mitigation": "Use NULLIF(lead_count, 0) and NULLIF(total_spend, 0)."
+    },
+    {
+     "type": "ambiguous_metric",
+     "note": "Revenue could be mistakenly taken from leads.hc_data->>'paid_amount' instead of payments.amount.",
+     "mitigation": "payment_collected: sum payments.amount via leads.phone attribution."
+    },
+    {
+     "type": "small_sample",
+     "note": "ROAS and CPL may be volatile if spend or lead volume is very small.",
+     "mitigation": "ad_performance_ranking_needs_status_and_sample_size_context: include raw spend, lead counts, and revenue alongside the ratios."
+    }
+   ]
+  },
+  {
+   "run": "live2",
+   "question": "top 3 adds based on high roas and more sale count ?",
+   "intent": "ranking",
+   "confidence": "high",
+   "applied_business_rules": [
+    "exclude_test_data",
+    "payment_success",
+    "converted",
+    "payment_collected",
+    "meta_ad_daily_leads_chasm_trap_prevention",
+    "ad_performance_ranking_needs_status_and_sample_size_context",
+    "ad_and_campaign_lead_attribution",
+    "sale_count_needs_a_stated_definition"
+   ],
+   "required_tables": [
+    "meta_ad_daily",
+    "leads",
+    "payments",
+    "af_ads",
+    "af_spend_ads"
+   ],
+   "assumptions": [
+    "Following sale_count_needs_a_stated_definition, report both paid_leads and converted_leads, sorting primarily on high ROAS then paid_leads count",
+    "Revenue for ROAS is calculated from payments.amount joined via leads.phone (payment_collected rule)",
+    "Ad spend is canonical from meta_ad_daily"
+   ],
+   "ambiguities": [],
+   "risks": [
+    {
+     "type": "fan_out",
+     "note": "Joining meta_ad_daily, leads, and payments raw rows creates a chasm trap inflating spend, leads, and revenue",
+     "mitigation": "Pre-aggregate spend per ad_id from meta_ad_daily, attribute leads to ad_id via lead_ad CTE, pre-aggregate lead counts and payments per ad_id separately before joining, as mandated by meta_ad_daily_leads_chasm_trap_prevention and ad_and_campaign_lead_attribution"
+    },
+    {
+     "type": "small_sample",
+     "note": "Ads with minimal spend or very few sales can artificially top the ROAS ranking",
+     "mitigation": "Include total spend, sales count, and ad delivery status alongside ROAS as required by ad_performance_ranking_needs_status_and_sample_size_context"
+    },
+    {
+     "type": "ambiguous_metric",
+     "note": "'Sale count' can refer to initial paid booking leads or converted full-course leads",
+     "mitigation": "Calculate both paid_leads and converted_leads separately per sale_count_needs_a_stated_definition"
+    }
+   ]
+  }
+ ]
+}

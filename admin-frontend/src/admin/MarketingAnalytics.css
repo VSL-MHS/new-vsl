@@ -1,0 +1,825 @@
+/* Marketing Analytics — Violet Glass & Press. Spec tokens → app --crm-* tokens
+   so the whole page is theme-aware from the existing palette. */
+.ma {
+  --ma-primary: var(--crm-primary); --ma-deep: var(--crm-deep);
+  --ma-muted: var(--crm-muted); --ma-muted-strong: var(--crm-muted-strong);
+  --ma-surface: var(--crm-surface); --ma-line: var(--crm-line);
+  --ma-glass: var(--crm-glass); --ma-glass-border: var(--crm-glass-border);
+  --ma-grad: var(--crm-grad); --ma-shadow-card: var(--crm-shadow-card);
+  --ma-shadow-btn: var(--crm-shadow-btn);
+  --ma-green: var(--crm-green); --ma-amber: var(--crm-amber); --ma-red: var(--crm-red);
+  color: var(--ma-deep);
+  display: flex; flex-direction: column; gap: 24px;
+}
+
+/* primitives */
+.ma-card {
+  background: var(--ma-glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border: 1px solid var(--ma-glass-border); border-radius: 18px;
+  box-shadow: var(--ma-shadow-card); padding: 20px;
+}
+.ma-card-title { font-size: 0.95rem; font-weight: 800; color: var(--ma-deep); margin-bottom: 14px; letter-spacing: -0.01em; }
+.ma-err { color: var(--ma-red); font-weight: 700; }
+.ma-empty { color: var(--ma-muted); text-align: center; padding: 40px 0; font-weight: 600; }
+
+.ma-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--ma-primary); color: #fff; border: 0; border-radius: 50px;
+  font: inherit; font-weight: 700; padding: 9px 18px; cursor: pointer;
+  box-shadow: var(--ma-shadow-btn); transition: transform .12s, box-shadow .12s; white-space: nowrap;
+}
+.ma-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(91,33,182,.42); }
+.ma-btn:active:not(:disabled) { transform: scale(.96); }
+.ma-btn:disabled { opacity: .6; cursor: default; }
+.ma-btn-ghost { background: none; border: 1px solid var(--ma-line); color: var(--ma-muted-strong);
+  border-radius: 50px; font: inherit; font-weight: 700; padding: 9px 18px; cursor: pointer; }
+
+/* pill toggle */
+.ma-pill { display: inline-flex; background: var(--ma-surface); border-radius: 999px; padding: 4px; gap: 2px; }
+.ma-pill-seg { border: 0; background: none; color: var(--ma-muted-strong); font: inherit; font-weight: 700;
+  padding: 8px 18px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.ma-pill--sm .ma-pill-seg { padding: 6px 16px; font-size: 0.85rem; }
+.ma-pill-seg.is-on { background: var(--ma-grad); color: #fff; box-shadow: 0 2px 10px rgba(91,33,182,.35); }
+
+.ma-toptabs { display: flex; }
+
+/* custom select */
+/* Dropdown styled to match the app-wide .dd control (frosted white trigger,
+   12px radius, hover → primary border; opaque white menu, no backdrop-filter). */
+.ma-select { position: relative; width: 100%; }
+.ma-trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+  min-height: 42px; padding: 10px 14px; color: #3B0764; cursor: pointer;
+  background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+  border: 1px solid var(--ma-line); border-radius: 12px; font: inherit; font-size: 0.85rem; font-weight: 600;
+}
+.ma-trigger:hover, .ma-trigger.is-open { border-color: var(--ma-primary); background: #fff; }
+.ma-trigger:focus-visible { outline: none; border-color: var(--ma-primary); box-shadow: 0 0 0 3px rgba(91,33,182,.16); }
+.ma-trigger-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ma-caret { width: 15px; height: 15px; color: var(--ma-muted); display: inline-flex; transition: transform .15s ease; flex: 0 0 auto; }
+.ma-caret.is-up { transform: rotate(180deg); }
+.ma-menu {
+  list-style: none; margin: 0; padding: 6px; z-index: 12000; max-height: min(320px, 60vh); overflow-y: auto; overscroll-behavior: contain;
+  background: #fff; border: 1px solid var(--ma-glass-border); border-radius: 14px; box-shadow: 0 12px 32px rgba(91,33,182,.16);
+}
+.ma-opt { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px;
+  border-radius: 9px; cursor: pointer; color: #3B0764; font-weight: 600; font-size: 0.85rem; }
+.ma-opt-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ma-opt.is-hi, .ma-opt:hover { background: rgba(91,33,182,.12); }
+.ma-opt.is-sel { color: var(--ma-primary); font-weight: 800; }
+.ma-opt-check { color: var(--ma-primary); display: inline-flex; flex: 0 0 auto; }
+
+/* multi-select menu: Select-all/Clear header + checkbox rows. Portaled to <body>,
+   so it uses the global --crm-* tokens (with hard fallbacks), NOT the .ma-scoped ones. */
+.ma-menu--multi { padding: 0; display: flex; flex-direction: column; max-height: 340px; background: #fff; }
+.ma-menu-head { display: flex; gap: 8px; padding: 8px; border-bottom: 1px solid var(--crm-line, #e6e1f5);
+  position: sticky; top: 0; background: #fff; z-index: 1; }
+.ma-menu-act { flex: 1; border: 0; border-radius: 8px; font: inherit; font-weight: 800; font-size: 0.78rem;
+  padding: 7px 10px; cursor: pointer; color: #fff;
+  background: var(--crm-grad, linear-gradient(135deg, #8b5cf6, #6d28d9)); box-shadow: 0 2px 8px rgba(91, 33, 182, .28); }
+.ma-menu-act:hover { filter: brightness(1.05); }
+.ma-menu-act--ghost { background: #fff; color: var(--crm-muted-strong, #64748b);
+  border: 1px solid var(--crm-line, #e6e1f5); box-shadow: none; }
+.ma-menu-act--ghost:hover { border-color: var(--crm-primary, #5b21b6); color: var(--crm-primary, #5b21b6); filter: none; }
+.ma-menu-list { list-style: none; margin: 0; padding: 6px; overflow: auto; }
+.ma-menu--multi .ma-opt { justify-content: flex-start; color: var(--crm-deep, #1e293b); font-weight: 600; }
+.ma-menu--multi .ma-opt:hover { background: rgba(91, 33, 182, .08); }
+.ma-menu--multi .ma-opt.is-sel { background: rgba(91, 33, 182, .10); color: var(--crm-primary, #5b21b6); }
+.ma-check { width: 17px; height: 17px; flex: 0 0 17px; border-radius: 6px; border: 1.5px solid var(--crm-line, #cbd5e1);
+  display: inline-flex; align-items: center; justify-content: center; color: #fff; background: #fff; transition: background .1s, border-color .1s; }
+.ma-check.is-on { background: var(--crm-primary, #5b21b6); border-color: var(--crm-primary, #5b21b6); }
+/* Dark mode — the unchecked box had a hardcoded white bg, so it glared on the dark menu. */
+html[data-theme="dark"] .ma-check { background: #16121f; border-color: #4a4364; }
+html[data-theme="dark"] .ma-check.is-on { background: #8b5cf6; border-color: #8b5cf6; color: #fff; }
+
+/* filter bar */
+/* Dates · funnels · level in one row (2026-11-14); it wraps only when the screen is too narrow for all three. */
+.ma-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+/* a little less side padding on the toggle chips, so the row fits a laptop screen with the sidebar open */
+html body .ma-filters-desktop :is(.ma-seg .ma-chip, #vx-flat#vx-flat) { padding: 0 12px; }
+.ma-chips { align-items: center; }
+/* The bar hugs its controls (no empty stretch after Incoming) and the Level dropdown is only as wide as its text. */
+.ma-filters { width: fit-content; max-width: 100%; }
+.ma-chips .dd-btn { min-width: 0; gap: 8px; padding: 10px 14px; border-radius: 999px; font-weight: 700; font-size: 0.88rem; }
+/* Funnel buttons that replaced the funnel / campaign / ad dropdowns. */
+.ma-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ma-chip { border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 0.88rem; padding: 11px 18px; border-radius: 999px;
+  background: #fff; color: var(--ma-muted-strong, #4c3b78); box-shadow: 0 4px 0 #e6dff6, 0 9px 16px rgba(91, 33, 182, .10);
+  transition: transform .1s ease, box-shadow .1s ease; }
+.ma-chip:active { transform: translateY(2px); box-shadow: 0 2px 0 #e6dff6, 0 4px 10px rgba(91, 33, 182, .1); }
+.ma-chip.is-on { background: var(--ma-grad, linear-gradient(135deg, #7c3aed, #5b21b6)); color: #fff; box-shadow: 0 4px 0 #4c1d95, 0 9px 18px rgba(91, 33, 182, .34); }
+html[data-theme="dark"] .ma-chip { background: #16121f; color: #cfc6ea; box-shadow: 0 4px 0 #2a2340; }
+html[data-theme="dark"] .ma-chip.is-on { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; }
+.ma-filtcol { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+/* 3D top-filter controls — soft lavender ledge on the white multiselects, deep
+   purple ledge on the date button (matches the 3D stat cards). */
+.ma-filters .ma-trigger { box-shadow: 0 4px 0 #e6dff6, 0 9px 16px rgba(91, 33, 182, .10);
+  transition: transform .1s ease, box-shadow .1s ease; }
+.ma-filters .ma-trigger:active { transform: translateY(2px); box-shadow: 0 2px 0 #e6dff6, 0 4px 10px rgba(91, 33, 182, .1); }
+.ma-filters .trp-trigger { box-shadow: 0 4px 0 #4c1d95, 0 9px 18px rgba(91, 33, 182, .34) !important;
+  transition: transform .1s ease, box-shadow .1s ease; }
+.ma-filters .trp-trigger:active { transform: translateY(2px); box-shadow: 0 2px 0 #4c1d95, 0 5px 12px rgba(91, 33, 182, .3) !important; }
+.ma-filtlab { height: 18px; line-height: 18px; font-size: 0.72rem; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--ma-muted); display: flex; align-items: center; }
+.ma-filtlab--live { justify-content: space-between; }
+.ma-updated { font-size: 0.68rem; font-weight: 700; color: var(--ma-muted); text-transform: none; letter-spacing: 0; }
+.ma-live-btn { width: 100%; }
+.ma-spin { display: inline-flex; animation: maSpin .9s linear infinite; }
+@keyframes maSpin { to { transform: rotate(360deg); } }
+
+/* Mobile: the whole 4-column filter bar collapses behind one "Filter" button
+   (sd-mobfilter-btn/-panel styles live in admin.css, shared with the Sales
+   Board's mobile filter). Hidden on desktop; shown at max-width:760px. */
+.ma-mobfilter-wrap { display: none; position: relative; }
+@media (max-width: 760px) {
+  .ma-filters-desktop { display: none !important; }
+  .ma-mobfilter-wrap { display: flex; justify-content: flex-end; margin-bottom: 14px; }
+}
+
+/* middle row */
+.ma-midrow { display: grid; grid-template-columns: 620px minmax(320px, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 1100px) { .ma-midrow { grid-template-columns: 1fr; } }
+.ma-funnel-card { display: flex; flex-direction: column; }
+.ma-funnel-filter { display: flex; margin: 4px 0 14px; }
+/* Compact the funnel here so the card's height lines up with the KPI column
+   beside it (they read as one row instead of a tall left / short right). */
+.ma-funnel-card .performance-funnel { min-height: 0; padding: 2px 0; }
+.ma-funnel-card .funnel-graphic-wrap { width: 210px; }
+.ma-funnel-card .funnel-label-stack { min-height: 0; }
+/* Header row: title on the left, a standalone "Spent" card pinned top-right. */
+.ma-funnel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.ma-funnel-head .ma-card-title { margin: 0; }
+.ma-spent-card {
+  display: flex; flex-direction: row; align-items: baseline; gap: 8px;
+  padding: 9px 16px; border-radius: 12px; flex: 0 0 auto;
+  background: var(--ma-grad); color: #fff; box-shadow: 0 4px 14px rgba(91,33,182,.28);
+}
+.ma-spent-lab { font-size: 0.62rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; opacity: .88; }
+.ma-spent-val { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; }
+/* Mobile: the 4-segment payment pill + Spent card can't fit one nowrap row on a
+   phone (they forced the whole funnel card wider than the screen). Stack the
+   header and let the pill wrap its segments. Then keep the funnel compact:
+   a smaller graphic on the LEFT (names sit on the bowls) with value-only tag
+   cards aligned to each bowl on the RIGHT. */
+@media (max-width: 760px) {
+  /* The payment pill (All · PS · PF · OC) and the Spent card share one row, both small */
+  .ma-funnel-head { flex-wrap: nowrap; align-items: center; gap: 8px; }
+  .ma-funnel-head .ma-pill { width: auto; flex: 0 1 auto; flex-wrap: nowrap; justify-content: flex-start; padding: 3px; gap: 1px; border-radius: 12px; }
+  .ma-funnel-head .ma-pill-seg { flex: 0 0 auto; padding: 6px 10px; font-size: 0.74rem; border-radius: 9px; }
+  .ma-spent-card { width: auto; flex: 1 1 0; min-width: 0; margin-left: 0; padding: 5px 10px; border-radius: 12px;
+    flex-direction: column; align-items: flex-start; gap: 0; }
+  .ma-spent-lab { font-size: 0.56rem; }
+  .ma-spent-val { font-size: 0.95rem; white-space: nowrap; }
+  .ma-funnel-card { padding-left: 12px; padding-right: 12px; }
+}
+/* Phone widths: the funnel graphic and its figures are laid out exactly like the Sales Board's (shared rules in admin.css). */
+.ma-funnel { flex: 1; display: flex; align-items: center; }
+.ma-funnel-svg { width: 100%; height: auto; display: block; }
+.ma-funnel-val { fill: #fff; font-size: 15px; font-weight: 800; }
+.ma-funnel-lab { fill: rgba(255,255,255,.86); font-size: 10.5px; font-weight: 600; letter-spacing: .03em; }
+.ma-funnel-conn { stroke: var(--ma-line); stroke-width: 1; stroke-dasharray: 3 3; }
+
+/* KPI rail — ONE card of divided cells (matches the business strip below),
+   instead of 8 separate cards. Cells are split by hairline dividers; the first
+   row and first column carry none so the card edges stay clean. */
+/* 3D coloured cards (rep-card) laid out in a 3-column grid, like the Sales
+   dashboard's Conversion % cards. */
+/* Right column: KPI card, pinned to the top so the tall funnel card on the left
+   doesn't push it down or stretch it. Leads / Free leads cards sit under the
+   funnel, left column. */
+.ma-kpicol { display: flex; flex-direction: column; gap: 16px; align-self: start; min-width: 0; }
+/* Container card holding the KPI grid. */
+.ma-kpicard { padding: 14px; display: flex; container-type: inline-size; }
+/* Three tiles per row — one funnel stage per row (the user's call, 2026-11-17).
+   Drops to two only when the card itself is too narrow (container query, not the
+   screen width — the card's width depends on the funnel column beside it). */
+.ma-kpirail { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: min-content;
+  gap: 10px; align-content: start; }
+@container (max-width: 420px) { .ma-kpirail { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ma-kpirail .rep-card { margin: 0; }
+/* the "i" sits inline after the label */
+.ma-kpirail .rep-lbl { display: inline-flex; align-items: center; gap: 6px; }
+/* White cards with a coloured value + dark label — identical to the Sales
+   dashboard's Conversion % cards (override the solid-colour rep-card fills). */
+.ma-kpirail .rep-card {
+  background: #fff !important;
+  border: 1px solid var(--ma-line, #ece5f6) !important;
+  box-shadow: 0 2px 8px rgba(91, 33, 182, .07) !important;
+  padding: 9px 14px; display: flex; flex-direction: column; gap: 3px; justify-content: center;
+}
+.ma-kpirail .rep-card:hover { box-shadow: 0 5px 16px rgba(91, 33, 182, .14) !important; transform: translateY(-1px); }
+.ma-kpirail .rep-card .rep-lbl { color: #4c4763 !important; font-size: 0.74rem; font-weight: 700; line-height: 1.25; }
+.ma-kpirail .rep-card .rep-num { color: #5b21b6 !important; font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
+.ma-kpirail .rep-good .rep-num { color: #16a34a !important; }
+.ma-kpirail .rep-bad .rep-num { color: #e11d48 !important; }
+.ma-kpirail .rep-accent .rep-num { color: #ea580c !important; }
+.ma-kpirail .rep-conv .rep-num { color: #0d9488 !important; }
+.ma-kpirail .rep-dup .rep-num { color: #7c3aed !important; }
+/* Leads | Free leads — standalone cards OUTSIDE the KPI card (2026-11-16). Every opt-in
+   is one or the other; the free card is wider and splits into its two kinds
+   (order created · payment failed) as small chips. Flat tone cards (vsl-theme.css 22). */
+.ma-payrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 12px; }
+@media (max-width: 900px) { .ma-payrow { grid-template-columns: 1fr; } }
+.ma-free-parts { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.ma-free-part {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, .78); border: 1px solid color-mix(in srgb, var(--s) 22%, transparent);
+  font-size: 12px; font-weight: 600; color: #4f4a68; white-space: nowrap; line-height: 1.35;
+}
+.ma-free-part i { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 7px; }
+.ma-free-part--created i { background: #ea580c; }
+.ma-free-part--failed i { background: #e11d48; }
+.ma-free-part b { font-weight: 800; color: #1b1530; }
+.ma-free-part em { font-style: normal; font-weight: 700; color: #6b6684; }
+/* KPI tiles: one tone per journey stage. vsl-theme.css tints the whole tile; these
+   number colours only matter where that theme isn't loaded. */
+.ma-kpirail .rep-cost .rep-num { color: #6d28d9 !important; }
+.ma-kpirail .rep-call .rep-num { color: #1d4ed8 !important; }
+/* Slightly bigger numbers on the payment cards + the online/offline split line. */
+.ma-payrow .ma-stat-val { font-size: 1.9rem; }
+.ma-pay-split { position: relative; z-index: 2; font-size: 0.74rem; font-weight: 800;
+  color: var(--s); opacity: .9; margin-top: 1px; }
+.ma-payrow .rep-card {
+  margin: 0; background: #fff !important; border: 1px solid var(--ma-line, #ece5f6) !important;
+  box-shadow: 0 2px 8px rgba(91, 33, 182, .07) !important; border-radius: 16px;
+  padding: 16px 18px; min-height: 104px; display: flex; flex-direction: column; gap: 5px; justify-content: center;
+}
+.ma-payrow .rep-card:hover { box-shadow: 0 5px 16px rgba(91, 33, 182, .14) !important; transform: translateY(-1px); }
+/* selectors carry .rep-card so they beat admin.css's white .rep-card .rep-lbl/.rep-sub */
+.ma-payrow .rep-card .rep-num { font-size: 1.6rem; font-weight: 800; line-height: 1.05; color: #5b21b6 !important; }
+.ma-payrow .rep-card .rep-lbl { color: #3b0764 !important; font-size: 0.86rem; font-weight: 800; line-height: 1.2; }
+.ma-payrow .rep-card .rep-sub { color: #8b83a3 !important; font-size: 0.72rem; font-weight: 600; line-height: 1.3; }
+.ma-payrow .rep-good .rep-num { color: #16a34a !important; }
+.ma-payrow .rep-bad .rep-num { color: #e11d48 !important; }
+.ma-payrow .rep-accent .rep-num { color: #ea580c !important; }
+
+.ma-kpi-lab { display: flex; align-items: center; gap: 5px; font-size: 0.62rem; font-weight: 800;
+  letter-spacing: .04em; text-transform: uppercase; color: var(--ma-muted); line-height: 1.2; }
+.ma-kpi-val { font-size: 1.4rem; font-weight: 800; color: var(--ma-deep); letter-spacing: -0.02em; line-height: 1.1; }
+.ma-kpi-sub { font-size: 0.72rem; color: var(--ma-muted); }
+
+/* business-metrics — pastel stat cards: coloured label, big value, real share-%
+   pill (where meaningful), and a decorative wave at the foot of each card. */
+/* ONE seamless card: the nine metrics are coloured SECTIONS (no individual
+   borders/shadows/gaps), split by thin white dividers. The container carries the
+   single-card frame; only the end sections round to match its corners. Card stays
+   overflow:visible so the "i" tooltip can still pop out above. */
+/* The stat strip and the campaign table live in ONE card. */
+.ma-combocard { padding: 16px; overflow: visible; }
+.ma-combocard > .ma-statgrid { margin-bottom: 16px; }
+.ma-statgrid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 12px; overflow: visible; }
+.ma-stat {
+  position: relative; overflow: visible; border-radius: 18px; min-height: 100px;
+  padding: 11px 14px 12px; display: flex; flex-direction: column; gap: 6px;
+  border: 1.5px solid var(--s-deep);
+  /* Frosted tinted glass: a white sheen over the card's hue tint + a blur. */
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .12) 48%, rgba(255, 255, 255, .32)),
+    linear-gradient(180deg, var(--s-bg1), var(--s-bg2));
+  -webkit-backdrop-filter: blur(10px) saturate(1.25); backdrop-filter: blur(10px) saturate(1.25);
+  /* 3D: a solid coloured ledge under the card (like the app's rep-cards). */
+  box-shadow: 0 5px 0 var(--s-deep), 0 11px 20px rgba(46, 16, 101, .16), inset 0 1px 0 rgba(255, 255, 255, .55);
+  transition: transform .1s ease, box-shadow .1s ease;
+}
+.ma-stat:hover { transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--s-deep), 0 15px 26px rgba(46, 16, 101, .2), inset 0 1px 0 rgba(255, 255, 255, .55); }
+.ma-stat:active { transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--s-deep), 0 5px 12px rgba(46, 16, 101, .16), inset 0 1px 0 rgba(255, 255, 255, .55); }
+.ma-stat-lab { position: relative; z-index: 2; display: flex; align-items: center; gap: 5px;
+  font-size: 0.6rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--s); line-height: 1.2; }
+.ma-stat-val { position: relative; z-index: 2; font-size: 1.55rem; font-weight: 800; color: #23213f;
+  letter-spacing: -0.02em; line-height: 1.05; }
+.ma-stat-pill { position: relative; z-index: 2; align-self: flex-start; margin-top: auto;
+  background: var(--s); color: #fff; font-size: 0.64rem; font-weight: 800; letter-spacing: .01em;
+  padding: 4px 11px; border-radius: 999px; box-shadow: 0 3px 8px rgba(46, 16, 101, .18); white-space: nowrap; }
+/* Wave clips itself to the card's rounded bottom, so the card can stay
+   overflow:visible (letting the "i" tooltip pop out above the card). */
+/* per-card hues: --s accent, --s-bg1/2 pastel gradient */
+.ma-stat--violet { --s: #7c3aed; --s-deep: #b9a4ef; --s-bg1: #f6f3ff; --s-bg2: #ece5ff; }
+.ma-stat--blue   { --s: #2563eb; --s-deep: #9cc0f7; --s-bg1: #eff5ff; --s-bg2: #dce9ff; }
+.ma-stat--orange { --s: #ea580c; --s-deep: #f8b184; --s-bg1: #fff5ee; --s-bg2: #ffe6d5; }
+.ma-stat--green  { --s: #16a34a; --s-deep: #8fe0ac; --s-bg1: #eefdf3; --s-bg2: #d7f7e2; }
+.ma-stat--pink   { --s: #e11d48; --s-deep: #f5a1b3; --s-bg1: #fff1f4; --s-bg2: #ffdde4; }
+.ma-stat--indigo { --s: #6d28d9; --s-deep: #b6a1ee; --s-bg1: #f3f1ff; --s-bg2: #e6dfff; }
+.ma-stat--teal   { --s: #0d9488; --s-deep: #82d7c8; --s-bg1: #effdfa; --s-bg2: #d2f6ef; }
+.ma-stat--amber  { --s: #d97706; --s-deep: #f5cd84; --s-bg1: #fff9ec; --s-bg2: #fdefc9; }
+.ma-stat--sky    { --s: #0284c7; --s-deep: #8ecbf1; --s-bg1: #effaff; --s-bg2: #d3eefe; }
+
+/* "i" info button + reveal-on-hover/click sub-heading tooltip */
+.ma-info { position: relative; display: inline-flex; flex: 0 0 auto; }
+.ma-info-btn { width: 15px; height: 15px; flex: 0 0 15px; border-radius: 50%; border: 1px solid var(--ma-line);
+  background: var(--ma-surface); color: var(--ma-muted-strong); font-size: 0.62rem; font-weight: 800; font-style: italic;
+  font-family: Georgia, 'Times New Roman', serif; line-height: 1; cursor: pointer; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; transition: background .12s, color .12s, border-color .12s; }
+.ma-info-btn:hover, .ma-info.is-pin .ma-info-btn { background: var(--ma-grad); color: #fff; border-color: transparent; }
+.ma-info-pop { position: absolute; bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%) translateY(3px);
+  background: var(--ma-deep, #3B0764); color: #fff; font-size: 0.68rem; font-weight: 600; text-transform: none;
+  letter-spacing: 0; line-height: 1.3; padding: 7px 10px; border-radius: 9px; width: max-content; max-width: 190px;
+  text-align: center; box-shadow: 0 8px 22px rgba(46,16,101,.32); z-index: 30;
+  opacity: 0; pointer-events: none; transition: opacity .13s ease, transform .13s ease; }
+.ma-info-pop::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  border: 5px solid transparent; border-top-color: var(--ma-deep, #3B0764); }
+.ma-info:hover .ma-info-pop, .ma-info.is-pin .ma-info-pop { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+/* Leads / Free leads cards: their (i) sits near the card's left edge, so open the
+   tooltip to the right of the button instead of centred (it was clipped on the
+   left). Applies on phones too — higher specificity than the rule below. 2026-11-16 */
+.ma-payrow .ma-info-pop { left: -6px; right: auto; transform: translateY(3px); text-align: left; }
+.ma-payrow .ma-info:hover .ma-info-pop, .ma-payrow .ma-info.is-pin .ma-info-pop { transform: translateY(0); }
+.ma-payrow .ma-info-pop::after { left: 11px; right: auto; transform: none; }
+/* Mobile: a centred tooltip on a right-edge "i" button spills past the screen
+   (and adds phantom horizontal scroll even while hidden). Anchor it to the
+   button's right so it opens leftward, into the screen. */
+@media (max-width: 760px) {
+  .ma-info-pop { left: auto; right: 0; transform: translateY(3px); max-width: min(190px, 76vw); text-align: left; }
+  .ma-info:hover .ma-info-pop, .ma-info.is-pin .ma-info-pop { transform: translateY(0); }
+  .ma-info-pop::after { left: auto; right: 5px; transform: none; }
+}
+@media (max-width: 1500px) { .ma-statgrid { grid-template-columns: repeat(5, 1fr); } }
+@media (max-width: 1000px) { .ma-statgrid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 620px) { .ma-statgrid { grid-template-columns: 1fr 1fr; } }
+
+/* chart */
+.ma-chart-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+.ma-chart-head .ma-card-title { margin: 0; }
+.ma-chart-picks { display: flex; gap: 10px; }
+.ma-chart-picks .ma-select { width: 150px; }
+.ma-chart-svg { width: 100%; height: auto; display: block; }
+.ma-grid { stroke: var(--ma-line); stroke-width: 1; }
+.ma-axis { fill: var(--ma-muted); font-size: 10.5px; }
+.ma-tip { fill: var(--ma-glass); stroke: var(--ma-glass-border); }
+.ma-tip-d { fill: var(--ma-deep); font-size: 11px; font-weight: 800; }
+.ma-tip-k { fill: var(--ma-muted); font-size: 10.5px; }
+.ma-tip-v { fill: var(--ma-deep); font-size: 10.5px; font-weight: 700; }
+
+/* table */
+/* Best-running-ads style filter bar at the ads-card top — everything on one row. */
+.ma-ads-filters { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+  padding-bottom: 14px; border-bottom: 1px solid var(--ma-line); }
+.ma-ads-funnel { flex: 0 0 auto; width: 190px; }
+.ma-ads-funnel .ma-select { width: 100%; }
+.ma-ads-filters .ma-search { flex: 1 1 220px; max-width: none; }
+.ma-ads-filters .ma-pill { flex: 0 0 auto; }
+
+/* ---- 3D filter controls (match the 3D stat cards) ---- */
+.ma-ads-filters .ma-trigger,
+.ma-ads-filters .ma-search,
+.ma-ads-filters .ma-pill {
+  box-shadow: 0 4px 0 #e6dff6, 0 9px 16px rgba(91, 33, 182, .10);
+  transition: transform .1s ease, box-shadow .1s ease;
+}
+.ma-ads-filters .ma-trigger:active,
+.ma-ads-filters .ma-search:active {
+  transform: translateY(2px); box-shadow: 0 2px 0 #e6dff6, 0 4px 10px rgba(91, 33, 182, .1);
+}
+/* the selected segment + the date button get a deep-purple ledge */
+.ma-ads-filters .ma-pill-seg.is-on { box-shadow: 0 3px 0 #4c1d95, 0 6px 12px rgba(91, 33, 182, .32); }
+.ma-ads-filters .trp-trigger { box-shadow: 0 4px 0 #4c1d95, 0 9px 18px rgba(91, 33, 182, .34) !important;
+  transition: transform .1s ease, box-shadow .1s ease; }
+.ma-ads-filters .trp-trigger:active { transform: translateY(2px);
+  box-shadow: 0 2px 0 #4c1d95, 0 5px 12px rgba(91, 33, 182, .3) !important; }
+.ma-table-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.ma-search { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 460px;
+  background: var(--ma-glass); border: 1px solid var(--ma-line); border-radius: 10px; padding: 0 12px; min-height: 40px; color: var(--ma-muted-strong); }
+.ma-search input { flex: 1; border: 0; background: none; font: inherit; color: var(--ma-deep); outline: none; min-width: 0; }
+.ma-search-x { border: 0; background: none; color: var(--ma-muted); cursor: pointer; display: inline-flex; padding: 2px; }
+.ma-table-wrap { overflow-x: auto; overflow-y: hidden; border: 1px solid var(--ma-line); border-radius: 14px;
+  /* Native bar hidden — a custom always-visible one (.ma-hbar) is drawn below. */
+  scrollbar-width: none; -ms-overflow-style: none; }
+.ma-table-wrap::-webkit-scrollbar { height: 0; width: 0; }
+/* Custom always-visible horizontal scrollbar under the table (swipe L↔R). */
+.ma-hbar { position: relative; height: 14px; margin: 8px 2px 2px; border-radius: 8px;
+  background: rgba(91,33,182,.10); cursor: pointer; user-select: none; touch-action: none; }
+.ma-hbar-thumb { position: absolute; top: 2px; height: 10px; min-width: 48px; border-radius: 6px;
+  background: rgba(91,33,182,.5); cursor: grab; transition: background .12s ease; }
+.ma-hbar-thumb:hover { background: rgba(91,33,182,.72); }
+.ma-hbar-thumb:active { cursor: grabbing; background: rgba(91,33,182,.85); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ma-hbar { background: rgba(167,139,250,.16); }
+  :root:not([data-theme="light"]) .ma-hbar-thumb { background: rgba(167,139,250,.5); }
+  :root:not([data-theme="light"]) .ma-hbar-thumb:hover { background: rgba(167,139,250,.72); }
+}
+/* Portion column — each row's share of the current view's total leads. */
+.ma-th--static { cursor: default; }
+.ma-portion { display: inline-flex; align-items: center; gap: 8px; min-width: 100px; }
+.ma-portion-track { position: relative; flex: 1; height: 8px; min-width: 46px;
+  border-radius: 5px; background: rgba(91,33,182,.12); overflow: hidden; }
+.ma-portion-fill { position: absolute; inset: 0 auto 0 0; height: 100%; border-radius: 5px;
+  background: linear-gradient(90deg, #7c3aed, #a855f7); min-width: 2px; }
+.ma-portion-pct { font-size: .78rem; font-weight: 700; color: var(--ma-deep);
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ma-portion-track { background: rgba(167,139,250,.18); }
+}
+/* Rank column — the row's position in the current sort (top 3 highlighted). */
+.ma-rank { display: inline-flex; align-items: center; justify-content: center;
+  min-width: 26px; height: 26px; padding: 0 8px; border-radius: 13px;
+  font-weight: 800; font-size: .8rem; color: var(--ma-deep);
+  background: rgba(91,33,182,.10); font-variant-numeric: tabular-nums; }
+.ma-rank--1 { background: linear-gradient(135deg,#fde68a,#f59e0b); color: #7c2d12; }
+.ma-rank--2 { background: linear-gradient(135deg,#e5e7eb,#9ca3af); color: #1f2937; }
+.ma-rank--3 { background: linear-gradient(135deg,#fed7aa,#d08a4e); color: #3b1d09; }
+/* Top-3 rank as a medal image (gold/silver/bronze) instead of a numbered pill. */
+.ma-rank-medal { width: 30px; height: 30px; object-fit: contain; display: inline-block; vertical-align: middle; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ma-rank { background: rgba(167,139,250,.18); }
+}
+/* Filter-bar dropdowns (replacing the old ads/adset/campaign + All/No-zero/Active pills). */
+.ma-dd { min-width: 138px; flex: 0 0 auto; }
+.ma-dd .ma-select { width: 100%; }
+.ma-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; white-space: nowrap; }
+.ma-th { position: sticky; top: 0; background: var(--ma-surface); color: var(--ma-muted-strong);
+  text-transform: uppercase; font-size: 0.72rem; font-weight: 800; letter-spacing: .03em;
+  padding: 12px 14px; text-align: left; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.ma-th--r { text-align: right; }
+.ma-th-in { display: inline-flex; align-items: center; gap: 6px; }
+.ma-th--r .ma-th-in { flex-direction: row-reverse; }
+.ma-sort { color: var(--ma-primary); font-size: 0.7rem; opacity: .9; }
+.ma-sort-i { font-size: 0.62rem; font-weight: 800; color: var(--ma-primary); margin-left: 1px; }
+.ma-th.is-sorted { color: var(--ma-primary); }
+/* Multi-sort toggle switch in the filter bar */
+.ma-toggle { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; border: 0; background: none;
+  font: inherit; font-weight: 800; font-size: 0.8rem; color: var(--ma-muted-strong); cursor: pointer; padding: 4px 2px; }
+.ma-toggle-track { width: 38px; height: 22px; border-radius: 999px; background: var(--ma-surface);
+  border: 1px solid var(--ma-line); position: relative; transition: background .15s; flex: 0 0 auto; }
+.ma-toggle-knob { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(46,16,101,.35); transition: transform .15s; }
+.ma-toggle.is-on .ma-toggle-track { background: var(--ma-grad); border-color: transparent; }
+.ma-toggle.is-on .ma-toggle-knob { transform: translateX(16px); }
+.ma-toggle.is-on .ma-toggle-lab { color: var(--ma-primary); }
+/* header Highest/Lowest dropdown (portaled to body → global --crm-* tokens) */
+.ma-sortmenu-back { position: fixed; inset: 0; z-index: 12000; }
+.ma-sortmenu { z-index: 12001; min-width: 150px; padding: 6px; display: flex; flex-direction: column; gap: 2px;
+  background: #fff; border: 1px solid var(--crm-line, #e6e1f5); border-radius: 12px; box-shadow: 0 14px 34px rgba(46, 16, 101, .24); }
+.ma-sortmenu-opt { display: flex; align-items: center; gap: 8px; border: 0; background: none; font: inherit;
+  font-weight: 700; font-size: 0.86rem; color: var(--crm-deep, #1e293b); padding: 9px 12px; border-radius: 8px; cursor: pointer; text-align: left; }
+.ma-sortmenu-opt:hover { background: rgba(91, 33, 182, .08); }
+.ma-sortmenu-opt.is-on { color: var(--crm-primary, #5b21b6); background: rgba(91, 33, 182, .12); }
+/* Dark mode — the menu had a hardcoded white bg, so light text washed out. */
+html[data-theme="dark"] .ma-sortmenu { background: #17122b !important; border-color: rgba(167, 139, 250, .18) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .6) !important; }
+html[data-theme="dark"] .ma-sortmenu-opt { color: #ece8fa !important; }
+html[data-theme="dark"] .ma-sortmenu-opt:hover { background: rgba(167, 139, 250, .16) !important; }
+html[data-theme="dark"] .ma-sortmenu-opt.is-on { color: #cdb4ff !important; background: rgba(167, 139, 250, .22) !important; }
+.ma-td { padding: 12px 14px; border-top: 1px solid var(--ma-line); color: var(--ma-deep); font-weight: 600; }
+.ma-td--r { text-align: right; font-variant-numeric: tabular-nums; }
+.ma-tr:hover { background: var(--ma-surface); }
+.ma-tr--untracked { background: rgba(245,158,11,.10); }
+.ma-tr--untracked:hover { background: rgba(245,158,11,.16); }
+.ma-tr--untracked .ma-td { font-style: italic; color: var(--ma-muted-strong, var(--ma-deep)); border-top: 2px solid var(--ma-amber); }
+.ma-td-empty { padding: 28px; text-align: center; color: var(--ma-muted); font-weight: 600; }
+.ma-table-foot { margin-top: 12px; font-size: 0.78rem; color: var(--ma-muted); font-weight: 600; }
+/* pagination footer */
+.ma-pager { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ma-pager-info { font-size: 0.78rem; color: var(--ma-muted); font-weight: 600; }
+.ma-pager-ctrls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ma-pager-size { display: inline-flex; align-items: center; gap: 8px; font-size: 0.76rem; font-weight: 700; color: var(--ma-muted-strong); }
+.ma-pager-select { width: 84px; }
+.ma-pager-select .ma-trigger { min-height: 36px; padding: 0 10px; }
+.ma-pager-range { font-size: 0.76rem; font-weight: 700; color: var(--ma-muted-strong); font-variant-numeric: tabular-nums; }
+.ma-pager-page { font-size: 0.76rem; font-weight: 800; color: var(--ma-deep); font-variant-numeric: tabular-nums; }
+.ma-pager-btn { border: 1px solid var(--ma-line); background: var(--ma-glass); color: var(--ma-muted-strong);
+  font: inherit; font-weight: 700; font-size: 0.78rem; padding: 6px 12px; border-radius: 999px; cursor: pointer; transition: border-color .12s, color .12s; }
+.ma-pager-btn:hover:not(:disabled) { border-color: var(--ma-primary); color: var(--ma-primary); }
+.ma-pager-btn:disabled { opacity: .45; cursor: default; }
+.ma-status { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; text-transform: capitalize; }
+.ma-status--ok { background: rgba(16,185,129,.16); color: var(--ma-green); }
+.ma-status--warn { background: rgba(245,158,11,.16); color: var(--ma-amber); }
+.ma-status--off { background: var(--ma-surface); color: var(--ma-muted); }
+
+/* Diagnostic pill — same buckets/colours as Best running ads. */
+.ma-diag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: .66rem; font-weight: 800; white-space: nowrap; }
+.ma-diag--ok { background: #dcf7e6; color: #15803d; }
+.ma-diag--warn { background: #fdf2d8; color: #b45309; }
+.ma-diag--wait { background: #e5edfb; color: #1d4ed8; }
+.ma-diag--low { background: #f3f4f6; color: #4b5563; }
+
+/* modal */
+.ma-modal-back { position: fixed; inset: 0; z-index: 12500; display: flex; align-items: center; justify-content: center;
+  background: rgba(30,12,60,.5); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); padding: 20px; }
+.ma-modal { width: min(94vw, 460px); background: var(--ma-glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border: 1px solid var(--ma-glass-border); border-radius: 18px; box-shadow: 0 24px 60px rgba(30,12,60,.4); padding: 22px; }
+.ma-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.ma-modal-head h3 { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--ma-deep); }
+.ma-modal-x { border: 0; background: none; color: var(--ma-muted); cursor: pointer; display: inline-flex; }
+.ma-preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.ma-preset { border: 1px solid var(--ma-line); background: var(--ma-surface); color: var(--ma-muted-strong);
+  border-radius: 10px; padding: 7px 12px; font: inherit; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+.ma-preset:hover { border-color: var(--ma-primary); color: var(--ma-primary); }
+.ma-modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.ma-modal-field { display: flex; flex-direction: column; gap: 6px; font-size: 0.72rem; font-weight: 700; color: var(--ma-muted); text-transform: uppercase; }
+.ma-modal-field input { background: var(--ma-glass); border: 1px solid var(--ma-line); border-radius: 10px; padding: 9px 10px; font: inherit; color: var(--ma-deep); }
+.ma-modal-foot { display: flex; justify-content: flex-end; gap: 10px; }
+
+/* AI insights */
+.ma-ai { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 720px) { .ma-ai { grid-template-columns: 1fr; } }
+.ma-ai-card { border-left: 3px solid var(--ma-primary); }
+.ma-ai-card--good { border-left-color: var(--ma-green); }
+.ma-ai-card--warn { border-left-color: var(--ma-amber); }
+.ma-ai-card--info { border-left-color: var(--ma-primary); }
+.ma-ai-title { font-size: 0.95rem; font-weight: 800; color: var(--ma-deep); margin-bottom: 6px; }
+.ma-ai-body { font-size: 0.88rem; color: var(--ma-muted-strong); line-height: 1.5; }
+
+/* ---- Caller Funnel — 3D stacked discs → connected metric pills ---- */
+.cf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.cf-head .ma-card-title { margin-bottom: 0; }
+.cf-sub { margin-top: 5px; font-size: 0.76rem; font-weight: 500; color: var(--ma-muted); }
+.cf-dots { color: var(--ma-muted); font-size: 1.2rem; line-height: 1; letter-spacing: 1.5px; flex: 0 0 auto; }
+.cf-body { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 10px; align-items: center; padding: 18px 6px 6px; }
+/* left: the tapering 3D stack */
+.cf-stack { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.cf-tier { display: flex; justify-content: center; height: 60px; }
+.cf-disc {
+  width: 100%; height: 50px; border-radius: 50%;
+  background:
+    radial-gradient(130% 150% at 50% 12%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 42%),
+    linear-gradient(180deg, var(--cf-top) 0%, var(--cf-bot) 100%);
+  box-shadow:
+    0 10px 0 -1px var(--cf-wall),
+    0 20px 26px -10px rgba(46,16,101,0.45),
+    inset 0 5px 9px rgba(255,255,255,0.28),
+    inset 0 -11px 16px rgba(0,0,0,0.30);
+  display: flex; align-items: center; justify-content: center;
+}
+.cf-ico { color: #fff; display: inline-flex; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35)); }
+/* right: metric pills, each dotted-linked back to its disc */
+.cf-labels { display: flex; flex-direction: column; gap: 14px; }
+.cf-pill {
+  position: relative; height: 60px; display: flex; align-items: center; gap: 11px;
+  background: rgba(255,255,255,0.90); border: 1px solid var(--ma-line); border-radius: 14px;
+  padding: 0 16px; box-shadow: 0 4px 14px rgba(91,33,182,0.07);
+}
+.cf-pill::before {
+  content: ''; position: absolute; left: -30px; top: 50%; width: 28px;
+  border-top: 2px dashed rgba(124,58,237,0.40);
+}
+.cf-pill-dot { width: 11px; height: 11px; border-radius: 50%; flex: 0 0 auto;
+  border: 2px solid rgba(124,58,237,0.55); background: #fff; }
+.cf-pill-lab { flex: 1; font-size: 0.86rem; font-weight: 600; color: var(--ma-deep); }
+.cf-pill-val { font-size: 1rem; font-weight: 800; color: var(--ma-deep); font-variant-numeric: tabular-nums; }
+.cf-pill-val.is-dash { color: var(--ma-muted); font-weight: 700; }
+@media (max-width: 720px) {
+  .cf-body { grid-template-columns: 1fr; gap: 20px; }
+  .cf-pill::before { display: none; }
+}
+
+/* ============================================================
+   Analytics engine panel — deterministic diagnostics (no AI API).
+   ============================================================ */
+.an-panel { padding: 0; overflow: hidden; }
+.an-head {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 18px 20px; border-bottom: 1px solid var(--ma-line);
+  background: linear-gradient(120deg, rgba(124,58,237,.10), rgba(124,58,237,0) 60%);
+}
+.an-badge {
+  display: inline-flex; align-items: center; gap: 7px; font-weight: 800; font-size: .82rem;
+  letter-spacing: .02em; text-transform: uppercase; color: #fff;
+  background: var(--ma-grad); padding: 7px 13px; border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(91,33,182,.35);
+}
+.an-score {
+  display: inline-flex; align-items: baseline; gap: 1px; font-weight: 900;
+  width: 78px; height: 78px; border-radius: 50%; justify-content: center;
+  border: 4px solid; flex-shrink: 0;
+}
+.an-score-num { font-size: 1.7rem; line-height: 1; }
+.an-score-max { font-size: .72rem; font-weight: 700; opacity: .6; }
+.an-s-good { color: var(--ma-green); border-color: color-mix(in srgb, var(--ma-green) 45%, transparent); background: color-mix(in srgb, var(--ma-green) 10%, transparent); }
+.an-s-mid  { color: var(--ma-amber); border-color: color-mix(in srgb, var(--ma-amber) 45%, transparent); background: color-mix(in srgb, var(--ma-amber) 10%, transparent); }
+.an-s-bad  { color: var(--ma-red); border-color: color-mix(in srgb, var(--ma-red) 45%, transparent); background: color-mix(in srgb, var(--ma-red) 10%, transparent); }
+.an-headline { flex: 1; min-width: 220px; }
+.an-headline-txt { font-weight: 800; font-size: 1.02rem; color: var(--ma-deep); letter-spacing: -.01em; }
+.an-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.an-chip { font-size: .72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; text-transform: capitalize; }
+.an-chip.an-crit { background: color-mix(in srgb, var(--ma-red) 16%, transparent); color: var(--ma-red); }
+.an-chip.an-high { background: color-mix(in srgb, var(--ma-red) 12%, transparent); color: var(--ma-red); }
+.an-chip.an-med  { background: color-mix(in srgb, var(--ma-amber) 16%, transparent); color: #b45309; }
+.an-chip.an-low  { background: var(--ma-surface); color: var(--ma-muted-strong); }
+.an-toggle {
+  background: none; border: 1px solid var(--ma-line); color: var(--ma-muted-strong);
+  border-radius: 999px; font: inherit; font-weight: 700; font-size: .82rem;
+  padding: 7px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+}
+.an-toggle:hover { border-color: var(--ma-primary); color: var(--ma-primary); }
+.an-caret { display: inline-flex; transition: transform .18s; }
+.an-caret.is-open { transform: rotate(180deg); }
+.an-empty { color: var(--ma-muted); padding: 26px 20px; font-weight: 600; }
+
+.an-stats {
+  display: flex; flex-wrap: wrap; gap: 10px 26px; padding: 14px 20px;
+  border-bottom: 1px solid var(--ma-line); background: var(--ma-surface);
+}
+.an-stat { display: flex; flex-direction: column; }
+.an-stat span { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--ma-muted); }
+.an-stat b { font-size: 1.02rem; font-weight: 800; color: var(--ma-deep); }
+
+.an-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px; padding: 18px 20px;
+}
+.an-find {
+  border: 1px solid var(--ma-line); border-left-width: 4px; border-radius: 14px;
+  padding: 14px 15px; background: var(--ma-surface);
+  display: flex; flex-direction: column; gap: 9px;
+}
+.an-find.an-crit, .an-find.an-high { border-left-color: var(--ma-red); }
+.an-find.an-med { border-left-color: var(--ma-amber); }
+.an-find.an-low { border-left-color: var(--ma-muted); }
+.an-find.an-good { border-left-color: var(--ma-green); background: color-mix(in srgb, var(--ma-green) 6%, var(--ma-surface)); }
+.an-find-top { display: flex; align-items: center; gap: 8px; }
+.an-find-ico { display: inline-flex; }
+.an-crit .an-find-ico, .an-high .an-find-ico { color: var(--ma-red); }
+.an-med .an-find-ico { color: var(--ma-amber); }
+.an-low .an-find-ico { color: var(--ma-muted); }
+.an-good .an-find-ico { color: var(--ma-green); }
+.an-find-sev { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
+.an-crit .an-find-sev, .an-high .an-find-sev { color: var(--ma-red); }
+.an-med .an-find-sev { color: #b45309; }
+.an-low .an-find-sev { color: var(--ma-muted-strong); }
+.an-good .an-find-sev { color: var(--ma-green); }
+.an-find-area { margin-left: auto; font-size: .72rem; font-weight: 700; color: var(--ma-muted); background: var(--ma-glass); border: 1px solid var(--ma-line); padding: 2px 9px; border-radius: 999px; }
+.an-find-title { font-weight: 800; font-size: .95rem; color: var(--ma-deep); letter-spacing: -.01em; line-height: 1.3; }
+.an-find-row { display: flex; flex-direction: column; gap: 3px; }
+.an-find-row p { margin: 0; font-size: .86rem; line-height: 1.45; color: var(--ma-muted-strong); }
+.an-find-k { display: inline-flex; align-items: center; gap: 4px; font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.an-k-prob { color: var(--ma-red); }
+.an-k-sol { color: var(--ma-green); }
+
+/* ---------- KPI card → click-through breakdown (alert-card style) ---------- */
+/* The card is clickable — a subtle lift + pointer cue over the base .rep-card. */
+.ma-kpirail .rep-card--click { cursor: pointer; }
+.ma-kpirail .rep-card--click:hover { transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(91, 33, 182, .18) !important; }
+.ma-kpirail .rep-card--click:active { transform: translateY(0); }
+.ma-kpirail .rep-card--click:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
+
+/* Portaled to <body>, so use hard colours (with token fallbacks) — the local
+   --ma-* vars don't resolve out here. */
+.ma-kpimodal-overlay { position: fixed; inset: 0; z-index: 4000;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: rgba(45, 16, 90, .45); backdrop-filter: blur(3px);
+  animation: maKpiFade .14s ease; }
+@keyframes maKpiFade { from { opacity: 0; } to { opacity: 1; } }
+.ma-kpimodal { position: relative; width: min(460px, 94vw); max-height: 88vh; overflow-y: auto;
+  background: #fff; border: 1px solid #ece5f6; border-radius: 20px;
+  padding: 24px 24px 20px; box-shadow: 0 30px 70px rgba(45, 16, 90, .34);
+  animation: maKpiPop .18s cubic-bezier(.2, .9, .3, 1.2); }
+.ma-kpimodal::-webkit-scrollbar { width: 8px; }
+.ma-kpimodal::-webkit-scrollbar-thumb { background: rgba(91, 33, 182, .18); border-radius: 999px; }
+@keyframes maKpiPop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+.ma-kpimodal-x { position: absolute; top: 12px; right: 14px; width: 30px; height: 30px;
+  border: 0; border-radius: 9px; background: #f4f0fb; color: #6d28d9; font-size: 20px; line-height: 1;
+  cursor: pointer; transition: background .12s; }
+.ma-kpimodal-x:hover { background: #e9e2f8; }
+.ma-kpimodal-head { display: flex; flex-direction: column; gap: 3px; padding-right: 34px;
+  border-bottom: 1px solid #f0ebfa; padding-bottom: 14px; margin-bottom: 4px; }
+.ma-kpimodal-val { font-size: 2.1rem; font-weight: 900; line-height: 1.05; color: #5b21b6;
+  font-variant-numeric: tabular-nums; }
+.ma-kpimodal-lab { font-size: 0.9rem; font-weight: 800; color: #3b0764; }
+.ma-kpimodal-formula { margin-top: 4px; font-size: 0.76rem; font-weight: 600; color: #8b83a3; }
+.ma-kpimodal-rows { display: flex; flex-direction: column; }
+.ma-kpimodal-row { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 11px 2px; border-bottom: 1px solid #f4f0fb; font-size: 0.86rem; }
+.ma-kpimodal-row:last-child { border-bottom: 0; }
+.ma-kpimodal-row span { color: #4c4763; font-weight: 600; }
+.ma-kpimodal-row b { color: #3b0764; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ma-kpimodal-empty { margin: 12px 0 2px; color: #8b83a3; font-size: 0.86rem; }
+
+/* Diagnosis block — "why it's like this" + "how to improve", grounded in numbers. */
+.ma-kpimodal-diag { margin-top: 16px; padding-top: 14px; border-top: 1px dashed #e6def7; }
+.ma-kpimodal-diag-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.ma-diag-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 0.7rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .04em; color: #7c3aed;
+  background: rgba(124, 58, 237, .1); border-radius: 999px; padding: 3px 10px; }
+.ma-diag-scope { font-size: 0.7rem; font-weight: 800; color: #fff;
+  background: linear-gradient(180deg, #8b5cf6, #6d28d9); border-radius: 999px; padding: 3px 10px;
+  max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ma-diag-bench { margin-left: auto; font-size: 0.7rem; font-weight: 700; color: #6d28d9;
+  background: #f4f0fb; border: 1px solid #e6def7; border-radius: 999px; padding: 2px 9px; }
+.ma-diag-sec { margin-bottom: 12px; }
+.ma-diag-sec:last-child { margin-bottom: 0; }
+.ma-diag-k { display: inline-flex; align-items: center; gap: 5px; font-size: 0.68rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .04em; margin-bottom: 5px; }
+.ma-diag-k--why { color: #e11d48; }
+.ma-diag-k--fix { color: #16a34a; }
+.ma-diag-sec p { margin: 0 0 5px; font-size: 0.83rem; line-height: 1.5; color: #4c4763; }
+.ma-diag-sec p:last-child { margin-bottom: 0; }
+.ma-diag-sec ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.ma-diag-sec li { font-size: 0.83rem; line-height: 1.45; color: #3b2d55; }
+.ma-diag-sec li::marker { color: #16a34a; }
+
+/* web-benchmark bits */
+.an-web {
+  display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 700;
+  padding: 5px 11px; border-radius: 999px; border: 1px solid var(--ma-line);
+}
+.an-web.is-on { color: var(--ma-green); background: color-mix(in srgb, var(--ma-green) 9%, transparent); border-color: color-mix(in srgb, var(--ma-green) 30%, transparent); }
+.an-web.is-off { color: var(--ma-muted); }
+.an-web-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.an-web.is-on .an-web-dot { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ma-green) 60%, transparent); animation: an-pulse 1.8s infinite; }
+@keyframes an-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ma-green) 55%, transparent); } 70% { box-shadow: 0 0 0 6px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+.an-bench {
+  margin-top: 2px; padding: 10px 11px; border-radius: 10px;
+  background: color-mix(in srgb, var(--ma-primary) 6%, var(--ma-glass));
+  border: 1px dashed color-mix(in srgb, var(--ma-primary) 28%, transparent);
+  display: flex; flex-direction: column; gap: 5px;
+}
+.an-k-bench { color: var(--ma-primary); }
+.an-bench p { margin: 0; font-size: .84rem; line-height: 1.45; color: var(--ma-muted-strong); }
+.an-bench-fig { color: var(--ma-primary); font-weight: 800; margin-right: 6px; }
+.an-src { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 2px; }
+.an-src > span { font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--ma-muted); }
+.an-src a {
+  font-size: .76rem; font-weight: 700; color: var(--ma-primary); text-decoration: none;
+  max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border-bottom: 1px solid color-mix(in srgb, var(--ma-primary) 35%, transparent);
+}
+.an-src a:hover { border-bottom-color: var(--ma-primary); }
+
+.an-lowdata {
+  display: flex; align-items: center; gap: 10px; padding: 22px 20px;
+  color: var(--ma-muted-strong); font-weight: 600; font-size: .92rem; line-height: 1.4;
+}
+.an-lowdata svg { color: var(--ma-amber); flex-shrink: 0; }
+
+/* ===== Dark mode — the KPI / payment cards and the payment pill pin their text
+   dark with !important (light theme), which is unreadable on dark cards. Brighten
+   labels to white and lift the dark-purple default values. Scoped so light mode
+   is untouched; the higher specificity + !important beats the light rules. ===== */
+html[data-theme="dark"] .ma-kpirail .rep-card .rep-lbl { color: #ece8fa !important; }
+html[data-theme="dark"] .ma-kpirail .rep-card .rep-num { color: #cdb4ff !important; }
+html[data-theme="dark"] .ma-kpirail .rep-good .rep-num { color: #4ade80 !important; }
+html[data-theme="dark"] .ma-kpirail .rep-bad .rep-num { color: #fb7185 !important; }
+html[data-theme="dark"] .ma-kpirail .rep-accent .rep-num { color: #fdba74 !important; }
+html[data-theme="dark"] .ma-kpirail .rep-conv .rep-num { color: #2dd4bf !important; }
+html[data-theme="dark"] .ma-kpirail .rep-dup .rep-num { color: #c4b5fd !important; }
+html[data-theme="dark"] .ma-kpirail .rep-cost .rep-num { color: #c4b5fd !important; }
+html[data-theme="dark"] .ma-kpirail .rep-call .rep-num { color: #93c5fd !important; }
+html[data-theme="dark"] .ma-payrow .rep-card .rep-lbl { color: #f3f0ff !important; }
+html[data-theme="dark"] .ma-payrow .rep-card .rep-sub { color: #cfc7ea !important; }
+html[data-theme="dark"] .ma-payrow .rep-card .rep-num { color: #cdb4ff !important; }
+html[data-theme="dark"] .ma-payrow .rep-good .rep-num { color: #4ade80 !important; }
+html[data-theme="dark"] .ma-payrow .rep-bad .rep-num { color: #fb7185 !important; }
+html[data-theme="dark"] .ma-payrow .rep-accent .rep-num { color: #fdba74 !important; }
+/* Payment pill segments (All / Payment success / …) — brighten the inactive ones. */
+html[data-theme="dark"] .ma-funnel-head .ma-pill-seg { color: rgba(233,229,247,0.72); }
+html[data-theme="dark"] .ma-funnel-head .ma-pill-seg.is-on { color: #fff; }
+
+/* Leads / Free leads cards (under the funnel, left column): the dark theme
+   flattens them to a plain dark glass. Restore the SAME coloured look as light
+   mode — pastel hue background, coloured border, hue label, dark value.
+   Higher specificity (.ma-payrow .ma-stat) beats the generic dark .ma-stat rule.
+   2026-11-16: flat like light mode (vsl-theme.css 22) — 2px tinted border, soft
+   shadow, no ledge under the card. */
+html[data-theme="dark"] .ma-payrow .ma-stat {
+  background: linear-gradient(110deg, var(--s-bg1), var(--s-bg2)) !important;
+  border: 2px solid color-mix(in srgb, var(--s) 30%, transparent) !important;
+  box-shadow: 0 12px 26px -16px rgba(0, 0, 0, .7) !important;
+}
+html[data-theme="dark"] .ma-payrow .ma-stat-lab,
+html[data-theme="dark"] .ma-payrow .ma-stat-lab span { color: var(--s) !important; }
+html[data-theme="dark"] .ma-payrow .ma-stat-val { color: #23213f !important; }
+html[data-theme="dark"] .ma-payrow .ma-pay-split { color: var(--s) !important; }
+html[data-theme="dark"] .ma-payrow .ma-stat-pill { background: var(--s) !important; color: #fff !important; }
+/* the (i) tooltip is a span inside the label: keep its own light text, not the label hue */
+html[data-theme="dark"] .ma-payrow .ma-stat-lab .ma-info-pop { color: #f1edff !important; }
+/* Free leads chips sit on the pastel card in dark mode too: keep them light with dark text. */
+html[data-theme="dark"] .ma-payrow .ma-free-part { background: rgba(255, 255, 255, .82) !important; border-color: color-mix(in srgb, var(--s) 30%, transparent) !important; color: #4f4a68 !important; }
+html[data-theme="dark"] .ma-payrow .ma-free-part span { color: #4f4a68 !important; }
+html[data-theme="dark"] .ma-payrow .ma-free-part b { color: #1b1530 !important; }
+html[data-theme="dark"] .ma-payrow .ma-free-part em { color: #6b6684 !important; }
+
+/* Ads-table search box — dark-themed instead of the light frosted-white pill. */
+html[data-theme="dark"] .ma-search {
+  background: rgba(255,255,255,0.05) !important; border-color: rgba(167,139,250,0.16) !important;
+  color: #cfc7ea !important; box-shadow: none !important;
+}
+html[data-theme="dark"] .ma-ads-filters .ma-search { box-shadow: none !important; }
+html[data-theme="dark"] .ma-search input { color: #f3f0ff !important; }
+html[data-theme="dark"] .ma-search input::placeholder { color: rgba(207,199,234,0.5) !important; }
+html[data-theme="dark"] .ma-search-x { color: rgba(207,199,234,0.7) !important; }
+/* Ad-name links use an inline purple that's too dark on the dark table — force
+   white (!important beats the inline style). */
+html[data-theme="dark"] .ma-adlink { color: #ffffff !important; text-decoration-color: rgba(255,255,255,0.4) !important; }
+
+/* Diagnostic pills (Healthy / …): the light theme uses a pale bg with dark text,
+   but the dark theme lightens the text so it vanishes on the pale pill. Switch to
+   a translucent hue tint with bright text so each pill reads clearly. */
+html[data-theme="dark"] .ma-diag--ok   { background: rgba(34,197,94,0.20) !important;  color: #4ade80 !important; }
+html[data-theme="dark"] .ma-diag--warn { background: rgba(245,158,11,0.20) !important; color: #fbbf24 !important; }
+html[data-theme="dark"] .ma-diag--wait { background: rgba(96,165,250,0.20) !important; color: #93b4ff !important; }
+html[data-theme="dark"] .ma-diag--low  { background: rgba(255,255,255,0.10) !important; color: #d3cdea !important; }
+.ma-funnel-basis { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ma-funnel-head .ma-pill { flex: 0 1 auto; min-width: 0; }
+.ma-funnel-head .ma-spent-card { flex: 0 0 auto; margin-left: auto; }
+.ma-menu-act:disabled { opacity: .55; cursor: default; filter: none; }
+.ma-menu-empty { padding: 12px 10px; font-size: 0.8rem; font-weight: 600; color: var(--ma-muted-strong, #64748b); text-align: center; }
+
+/* Speed (2026-11-22 audit): no backdrop blur on the page's own cards, stat tiles,
+   dropdown buttons and sticky table headers. Their backgrounds are opaque in the
+   current theme, so the blur never showed — but the browser still re-blurred
+   what sat behind every one of them on each scroll frame. Pop-up backdrops
+   (.ma-modal-back, .ma-kpimodal-overlay) keep theirs. */
+.ma-card, .ma-stat, .ma-trigger, .ma-th, .ma-modal { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

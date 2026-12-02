@@ -1,0 +1,238 @@
+/* ==========================================================================
+   ANALYTICS → AUDIENCE (AudienceSection.jsx)
+   Leads green / free-leads amber are the pair validated for the Ad Farmer
+   charts (light #15803d/#f59e0b, dark #15803d/#d97706). The ads table is one
+   hue, light → dark. px + !important on the few sizes that must differ from
+   body text: admin.css flattens every element with `* { font-size: 12px !important }`.
+   ========================================================================== */
+.maud, .maud-snap {
+  --maud-lead: #15803d; --maud-free: #f59e0b; --maud-heat: 124, 58, 237;
+  --maud-solid: #ffffff; --maud-tip: #2e1065;
+  --maud-best-bg: rgba(21, 128, 61, 0.08); --maud-best-ink: #166534;
+  --maud-track: rgba(91, 33, 182, 0.07);
+}
+html[data-theme="dark"] .maud, html[data-theme="dark"] .maud-snap {
+  --maud-free: #d97706; --maud-heat: 167, 139, 250;
+  --maud-solid: #1b1730; --maud-tip: #120d24;
+  --maud-best-bg: rgba(34, 197, 94, 0.12); --maud-best-ink: #86efac;
+  --maud-track: rgba(255, 255, 255, 0.07);
+}
+
+/* ---- section head ---- */
+.maud-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 12px; }
+.maud h2, .maud h3, .maud-snap h3 { text-align: left; } /* styles.css centres every h1–h3 */
+.maud-h2 { margin: 0; font-size: 17px !important; font-weight: 800; color: var(--ma-deep); letter-spacing: -0.01em; }
+.maud-sub { margin: 3px 0 0; color: var(--ma-muted-strong); font-weight: 600; }
+.maud-cover { display: flex; flex-direction: column; gap: 6px; min-width: 230px; color: var(--ma-muted-strong); font-weight: 600; }
+.maud-cover b { color: var(--ma-deep); font-weight: 800; }
+.maud-cover-bar { display: block; height: 6px; border-radius: 99px; background: var(--maud-track); overflow: hidden; }
+.maud-cover-bar i { display: block; height: 100%; border-radius: 99px; background: var(--ma-primary); }
+
+.maud-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-bottom: 14px; color: var(--ma-muted-strong); font-weight: 700; }
+.maud-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.maud-key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.maud-key--lead { background: var(--maud-lead); }
+.maud-key--free { background: var(--maud-free); }
+.maud-legend-note { color: var(--ma-muted); font-weight: 600; }
+.maud-empty { margin: 0; padding: 28px 0; text-align: center; color: var(--ma-muted); font-weight: 600; }
+.maud-empty--err { color: var(--ma-red); }
+
+/* ---- the five cards: Age · Gender · Sugar / Profession · Location (wide) ---- */
+.maud-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.maud-card--wide { grid-column: span 2; }
+@media (max-width: 1100px) { .maud-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.maud-card {
+  display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  padding: 14px 12px 10px; border: 1px solid var(--ma-line); border-radius: 14px;
+  background: var(--maud-solid); box-shadow: 0 2px 8px rgba(91, 33, 182, .06);
+}
+.maud-card-head { display: flex; align-items: center; gap: 8px; padding: 0 4px; }
+.maud-ico { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: 0 0 28px; border-radius: 8px; background: rgba(var(--maud-heat), .12); color: var(--ma-primary); }
+.maud-card-head h3 { margin: 0; font-size: 14px !important; font-weight: 800; color: var(--ma-deep); }
+.maud-card-n { margin-left: auto; color: var(--ma-muted); font-weight: 700; white-space: nowrap; }
+
+.maud-best { margin: 0 4px; padding: 7px 10px; border-radius: 9px; background: var(--maud-best-bg); color: var(--maud-best-ink); font-weight: 600; line-height: 1.35; }
+.maud-best b { font-weight: 800; }
+.maud-best span { opacity: .8; }
+.maud-best.is-none { background: var(--maud-track); color: var(--ma-muted); }
+
+/* label · bar · opt-ins · converted */
+.maud-colheads { display: grid; grid-template-columns: 1fr; column-gap: 18px; }
+.maud-colheads--two { grid-template-columns: 1fr 1fr; }
+.maud-colhead, .maud-row { display: grid; grid-template-columns: 84px minmax(36px, 1fr) 54px 66px; align-items: center; gap: 10px; }
+.maud-card--wide .maud-colhead, .maud-card--wide .maud-row { grid-template-columns: 112px minmax(36px, 1fr) 54px 66px; }
+.maud-colhead { padding: 0 6px; color: var(--ma-muted); font-size: 10px !important; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.maud-colhead span { font-size: 10px !important; white-space: nowrap; }
+.maud-colhead span:nth-child(n+3) { text-align: right; }
+.maud-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.maud-rows--two { display: grid; grid-auto-flow: column; grid-template-columns: 1fr 1fr; column-gap: 18px; row-gap: 1px; }
+.maud-li { position: relative; min-width: 0; }
+
+.maud-row {
+  width: 100%; padding: 6px; border: 0; border-radius: 8px; background: transparent;
+  font: inherit; color: var(--ma-deep); text-align: left; cursor: pointer;
+}
+.maud-row:hover, .maud-row:focus-visible { background: var(--maud-track); outline: none; }
+.maud-row:focus-visible { box-shadow: inset 0 0 0 2px var(--ma-primary); }
+.maud-row.is-picked { background: rgba(var(--maud-heat), .10); box-shadow: inset 0 0 0 1.5px var(--ma-primary); }
+.maud-lab { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.maud-row.is-best .maud-lab::after { content: ' ★'; color: var(--maud-best-ink); }
+.maud-track { display: block; height: 12px; border-radius: 0 4px 4px 0; background: var(--maud-track); }
+.maud-fill { display: flex; gap: 2px; height: 100%; }
+.maud-seg { display: block; height: 100%; min-width: 2px; }
+.maud-fill > .maud-seg:last-child { border-radius: 0 4px 4px 0; }
+.maud-seg--lead { background: var(--maud-lead); }
+.maud-seg--free { background: var(--maud-free); }
+.maud-num { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+.maud-conv { text-align: right; color: var(--ma-muted-strong); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.maud-conv b { color: var(--ma-deep); font-weight: 800; }
+.maud-conv.is-zero { color: var(--ma-muted); }
+
+/* hover / focus card for one group */
+.maud-tip {
+  position: absolute; z-index: 40; left: 90px; top: calc(100% + 2px); width: 236px;
+  padding: 10px 12px; border-radius: 12px; background: var(--maud-tip); color: #fff;
+  border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 14px 32px rgba(46, 16, 101, .32); pointer-events: none;
+}
+.maud-tip-title { display: block; margin-bottom: 6px; font-weight: 800; }
+.maud-tip dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; margin: 0; }
+.maud-tip dt { color: rgba(255, 255, 255, .72); font-weight: 600; }
+.maud-tip dd { margin: 0; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+.maud-tip dd em { margin-left: 4px; font-style: normal; font-weight: 600; color: rgba(255, 255, 255, .7); }
+.maud-tip-ad { margin: 8px 0 0; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, .18); color: rgba(255, 255, 255, .85); line-height: 1.35; }
+
+.maud-card-foot { display: flex; align-items: center; gap: 10px; min-height: 18px; margin-top: auto; padding: 0 6px; }
+.maud-more { padding: 2px 0; border: 0; background: none; font: inherit; font-weight: 800; color: var(--ma-primary); cursor: pointer; }
+.maud-more:hover { text-decoration: underline; }
+.maud-none { margin-left: auto; padding: 2px 0; border: 0; background: none; font: inherit; color: var(--ma-muted); font-weight: 600; cursor: pointer; }
+.maud-none:hover { color: var(--ma-primary); text-decoration: underline; }
+.maud-tip-cta { margin: 6px 0 0; color: rgba(255, 255, 255, .6); font-weight: 600; }
+
+/* ---- the funnel row: funnel + snapshot on the left, tiles + Leads/Free on the right,
+   both columns the same height (whichever is shorter stretches) ---- */
+.ma-leftcol { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+@media (min-width: 1101px) {
+  .ma-midrow { align-items: stretch !important; }
+  .ma-midrow > .ma-kpicol { align-self: stretch; }
+  .ma-midrow > .ma-kpicol > .ma-payrow { flex: 1; }
+  .ma-leftcol > .maud-snap { flex: 1; }
+}
+
+/* ---- where the leads are now ---- */
+.maud-snap {
+  --st-refunded: #64748b; --st-converted: #15803d; --st-approval: #65a30d; --st-coachfu: #0d9488; --st-notconv: #991b1b;
+  --st-noshow: #e11d48; --st-cancelled: #ea580c; --st-booked: #7c3aed; --st-callback: #f59e0b; --st-notbooked: #a16207;
+  --st-notpick: #db2777; --st-incomplete: #0284c7; --st-notcalled: rgba(91, 33, 182, 0.12);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.ma-card.maud-snap { padding: 14px 16px; }
+html[data-theme="dark"] .maud-snap { --st-callback: #d97706; --st-notcalled: rgba(255, 255, 255, 0.12); --st-notconv: #dc2626; --st-refunded: #94a3b8; }
+.maud-snap-head { display: flex; align-items: baseline; gap: 10px; }
+.maud-snap-head h3 { margin: 0; font-size: 14px !important; font-weight: 800; color: var(--ma-deep); }
+.maud-snap-head span { margin-left: auto; color: var(--ma-muted); font-weight: 700; }
+.maud-stbar { display: flex; gap: 2px; height: 14px; }
+.maud-stseg { min-width: 4px; height: 100%; padding: 0; border: 0; cursor: pointer; transition: filter .12s, transform .12s; }
+.maud-stseg:first-child { border-radius: 4px 0 0 4px; }
+.maud-stseg:last-child { border-radius: 0 4px 4px 0; }
+.maud-stseg:only-child { border-radius: 4px; }
+.maud-stseg:hover, .maud-stseg:focus-visible { filter: brightness(1.12); transform: scaleY(1.25); outline: none; }
+.maud-st--refunded { background: var(--st-refunded); }
+.maud-st--converted { background: var(--st-converted); }
+.maud-st--approval { background: var(--st-approval); }
+.maud-st--coachfu { background: var(--st-coachfu); }
+.maud-st--notconv { background: var(--st-notconv); }
+.maud-st--noshow { background: var(--st-noshow); }
+.maud-st--cancelled { background: var(--st-cancelled); }
+.maud-st--booked { background: var(--st-booked); }
+.maud-st--callback { background: var(--st-callback); }
+.maud-st--notbooked { background: var(--st-notbooked); }
+.maud-st--notpick { background: var(--st-notpick); }
+.maud-st--incomplete { background: var(--st-incomplete); }
+.maud-st--notcalled { background: var(--st-notcalled); }
+.maud-snap-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; flex: 1; }
+.maud-snap-status { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.maud-stlegend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(7, auto); grid-auto-flow: column; /* 13 states → two columns (2026-11-24) */ gap: 0 10px; }
+.maud-stlegend button {
+  display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 6px; width: 100%;
+  padding: 1px 4px; border: 0; border-radius: 6px; background: none; line-height: 18px; font: inherit; color: var(--ma-muted-strong); font-weight: 600; text-align: left; cursor: pointer;
+}
+.maud-stlegend button:hover:not(:disabled) { background: var(--maud-track); color: var(--ma-deep); }
+.maud-stlegend button:disabled { cursor: default; opacity: .55; }
+.maud-stlegend span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.maud-stlegend b { color: var(--ma-deep); font-weight: 800; font-variant-numeric: tabular-nums; }
+.maud-stkey { width: 10px; height: 10px; border-radius: 3px; }
+.maud-stkey.maud-st--notcalled { box-shadow: inset 0 0 0 1px rgba(91, 33, 182, .35); }
+.maud-ministats { display: flex; flex-direction: column; justify-content: space-between; margin: 0; padding-left: 16px; border-left: 1px solid var(--ma-line); }
+.maud-ministats div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; line-height: 19px; min-width: 0; }
+.maud-ministats dt { color: var(--ma-muted-strong); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.maud-ministats dd { margin: 0; color: var(--ma-deep); font-size: 13px !important; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.maud-empty--sm { padding: 10px 0; }
+@media (max-width: 560px) {
+  .maud-snap-body { grid-template-columns: 1fr; }
+  .maud-ministats { gap: 2px; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--ma-line); }
+}
+
+/* ---- phone ---- */
+@media (max-width: 700px) {
+  .maud-grid { grid-template-columns: 1fr; }
+  .maud-card--wide { grid-column: auto; }
+  .maud-colheads--two { grid-template-columns: 1fr; }
+  .maud-colheads--two .maud-colhead + .maud-colhead { display: none; }
+  .maud-rows--two { display: flex; flex-direction: column; }
+  /* name · opt-ins · converted on one line, the bar full width under it */
+  .maud-row, .maud-card--wide .maud-row {
+    grid-template-columns: minmax(0, 1fr) 54px 66px; grid-template-areas: "lab num conv" "bar bar bar"; row-gap: 5px;
+  }
+  .maud-colhead, .maud-card--wide .maud-colhead { grid-template-columns: minmax(0, 1fr) 54px 66px; }
+  .maud-colhead span:nth-child(2) { display: none; }
+  .maud-lab { grid-area: lab; }
+  .maud-track { grid-area: bar; }
+  .maud-num { grid-area: num; }
+  .maud-conv { grid-area: conv; }
+  .maud-cover { min-width: 0; width: 100%; }
+  .maud-tip { left: 12px; }
+}
+
+/* ==========================================================================
+   Sales Board look (the user's call, 2026-11-22): colours and card styling only
+   — the same content. White cards with a light border (no glass blur), the
+   Sales Board's type sizes, and every group's bar in its own tone: solid =
+   leads, light tint of the same tone = free leads.
+   ========================================================================== */
+html body .ma-card.maud { background: var(--vx-panel, #fff); -webkit-backdrop-filter: none; backdrop-filter: none;
+  border: 1px solid var(--vx-line, #ececf3); border-radius: 22px; box-shadow: none; padding: 24px; }
+html body .maud-h2 { font-size: 20px !important; color: var(--vx-ink, #1b1530); }
+html body .maud-sub, html body .maud-cover, html body .maud-legend { color: var(--vx-muted, #6b6684); }
+html body .maud-cover b { color: var(--vx-ink, #1b1530); }
+.maud-cover-bar i { background: linear-gradient(90deg, color-mix(in srgb, #8b5cf6 45%, transparent), #8b5cf6); }
+.maud-key--lead { background: #8b5cf6; }
+.maud-key--free { background: color-mix(in srgb, #8b5cf6 30%, transparent); }
+.maud-grid { gap: 18px; }
+html body .maud-card { padding: 22px 24px 18px; gap: 12px; border: 1px solid var(--vx-line, #ececf3); border-radius: 22px;
+  background: var(--vx-panel, #fff); box-shadow: none; }
+.maud-ico { display: none; }
+html body .maud-card-head { padding: 0; }
+html body .maud-card-head h3 { font-size: 18px !important; color: var(--vx-ink, #1b1530); }
+html body .maud-card-n { color: var(--vx-muted, #6b6684); font-weight: 600; }
+.maud-best { margin: 0; padding: 0; background: none; color: #2c5fbf; font-weight: 600; }
+.maud-best.is-none { background: none; color: var(--vx-muted, #6b6684); }
+.maud-row.is-best .maud-lab::after { color: #f5a524; }
+.maud-colhead { color: var(--vx-muted, #6b6684); }
+html body .maud-row { color: var(--vx-ink, #1b1530); padding: 7px 6px; }
+.maud-row:hover, .maud-row:focus-visible { background: var(--vx-soft, #f7f5fc); }
+.maud-lab { font-weight: 500; }
+.maud-track { height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--t, #8b5cf6) 12%, transparent); overflow: hidden; }
+.maud-fill { gap: 0; }
+.maud-seg--lead { background: linear-gradient(90deg, color-mix(in srgb, var(--t, #8b5cf6) 70%, transparent), var(--t, #8b5cf6)); }
+.maud-seg--free { background: color-mix(in srgb, var(--t, #8b5cf6) 32%, transparent); }
+.maud-fill > .maud-seg:last-child { border-radius: 0 999px 999px 0; }
+.maud-num { color: var(--vx-ink, #1b1530); }
+.maud-conv { color: var(--vx-muted, #6b6684); }
+.maud-conv b { color: var(--t, var(--vx-ink, #1b1530)); }
+.maud-card-foot { padding-top: 12px; border-top: 1px solid var(--vx-line, #ececf3); }
+.maud-none { color: var(--vx-muted, #6b6684); }
+.maud-more { color: #2c4c9c; }
+html[data-theme="dark"] .maud-best { color: #93b4ff; }
+/* No room below the row → the hover card opens above it (2026-11-22). */
+.maud-tip.is-up { top: auto; bottom: calc(100% + 2px); }

@@ -1,0 +1,12 @@
+/* Marketing → Meta Retargeting (afnative/MetaRetargetingPage.jsx). Neutral --vx look, like the other native pages. */
+.mrt-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.mrt-bar .afn-seg .afn-muted { margin-left: 4px; font-weight: 500; }
+.mrt-export:disabled { opacity: .45; cursor: default; }
+.mrt-scroll { transition: opacity .15s; }
+.mrt-remarks { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.mrt-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.mrt-pager .afn-actions { align-items: center; }
+.mrt-pager .afn-btn:disabled { opacity: .45; cursor: default; }
+/* "Synced to Meta" line beside the title (2026-12-01): neutral; amber only when the last run failed. */
+.mrt-sync { align-self: center; font-size: 13px; color: var(--vx-muted, #6b6785); }
+.mrt-sync.is-bad { color: #b45309; }

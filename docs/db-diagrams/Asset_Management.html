@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Asset_Management Schema</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<style>
+:root{
+  --bg:#f2f4f8; --surface:#ffffff; --surface-2:#f7f8fb; --ink:#18202e; --muted:#5b6578; --faint:#8a93a5;
+  --line:#d6dce6; --grid:#e3e8f0; --accent:#2f5bd3; --focus:#2f5bd3;
+  --wire:#7d879a; --wire-fk:#18202e;
+  --d-booking:#c2416b; --d-capture:#4f55c9; --d-core:#6d3fd1; --d-team:#3c6e7a; --d-calling:#0f8a7e;
+  --d-pay:#b0680a; --d-wa:#2e8b3e; --d-ads:#2f6fd6; --d-spend:#1a8bb8;
+  --mark:#fff2b8;
+  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#11151d; --surface:#1a202b; --surface-2:#202736; --ink:#e7ebf3; --muted:#a3adbf; --faint:#7a8497;
+    --line:#2f3848; --grid:#1d2430; --accent:#7f9cff; --focus:#7f9cff;
+    --wire:#7f8aa0; --wire-fk:#e7ebf3;
+    --d-booking:#f0779c; --d-capture:#8f94ff; --d-core:#a98bff; --d-team:#6fb3c2; --d-calling:#3fc2b3;
+    --d-pay:#f0a440; --d-wa:#5fcf72; --d-ads:#6fa3ff; --d-spend:#4fc3ef;
+    --mark:#5a4a12;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#11151d; --surface:#1a202b; --surface-2:#202736; --ink:#e7ebf3; --muted:#a3adbf; --faint:#7a8497;
+  --line:#2f3848; --grid:#1d2430; --accent:#7f9cff; --focus:#7f9cff;
+  --wire:#7f8aa0; --wire-fk:#e7ebf3;
+  --d-booking:#f0779c; --d-capture:#8f94ff; --d-core:#a98bff; --d-team:#6fb3c2; --d-calling:#3fc2b3;
+  --d-pay:#f0a440; --d-wa:#5fcf72; --d-ads:#6fa3ff; --d-spend:#4fc3ef;
+  --mark:#5a4a12;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+.wrap{max-width:1500px;margin:0 auto;padding-inline:20px;padding-block:28px 56px;display:flex;flex-direction:column;gap:22px}
+h1,h2{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;text-wrap:balance;margin:0}
+h1{font-size:2rem;font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.25rem;font-weight:600}
+.lede{color:var(--muted);max-width:68ch;margin:6px 0 0}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0;padding:0;list-style:none}
+.stats li{display:flex;flex-direction:column}
+.stats b{font-family:"IBM Plex Sans Condensed",sans-serif;font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.stats span{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;
+  background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
+.search{flex:1 1 240px;max-width:360px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.search input{border:0;outline:0;background:none;color:var(--ink);font:inherit;width:100%}
+.search:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 20%,transparent)}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:.85rem;font-weight:500}
+.btn:hover{border-color:var(--faint)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:focus-visible,.chip:focus-visible,.card:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.zoom{display:flex;gap:4px;margin-left:auto}
+.zoom output{min-width:48px;text-align:center;align-self:center;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px 4px 8px;font-size:.8rem;font-weight:500}
+.chip i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.chip[aria-pressed="false"]{opacity:.45}
+.chip[aria-pressed="false"] i{background:transparent;border:1.5px solid var(--c)}
+.keys{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:.8rem;align-items:center}
+.keys svg{vertical-align:middle;margin-right:6px}
+.badge{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.62rem;font-weight:600;letter-spacing:.03em;border-radius:3px;padding:0 4px;line-height:15px;border:1px solid currentColor}
+.b-pk{color:var(--d-pay)} .b-fk{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)} .b-ln{color:var(--muted)}
+
+.stage{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;overflow:auto;height:min(78vh,1100px);position:relative;
+  background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:18px 18px}
+.sizer{position:relative}
+.canvas{position:absolute;left:0;top:0;transform-origin:0 0}
+svg.wires{position:absolute;left:0;top:0;overflow:visible}
+.wire{fill:none;stroke:var(--wire);stroke-width:1.4;stroke-dasharray:5 4;transition:opacity .15s}
+.wire.fk{stroke:var(--wire-fk);stroke-dasharray:none;stroke-width:1.8}
+.wire-hit{fill:none;stroke:transparent;stroke-width:10;cursor:help}
+.end{fill:var(--wire)} .end.fk{fill:var(--wire-fk)}
+.lanehead{position:absolute;font-family:"IBM Plex Sans Condensed",sans-serif;font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+
+.card{position:absolute;width:260px;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(20,28,45,.06);transition:opacity .15s,box-shadow .15s;cursor:pointer}
+.card header{display:flex;align-items:baseline;gap:8px;padding:7px 10px 6px;border-top:4px solid var(--c);border-bottom:1px solid var(--line)}
+.card header b{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.86rem;overflow-wrap:anywhere}
+.card header small{margin-left:auto;color:var(--faint);font-size:.72rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.card ul{list-style:none;margin:0;padding:3px 0}
+.card li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:4px;height:21px;padding:0 10px 0 6px;font-family:"IBM Plex Mono",monospace;font-size:.74rem}
+.card li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card li .t{color:var(--faint);font-size:.68rem}
+.card li.key .n{font-weight:600}
+.card li.hit{background:var(--mark)}
+.card .more{color:var(--faint);font-size:.72rem;padding:2px 10px 6px;font-family:"IBM Plex Sans",sans-serif}
+.card.sel{box-shadow:0 0 0 2px var(--c),0 6px 18px rgba(20,28,45,.14)}
+.dim{opacity:.18}
+.canvas .wire.dim,.canvas .end.dim{opacity:.08}
+.wire.hot{stroke-width:2.4;stroke:var(--accent);stroke-dasharray:none} .end.hot{fill:var(--accent)}
+
+.hint{color:var(--muted);font-size:.82rem;margin:0}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:.84rem}
+th,td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td.mono{white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c);margin-right:6px}
+@media (max-width:640px){ h1{font-size:1.6rem} .zoom{margin-left:0} .stage{height:70vh} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+.wire.guess{stroke-dasharray:1.5 3.5}
+.eyebrow{margin:0 0 4px;color:var(--muted);font-size:.8rem} .eyebrow a{color:var(--accent);text-decoration:none} .eyebrow a:hover{text-decoration:underline}
+.sec{display:flex;flex-direction:column;gap:10px}
+h1.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;font-size:1.9rem;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow mono"><a href="index.html">All databases</a> / Asset_Management</p>
+    <h1 class="mono">Asset_Management</h1>
+    <p class="lede" id="lede"></p>
+  </header>
+  <ul class="stats" id="stats"></ul>
+
+  <div class="toolbar">
+    <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Find a table or column" autocomplete="off"></label>
+    <button class="btn" id="keysOnly" aria-pressed="false" type="button">Key columns only</button>
+    <button class="btn" id="clear" type="button">Clear selection</button>
+    <div class="zoom"><button class="btn" id="zo" type="button" aria-label="Zoom out">−</button><output id="zv">100%</output><button class="btn" id="zi" type="button" aria-label="Zoom in">+</button><button class="btn" id="zf" type="button">Fit</button></div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+  <div class="keys">
+    <span><svg width="38" height="8"><line x1="0" y1="4" x2="32" y2="4" stroke="var(--wire-fk)" stroke-width="1.8"/><circle cx="33" cy="4" r="3" fill="var(--wire-fk)"/></svg>Foreign key (enforced)</span>
+    <span id="keyLogical"><svg width="38" height="8"><line x1="0" y1="4" x2="32" y2="4" stroke="var(--wire)" stroke-width="1.4" stroke-dasharray="5 4"/><circle cx="33" cy="4" r="3" fill="var(--wire)"/></svg>Join in app code</span>
+    <span id="keyGuess"><svg width="38" height="8"><line x1="0" y1="4" x2="32" y2="4" stroke="var(--wire)" stroke-width="1.4" stroke-dasharray="1.5 3.5"/><circle cx="33" cy="4" r="3" fill="var(--wire)"/></svg>Guessed from column name</span>
+    <span>The dot marks the column being referenced.</span>
+    <span><span class="badge b-pk">PK</span> primary key</span>
+    <span><span class="badge b-fk">FK</span> references another table</span>
+    <span><span class="badge b-ln">JN</span> join column</span>
+  </div>
+
+  <div class="stage" id="stage"><div class="sizer" id="sizer"><div class="canvas" id="canvas"><svg class="wires" id="wires"></svg></div></div></div>
+  <p class="hint">Hover a line to see what the link means. Click a table to show only its links.</p>
+
+  <section class="sec" id="relSec">
+    <h2>All links</h2>
+    <div class="tblwrap"><table><thead><tr><th>From</th><th>To</th><th>Type</th><th>What it means</th></tr></thead><tbody id="rels"></tbody></table></div>
+  </section>
+  <section class="sec" id="notesSec" hidden>
+    <h2>Notes</h2>
+    <p class="lede" style="margin:0" id="notes"></p>
+  </section>
+</div>
+
+<script>
+const DATA = {"db":"Asset_Management","built":"6 Oct 2026","tables":[{"schema":"public","name":"users","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"name","t":"text","null":false,"pk":false},{"n":"email","t":"text","null":false,"pk":false},{"n":"password_hash","t":"text","null":false,"pk":false},{"n":"role","t":"text","null":false,"pk":false},{"n":"is_active","t":"bool","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"failed_attempts","t":"int","null":false,"pk":false},{"n":"locked_until","t":"timestamptz","null":true,"pk":false},{"n":"digest_frequency","t":"text","null":false,"pk":false},{"n":"digest_last_sent_at","t":"timestamptz","null":true,"pk":false}],"rows":1,"key":"public.users","group":"public","lane":0,"label":"users"},{"schema":"public","name":"purchase_orders","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"po_code","t":"text","null":false,"pk":false},{"n":"vendor_id","t":"uuid","null":false,"pk":false},{"n":"ticket_id","t":"uuid","null":true,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"asset_type","t":"text","null":false,"pk":false},{"n":"order_date","t":"date","null":true,"pk":false},{"n":"expected_date","t":"date","null":true,"pk":false},{"n":"subtotal","t":"numeric","null":false,"pk":false},{"n":"tax_total","t":"numeric","null":false,"pk":false},{"n":"total","t":"numeric","null":false,"pk":false},{"n":"remarks","t":"text","null":true,"pk":false},{"n":"documents","t":"text","null":true,"pk":false},{"n":"raised_by_user_id","t":"uuid","null":true,"pk":false},{"n":"sent_to_accounts_at","t":"timestamptz","null":true,"pk":false},{"n":"accounts_decided_at","t":"timestamptz","null":true,"pk":false},{"n":"accounts_user_id","t":"uuid","null":true,"pk":false},{"n":"accounts_remarks","t":"text","null":true,"pk":false},{"n":"ordered_at","t":"timestamptz","null":true,"pk":false},{"n":"closed_at","t":"timestamptz","null":true,"pk":false},{"n":"created_by","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"purchase_type","t":"text","null":false,"pk":false},{"n":"rental_start","t":"date","null":true,"pk":false},{"n":"rental_end","t":"date","null":true,"pk":false},{"n":"security_deposit","t":"numeric","null":true,"pk":false},{"n":"setup_charges","t":"numeric","null":true,"pk":false},{"n":"monthly_rent","t":"numeric","null":true,"pk":false},{"n":"down_payment","t":"numeric","null":true,"pk":false},{"n":"instalment_count","t":"int","null":true,"pk":false},{"n":"instalment_amount","t":"numeric","null":true,"pk":false},{"n":"first_instalment_date","t":"date","null":true,"pk":false},{"n":"rental_months","t":"int","null":true,"pk":false},{"n":"deposit_status","t":"text","null":true,"pk":false},{"n":"deposit_settled_on","t":"date","null":true,"pk":false},{"n":"deposit_settled_at","t":"timestamptz","null":true,"pk":false},{"n":"deposit_settled_by_user_id","t":"uuid","null":true,"pk":false},{"n":"deposit_remarks","t":"text","null":true,"pk":false},{"n":"down_payment_voucher_id","t":"uuid","null":true,"pk":false},{"n":"down_payment_paid_on","t":"date","null":true,"pk":false},{"n":"down_payment_paid_at","t":"timestamptz","null":true,"pk":false},{"n":"down_payment_paid_by_user_id","t":"uuid","null":true,"pk":false},{"n":"setup_charges_voucher_id","t":"uuid","null":true,"pk":false},{"n":"setup_charges_paid_on","t":"date","null":true,"pk":false},{"n":"setup_charges_paid_at","t":"timestamptz","null":true,"pk":false},{"n":"setup_charges_paid_by_user_id","t":"uuid","null":true,"pk":false},{"n":"deposit_voucher_id","t":"uuid","null":true,"pk":false},{"n":"external_ref","t":"text","null":true,"pk":false}],"rows":0,"key":"public.purchase_orders","group":"public","lane":0,"label":"purchase_orders"},{"schema":"public","name":"tickets","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"ticket_code","t":"text","null":false,"pk":false},{"n":"employee_id","t":"uuid","null":true,"pk":false},{"n":"category","t":"text","null":true,"pk":false},{"n":"quantity","t":"int","null":false,"pk":false},{"n":"priority","t":"text","null":true,"pk":false},{"n":"need_date","t":"date","null":true,"pk":false},{"n":"remarks","t":"text","null":true,"pk":false},{"n":"attachments","t":"text","null":true,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"assigned_to_user_id","t":"uuid","null":true,"pk":false},{"n":"created_by","t":"text","null":true,"pk":false},{"n":"created_by_user_id","t":"uuid","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"closed_at","t":"timestamptz","null":true,"pk":false},{"n":"ticket_type","t":"text","null":false,"pk":false},{"n":"sent_to_team_at","t":"timestamptz","null":true,"pk":false},{"n":"team_done_at","t":"timestamptz","null":true,"pk":false},{"n":"approval_reminder_sent_at","t":"timestamptz","null":true,"pk":false},{"n":"approval_escalated_at","t":"timestamptz","null":true,"pk":false},{"n":"team_sla_hours","t":"smallint","null":true,"pk":false},{"n":"team_overdue_notified_at","t":"timestamptz","null":true,"pk":false},{"n":"team_rating","t":"smallint","null":true,"pk":false},{"n":"team_rating_note","t":"text","null":true,"pk":false},{"n":"team_rating_at","t":"timestamptz","null":true,"pk":false},{"n":"team_rated_by","t":"uuid","null":true,"pk":false}],"rows":0,"key":"public.tickets","group":"public","lane":1,"label":"tickets"},{"schema":"public","name":"asset_assignments","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"asset_id","t":"uuid","null":false,"pk":false},{"n":"employee_id","t":"uuid","null":false,"pk":false},{"n":"ticket_id","t":"uuid","null":true,"pk":false},{"n":"assigned_at","t":"timestamptz","null":false,"pk":false},{"n":"expected_return","t":"date","null":true,"pk":false},{"n":"purpose","t":"text","null":true,"pk":false},{"n":"condition","t":"text","null":true,"pk":false},{"n":"location","t":"text","null":true,"pk":false},{"n":"remarks","t":"text","null":true,"pk":false},{"n":"accessories","t":"text","null":true,"pk":false},{"n":"assigned_by","t":"text","null":true,"pk":false},{"n":"assigned_by_user_id","t":"uuid","null":true,"pk":false},{"n":"returned_at","t":"timestamptz","null":true,"pk":false},{"n":"return_reason","t":"text","null":true,"pk":false},{"n":"return_condition","t":"text","null":true,"pk":false},{"n":"assignment_code","t":"text","null":true,"pk":false},{"n":"assignment_type","t":"text","null":true,"pk":false},{"n":"documents","t":"text","null":true,"pk":false},{"n":"acknowledged_at","t":"timestamptz","null":true,"pk":false}],"rows":0,"key":"public.asset_assignments","group":"public","lane":1,"label":"asset_assignments"},{"schema":"public","name":"employees","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"employee_code","t":"text","null":false,"pk":false},{"n":"name","t":"text","null":false,"pk":false},{"n":"department","t":"text","null":true,"pk":false},{"n":"designation","t":"text","null":true,"pk":false},{"n":"email","t":"text","null":true,"pk":false},{"n":"mobile","t":"text","null":true,"pk":false},{"n":"joining_date","t":"date","null":true,"pk":false},{"n":"manager_id","t":"uuid","null":true,"pk":false},{"n":"location","t":"text","null":true,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"documents","t":"text","null":true,"pk":false},{"n":"created_by","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"user_id","t":"uuid","null":true,"pk":false},{"n":"badge_token","t":"uuid","null":true,"pk":false},{"n":"reporting_manager_name","t":"text","null":true,"pk":false},{"n":"reporting_manager_email","t":"text","null":true,"pk":false},{"n":"photo","t":"text","null":true,"pk":false}],"rows":0,"key":"public.employees","group":"public","lane":2,"label":"employees"},{"schema":"public","name":"po_vouchers","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"po_id","t":"uuid","null":false,"pk":false},{"n":"voucher_number","t":"text","null":true,"pk":false},{"n":"voucher_date","t":"date","null":true,"pk":false},{"n":"amount","t":"numeric","null":true,"pk":false},{"n":"paid_for","t":"text","null":true,"pk":false},{"n":"remarks","t":"text","null":true,"pk":false},{"n":"documents","t":"text","null":true,"pk":false},{"n":"submitted_at","t":"timestamptz","null":true,"pk":false},{"n":"created_by","t":"text","null":true,"pk":false},{"n":"created_by_user_id","t":"uuid","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":0,"key":"public.po_vouchers","group":"public","lane":2,"label":"po_vouchers"},{"schema":"public","name":"po_receipts","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"po_id","t":"uuid","null":false,"pk":false},{"n":"grn_code","t":"text","null":false,"pk":false},{"n":"received_on","t":"date","null":false,"pk":false},{"n":"invoice_number","t":"text","null":true,"pk":false},{"n":"invoice_date","t":"date","null":true,"pk":false},{"n":"remarks","t":"text","null":true,"pk":false},{"n":"documents","t":"text","null":true,"pk":false},{"n":"received_by_user_id","t":"uuid","null":true,"pk":false},{"n":"created_by","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":0,"key":"public.po_receipts","group":"public","lane":2,"label":"po_receipts"},{"schema":"public","name":"maintenance_checks","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"asset_id","t":"uuid","null":false,"pk":false},{"n":"assignment_id","t":"uuid","null":true,"pk":false},{"n":"result","t":"text","null":true,"pk":false},{"n":"notes","t":"text","null":true,"pk":false},{"n":"accessories","t":"text","null":true,"pk":false},{"n":"photos","t":"text","null":true,"pk":false},{"n":"warranty_applicable","t":"bool","null":true,"pk":false},{"n":"warranty_status","t":"text","null":true,"pk":false},{"n":"warranty_expiry","t":"date","null":true,"pk":false},{"n":"claim_number","t":"text","null":true,"pk":false},{"n":"service_provider","t":"text","null":true,"pk":false},{"n":"repair_cost","t":"numeric","null":true,"pk":false},{"n":"repair_details","t":"text","null":true,"pk":false},{"n":"repair_status","t":"text","null":true,"pk":false},{"n":"checked_by","t":"text","null":true,"pk":false},{"n":"checked_by_user_id","t":"uuid","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"completed_at","t":"timestamptz","null":true,"pk":false},{"n":"vendor_id","t":"uuid","null":true,"pk":false},{"n":"invoice_number","t":"text","null":true,"pk":false},{"n":"invoice_date","t":"date","null":true,"pk":false},{"n":"invoice_amount","t":"numeric","null":true,"pk":false},{"n":"voucher_number","t":"text","null":true,"pk":false},{"n":"voucher_date","t":"date","null":true,"pk":false},{"n":"voucher_amount","t":"numeric","null":true,"pk":false}],"rows":0,"key":"public.maintenance_checks","group":"public","lane":3,"label":"maintenance_checks"},{"schema":"public","name":"email_template_versions","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"slug","t":"text","null":false,"pk":false},{"n":"version","t":"int","null":false,"pk":false},{"n":"subject","t":"text","null":false,"pk":false},{"n":"body_html","t":"text","null":false,"pk":false},{"n":"body_text","t":"text","null":false,"pk":false},{"n":"saved_at","t":"timestamptz","null":false,"pk":false},{"n":"saved_by","t":"uuid","null":true,"pk":false}],"rows":10,"key":"public.email_template_versions","group":"public","lane":3,"label":"email_template_versions"},{"schema":"public","name":"po_invoices","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"po_id","t":"uuid","null":false,"pk":false},{"n":"invoice_number","t":"text","null":false,"pk":false},{"n":"invoice_date","t":"date","null":true,"pk":false},{"n":"quantity","t":"int","null":true,"pk":false},{"n":"amount","t":"numeric","null":true,"pk":false},{"n":"documents","t":"text","null":true,"pk":false},{"n":"variance_note","t":"text","null":true,"pk":false},{"n":"resolution","t":"text","null":true,"pk":false},{"n":"recorded_by_user_id","t":"uuid","null":true,"pk":false},{"n":"created_by","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":0,"key":"public.po_invoices","group":"public","lane":3,"label":"po_invoices"},{"schema":"public","name":"email_templates","cols":[{"n":"slug","t":"text","null":false,"pk":true},{"n":"name","t":"text","null":false,"pk":false},{"n":"description","t":"text","null":true,"pk":false},{"n":"subject","t":"text","null":false,"pk":false},{"n":"body_html","t":"text","null":false,"pk":false},{"n":"body_text","t":"text","null":false,"pk":false},{"n":"version","t":"int","null":false,"pk":false},{"n":"updated_at","t":"timestamptz","null":false,"pk":false},{"n":"updated_by","t":"uuid","null":true,"pk":false}],"rows":10,"key":"public.email_templates","group":"public","lane":3,"label":"email_templates"},{"schema":"public","name":"app_settings","cols":[{"n":"key","t":"text","null":false,"pk":true},{"n":"value","t":"text","null":false,"pk":false},{"n":"updated_at","t":"timestamptz","null":false,"pk":false},{"n":"updated_by","t":"uuid","null":true,"pk":false}],"rows":0,"key":"public.app_settings","group":"public","lane":4,"label":"app_settings"},{"schema":"public","name":"activity_log","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"user_id","t":"uuid","null":true,"pk":false},{"n":"role","t":"text","null":true,"pk":false},{"n":"module","t":"text","null":false,"pk":false},{"n":"action","t":"text","null":false,"pk":false},{"n":"description","t":"text","null":true,"pk":false},{"n":"entity_type","t":"text","null":true,"pk":false},{"n":"entity_id","t":"uuid","null":true,"pk":false},{"n":"ip","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":2,"key":"public.activity_log","group":"public","lane":4,"label":"activity_log"},{"schema":"public","name":"alert_rules","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"user_id","t":"uuid","null":false,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"min_days","t":"int","null":false,"pk":false},{"n":"is_active","t":"bool","null":false,"pk":false},{"n":"last_alerted_at","t":"timestamptz","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":0,"key":"public.alert_rules","group":"public","lane":4,"label":"alert_rules"},{"schema":"public","name":"notifications","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"user_id","t":"uuid","null":false,"pk":false},{"n":"kind","t":"text","null":false,"pk":false},{"n":"title","t":"text","null":false,"pk":false},{"n":"body","t":"text","null":true,"pk":false},{"n":"href","t":"text","null":true,"pk":false},{"n":"entity_type","t":"text","null":true,"pk":false},{"n":"entity_id","t":"uuid","null":true,"pk":false},{"n":"read_at","t":"timestamptz","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":0,"key":"public.notifications","group":"public","lane":4,"label":"notifications"},{"schema":"public","name":"password_resets","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"user_id","t":"uuid","null":false,"pk":false},{"n":"token_hash","t":"text","null":false,"pk":false},{"n":"expires_at","t":"timestamptz","null":false,"pk":false},{"n":"used_at","t":"timestamptz","null":true,"pk":false},{"n":"requested_ip","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":1,"key":"public.password_resets","group":"public","lane":4,"label":"password_resets"},{"schema":"public","name":"assets","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"asset_code","t":"text","null":false,"pk":false},{"n":"category","t":"text","null":false,"pk":false},{"n":"brand","t":"text","null":false,"pk":false},{"n":"model","t":"text","null":true,"pk":false},{"n":"spec","t":"text","null":true,"pk":false},{"n":"serial_number","t":"text","null":true,"pk":false},{"n":"asset_type","t":"text","null":false,"pk":false},{"n":"purchase_date","t":"date","null":true,"pk":false},{"n":"purchase_cost","t":"numeric","null":true,"pk":false},{"n":"invoice_number","t":"text","null":true,"pk":false},{"n":"invoice_date","t":"date","null":true,"pk":false},{"n":"vendor","t":"text","null":true,"pk":false},{"n":"location","t":"text","null":true,"pk":false},{"n":"condition","t":"text","null":true,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"warranty_start","t":"date","null":true,"pk":false},{"n":"warranty_end","t":"date","null":true,"pk":false},{"n":"documents","t":"text","null":true,"pk":false},{"n":"images","t":"text","null":true,"pk":false},{"n":"employee_name","t":"text","null":true,"pk":false},{"n":"created_by","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"vendor_id","t":"uuid","null":true,"pk":false},{"n":"purchase_mode","t":"text","null":true,"pk":false},{"n":"tax_amount","t":"numeric","null":true,"pk":false},{"n":"employee_id","t":"uuid","null":true,"pk":false},{"n":"po_id","t":"uuid","null":true,"pk":false},{"n":"po_receipt_id","t":"uuid","null":true,"pk":false},{"n":"rental_start","t":"date","null":true,"pk":false},{"n":"rental_end","t":"date","null":true,"pk":false},{"n":"rental_months","t":"int","null":true,"pk":false},{"n":"down_payment","t":"numeric","null":true,"pk":false},{"n":"instalment_count","t":"int","null":true,"pk":false},{"n":"instalment_amount","t":"numeric","null":true,"pk":false},{"n":"first_instalment_date","t":"date","null":true,"pk":false},{"n":"scan_token","t":"uuid","null":true,"pk":false},{"n":"insurance_start","t":"date","null":true,"pk":false},{"n":"insurance_end","t":"date","null":true,"pk":false}],"rows":0,"key":"public.assets","group":"public","lane":5,"label":"assets"},{"schema":"public","name":"vendors","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"vendor_code","t":"text","null":false,"pk":false},{"n":"name","t":"text","null":false,"pk":false},{"n":"contact","t":"text","null":true,"pk":false},{"n":"email","t":"text","null":true,"pk":false},{"n":"mobile","t":"text","null":true,"pk":false},{"n":"location","t":"text","null":true,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"account_number","t":"text","null":true,"pk":false},{"n":"branch","t":"text","null":true,"pk":false},{"n":"ifsc_code","t":"text","null":true,"pk":false},{"n":"account_holder_name","t":"text","null":true,"pk":false},{"n":"gst_number","t":"text","null":true,"pk":false},{"n":"documents","t":"text","null":true,"pk":false},{"n":"created_by","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":0,"key":"public.vendors","group":"public","lane":5,"label":"vendors"},{"schema":"public","name":"po_emi_instalments","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"po_id","t":"uuid","null":false,"pk":false},{"n":"instalment_number","t":"int","null":false,"pk":false},{"n":"due_date","t":"date","null":false,"pk":false},{"n":"amount","t":"numeric","null":false,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"paid_on","t":"date","null":true,"pk":false},{"n":"paid_at","t":"timestamptz","null":true,"pk":false},{"n":"paid_by_user_id","t":"uuid","null":true,"pk":false},{"n":"remarks","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"voucher_id","t":"uuid","null":true,"pk":false}],"rows":0,"key":"public.po_emi_instalments","group":"public","lane":6,"label":"po_emi_instalments"},{"schema":"public","name":"po_items","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"po_id","t":"uuid","null":false,"pk":false},{"n":"category","t":"text","null":false,"pk":false},{"n":"brand","t":"text","null":false,"pk":false},{"n":"model","t":"text","null":true,"pk":false},{"n":"spec","t":"text","null":true,"pk":false},{"n":"quantity","t":"int","null":false,"pk":false},{"n":"inquired_quantity","t":"int","null":false,"pk":false},{"n":"unit_cost","t":"numeric","null":false,"pk":false},{"n":"tax_pct","t":"numeric","null":false,"pk":false},{"n":"line_total","t":"numeric","null":false,"pk":false},{"n":"received_qty","t":"int","null":false,"pk":false},{"n":"rejected_qty","t":"int","null":false,"pk":false},{"n":"sort_order","t":"int","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":0,"key":"public.po_items","group":"public","lane":6,"label":"po_items"},{"schema":"public","name":"po_rent_instalments","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"po_id","t":"uuid","null":false,"pk":false},{"n":"instalment_number","t":"int","null":false,"pk":false},{"n":"due_date","t":"date","null":false,"pk":false},{"n":"amount","t":"numeric","null":false,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"paid_on","t":"date","null":true,"pk":false},{"n":"paid_at","t":"timestamptz","null":true,"pk":false},{"n":"paid_by_user_id","t":"uuid","null":true,"pk":false},{"n":"remarks","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"voucher_id","t":"uuid","null":true,"pk":false}],"rows":0,"key":"public.po_rent_instalments","group":"public","lane":6,"label":"po_rent_instalments"},{"schema":"public","name":"ticket_return_assets","cols":[{"n":"ticket_id","t":"uuid","null":false,"pk":true},{"n":"assignment_id","t":"uuid","null":false,"pk":true},{"n":"asset_id","t":"uuid","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":0,"key":"public.ticket_return_assets","group":"public","lane":6,"label":"ticket_return_assets"},{"schema":"public","name":"ticket_assets","cols":[{"n":"ticket_id","t":"uuid","null":false,"pk":true},{"n":"asset_id","t":"uuid","null":false,"pk":true},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":0,"key":"public.ticket_assets","group":"public","lane":6,"label":"ticket_assets"},{"schema":"public","name":"ticket_items","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"ticket_id","t":"uuid","null":false,"pk":false},{"n":"category","t":"text","null":false,"pk":false},{"n":"quantity","t":"int","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"spec","t":"text","null":true,"pk":false}],"rows":0,"key":"public.ticket_items","group":"public","lane":6,"label":"ticket_items"},{"schema":"public","name":"verification_responses","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"campaign_id","t":"uuid","null":false,"pk":false},{"n":"assignment_id","t":"uuid","null":false,"pk":false},{"n":"employee_id","t":"uuid","null":false,"pk":false},{"n":"confirmed_at","t":"timestamptz","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":0,"key":"public.verification_responses","group":"public","lane":6,"label":"verification_responses"},{"schema":"public","name":"po_receipt_items","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"receipt_id","t":"uuid","null":false,"pk":false},{"n":"po_item_id","t":"uuid","null":false,"pk":false},{"n":"accepted_qty","t":"int","null":false,"pk":false},{"n":"rejected_qty","t":"int","null":false,"pk":false},{"n":"rejection_reason","t":"text","null":true,"pk":false},{"n":"condition","t":"text","null":true,"pk":false},{"n":"warranty_start","t":"date","null":true,"pk":false},{"n":"warranty_end","t":"date","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":0,"key":"public.po_receipt_items","group":"public","lane":6,"label":"po_receipt_items"},{"schema":"public","name":"po_receipt_units","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"receipt_item_id","t":"uuid","null":false,"pk":false},{"n":"serial_number","t":"text","null":true,"pk":false},{"n":"asset_id","t":"uuid","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":0,"key":"public.po_receipt_units","group":"public","lane":6,"label":"po_receipt_units"},{"schema":"public","name":"verification_campaigns","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"name","t":"text","null":false,"pk":false},{"n":"department","t":"text","null":true,"pk":false},{"n":"deadline","t":"date","null":false,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"created_by","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":0,"key":"public.verification_campaigns","group":"public","lane":6,"label":"verification_campaigns"},{"schema":"public","name":"lookup_values","cols":[{"n":"id","t":"uuid","null":false,"pk":true},{"n":"kind","t":"text","null":false,"pk":false},{"n":"name","t":"text","null":false,"pk":false},{"n":"is_active","t":"bool","null":false,"pk":false},{"n":"sort_order","t":"int","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"code_prefix","t":"text","null":true,"pk":false},{"n":"require_unique_serial","t":"bool","null":false,"pk":false},{"n":"reorder_threshold","t":"int","null":true,"pk":false}],"rows":11,"key":"public.lookup_values","group":"public","lane":6,"label":"lookup_values"},{"schema":"public","name":"stock_alert_state","cols":[{"n":"category","t":"text","null":false,"pk":true},{"n":"last_alerted_at","t":"timestamptz","null":false,"pk":false},{"n":"last_count","t":"int","null":false,"pk":false}],"rows":0,"key":"public.stock_alert_state","group":"public","lane":6,"label":"stock_alert_state"}],"rels":[{"a":"public.password_resets","ac":"user_id","b":"public.users","bc":"id","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.assets","ac":"vendor_id","b":"public.vendors","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.employees","ac":"user_id","b":"public.users","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.employees","ac":"manager_id","b":"public.users","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.assets","ac":"employee_id","b":"public.employees","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.tickets","ac":"employee_id","b":"public.employees","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.tickets","ac":"assigned_to_user_id","b":"public.users","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.tickets","ac":"created_by_user_id","b":"public.users","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.ticket_items","ac":"ticket_id","b":"public.tickets","bc":"id","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.asset_assignments","ac":"asset_id","b":"public.assets","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.asset_assignments","ac":"employee_id","b":"public.employees","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.asset_assignments","ac":"ticket_id","b":"public.tickets","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.asset_assignments","ac":"assigned_by_user_id","b":"public.users","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.ticket_assets","ac":"ticket_id","b":"public.tickets","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.ticket_assets","ac":"asset_id","b":"public.assets","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.ticket_return_assets","ac":"ticket_id","b":"public.tickets","bc":"id","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.ticket_return_assets","ac":"assignment_id","b":"public.asset_assignments","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.ticket_return_assets","ac":"asset_id","b":"public.assets","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.maintenance_checks","ac":"asset_id","b":"public.assets","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.maintenance_checks","ac":"assignment_id","b":"public.asset_assignments","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.maintenance_checks","ac":"checked_by_user_id","b":"public.users","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.maintenance_checks","ac":"vendor_id","b":"public.vendors","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.purchase_orders","ac":"vendor_id","b":"public.vendors","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.purchase_orders","ac":"ticket_id","b":"public.tickets","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.purchase_orders","ac":"raised_by_user_id","b":"public.users","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.purchase_orders","ac":"accounts_user_id","b":"public.users","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.po_emi_instalments","ac":"po_id","b":"public.purchase_orders","bc":"id","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.po_items","ac":"po_id","b":"public.purchase_orders","bc":"id","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.po_vouchers","ac":"po_id","b":"public.purchase_orders","bc":"id","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.po_vouchers","ac":"created_by_user_id","b":"public.users","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.po_receipts","ac":"po_id","b":"public.purchase_orders","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.po_receipts","ac":"received_by_user_id","b":"public.users","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.po_receipt_items","ac":"receipt_id","b":"public.po_receipts","bc":"id","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.po_receipt_items","ac":"po_item_id","b":"public.po_items","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.po_receipt_units","ac":"receipt_item_id","b":"public.po_receipt_items","bc":"id","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.po_receipt_units","ac":"asset_id","b":"public.assets","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.po_invoices","ac":"po_id","b":"public.purchase_orders","bc":"id","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.po_invoices","ac":"recorded_by_user_id","b":"public.users","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.assets","ac":"po_id","b":"public.purchase_orders","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.assets","ac":"po_receipt_id","b":"public.po_receipts","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.po_rent_instalments","ac":"po_id","b":"public.purchase_orders","bc":"id","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.po_emi_instalments","ac":"voucher_id","b":"public.po_vouchers","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.po_rent_instalments","ac":"voucher_id","b":"public.po_vouchers","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.app_settings","ac":"updated_by","b":"public.users","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.email_templates","ac":"updated_by","b":"public.users","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.email_template_versions","ac":"slug","b":"public.email_templates","bc":"slug","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.email_template_versions","ac":"saved_by","b":"public.users","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.notifications","ac":"user_id","b":"public.users","bc":"id","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.verification_responses","ac":"campaign_id","b":"public.verification_campaigns","bc":"id","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.verification_responses","ac":"assignment_id","b":"public.asset_assignments","bc":"id","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.verification_responses","ac":"employee_id","b":"public.employees","bc":"id","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.alert_rules","ac":"user_id","b":"public.users","bc":"id","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.tickets","ac":"team_rated_by","b":"public.users","bc":"id","k":"fk","note":"Foreign key"},{"a":"public.activity_log","ac":"user_id","b":"public.users","bc":"id","k":"fk","note":"Foreign key"}],"views":[],"notes":"","groupOrder":[],"source":"live"};
+const PALETTE = ['--d-core','--d-ads','--d-calling','--d-pay','--d-booking','--d-capture','--d-wa','--d-spend','--d-team'];
+const CARD_W = 260, LANE_GAP = 120, V_GAP = 30, TOP = 10;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const canvas = $('#canvas'), wires = $('#wires'), sizer = $('#sizer'), stage = $('#stage');
+const byKey = Object.fromEntries(DATA.tables.map(t => [t.key, t]));
+
+// groups (schema or hand-mapped area) → colour
+const groupNames = [...new Set([...(DATA.groupOrder||[]), ...DATA.tables.map(t => t.group)])].filter(g => DATA.tables.some(t => t.group === g));
+const GROUPS = Object.fromEntries(groupNames.map((g,i) => [g, { label: g, v: PALETTE[i % PALETTE.length] }]));
+
+const role = {};
+for (const r of DATA.rels) {
+  const cur = (role[r.a] ||= {})[r.ac];
+  (role[r.a])[r.ac] = r.k === 'fk' ? 'fk' : (cur || 'ln');
+  (role[r.b] ||= {})[r.bc] ||= 'ln';
+}
+const isKey = (t, c) => c.pk || !!(role[t.key] || {})[c.n];
+
+const state = { sel:null, q:'', keysOnly:false, off:new Set(), zoom:1 };
+const ZKEY = 'erd-zoom-' + DATA.db;
+let savedZoom = null; try { savedZoom = parseFloat(localStorage.getItem(ZKEY)) || null } catch {}
+if (savedZoom) state.zoom = savedZoom;
+
+const nCols = DATA.tables.reduce((s,t) => s + t.cols.length, 0);
+const cnt = (k) => DATA.rels.filter(r => r.k === k).length;
+const schemas = [...new Set(DATA.tables.map(t => t.schema))];
+$('#lede').textContent = DATA.tables.length
+  ? `Every table in this database with all its columns, ${DATA.source === 'migrations' ? `rebuilt on ${DATA.built} from the project\u2019s SQL migration files, because the database itself could not be read. It may differ from the live database. ` : DATA.source === 'live' ? `read from the live database on ${DATA.built}. ` : `built from a schema-only dump on ${DATA.built}. `}` +
+    (schemas.length > 1 ? `Tables outside the public schema are shown as schema.table. ` : '') +
+    `Solid lines are foreign keys enforced by Postgres.` +
+    (cnt('logical') ? ' Dashed lines are joins the app makes in code.' : '') +
+    (cnt('guess') ? ' Dotted lines are guesses from column names such as user_id, so treat them as likely, not certain.' : '')
+  : `This database has no tables of its own.`;
+$('#stats').innerHTML = [
+  [DATA.tables.length,'tables'],[nCols,'columns'],[schemas.length, schemas.length === 1 ? 'schema' : 'schemas'],[cnt('fk'),'foreign keys'],
+  ...(cnt('logical') ? [[cnt('logical'),'app joins']] : []), ...(cnt('guess') ? [[cnt('guess'),'guessed links']] : []),
+  ...(DATA.views.length ? [[DATA.views.length,'views']] : []),
+].map(([v,l]) => `<li><b>${v}</b><span>${l}</span></li>`).join('');
+if (!cnt('logical')) $('#keyLogical').hidden = true;
+if (!cnt('guess')) $('#keyGuess').hidden = true;
+if (DATA.notes || DATA.views.length) {
+  $('#notesSec').hidden = false;
+  $('#notes').innerHTML = (DATA.notes ? esc(DATA.notes) + ' ' : '') + (DATA.views.length ? `Views (not drawn): <span class="mono">${DATA.views.map(esc).join(', ')}</span>.` : '');
+}
+
+$('#legend').innerHTML = groupNames.length > 1 ? Object.entries(GROUPS).map(([k,d]) =>
+  `<button class="chip" type="button" data-g="${esc(k)}" aria-pressed="true" style="--c:var(${d.v})"><i></i>${esc(d.label)} <span style="color:var(--faint)">${DATA.tables.filter(t=>t.group===k).length}</span></button>`).join('') : '';
+$('#legend').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const k = b.dataset.g; state.off.has(k) ? state.off.delete(k) : state.off.add(k);
+  b.setAttribute('aria-pressed', String(!state.off.has(k))); paint();
+});
+
+const cards = {};
+for (const t of DATA.tables) {
+  const el = document.createElement('div');
+  el.className = 'card'; el.tabIndex = 0;
+  el.style.setProperty('--c', `var(${GROUPS[t.group].v})`);
+  el.setAttribute('aria-label', `${t.label} table, ${t.cols.length} columns`);
+  const rows = t.cols.map(c => {
+    const r = (role[t.key]||{})[c.n];
+    const badge = c.pk ? '<span class="badge b-pk">PK</span>' : r==='fk' ? '<span class="badge b-fk">FK</span>' : r ? '<span class="badge b-ln">JN</span>' : '';
+    return `<li data-c="${esc(c.n)}" class="${isKey(t,c)?'key':''}" title="${esc(c.n)} · ${esc(c.t)}${c.null?'':' · not null'}"><span>${badge}</span><span class="n">${esc(c.n)}</span><span class="t">${esc(c.t)}${c.null?'':'!'}</span></li>`;
+  }).join('');
+  el.innerHTML = `<header><b>${esc(t.label)}</b><small>${t.rows != null ? '≈' + Number(t.rows).toLocaleString('en-IN') + ' rows' : t.cols.length + ' cols'}</small></header><ul>${rows}</ul><div class="more" hidden></div>`;
+  el.addEventListener('click', ev => { ev.stopPropagation(); state.sel = state.sel === t.key ? null : t.key; paint(); });
+  el.addEventListener('keydown', ev => { if (ev.key==='Enter'||ev.key===' ') { ev.preventDefault(); el.click(); } });
+  canvas.appendChild(el); cards[t.key] = el;
+}
+stage.addEventListener('click', () => { if (state.sel) { state.sel = null; paint(); } });
+
+function layout() {
+  for (const t of DATA.tables) {
+    const el = cards[t.key]; let hidden = 0;
+    el.querySelectorAll('li').forEach((li, i) => { const h = state.keysOnly && !isKey(t, t.cols[i]); li.hidden = h; if (h) hidden++; });
+    const more = el.querySelector('.more'); more.hidden = !hidden; more.textContent = `+ ${hidden} more columns`;
+  }
+  const y = []; let W = 0, H = 0;
+  for (const t of DATA.tables) {
+    const el = cards[t.key], x = t.lane * (CARD_W + LANE_GAP);
+    y[t.lane] ??= TOP;
+    el.style.left = x + 'px'; el.style.top = y[t.lane] + 'px';
+    y[t.lane] += el.offsetHeight + V_GAP;
+    W = Math.max(W, x + CARD_W); H = Math.max(H, y[t.lane]);
+  }
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  wires.setAttribute('width', W); wires.setAttribute('height', H);
+  drawWires(); applyZoom();
+}
+function anchor(k, c) {
+  const el = cards[k], li = [...el.querySelectorAll('li')].find(l => l.dataset.c === c) || el.querySelector('header');
+  return { x: el.offsetLeft, y: el.offsetTop + li.offsetTop + li.offsetHeight / 2, lane: byKey[k].lane };
+}
+function drawWires() {
+  let out = '';
+  DATA.rels.forEach((r, i) => {
+    const a = anchor(r.a, r.ac), b = anchor(r.b, r.bc);
+    let x1, x2, c1, c2;
+    if (a.lane === b.lane) { x1 = a.x + CARD_W; x2 = b.x + CARD_W; const o = 40 + Math.min(60, Math.abs(a.y - b.y) / 8); c1 = x1 + o; c2 = x2 + o; }
+    else if (a.lane < b.lane) { x1 = a.x + CARD_W; x2 = b.x; const o = Math.max(50, (x2 - x1) / 2); c1 = x1 + o; c2 = x2 - o; }
+    else { x1 = a.x; x2 = b.x + CARD_W; const o = Math.max(50, (x1 - x2) / 2); c1 = x1 - o; c2 = x2 + o; }
+    if (r.a === r.b && a.y === b.y) { c1 += 30; c2 += 30; }
+    const d = `M${x1},${a.y} C${c1},${a.y} ${c2},${b.y} ${x2},${b.y}`;
+    const cls = r.k === 'fk' ? ' fk' : r.k === 'guess' ? ' guess' : '';
+    const tip = esc(`${byKey[r.a].label}.${r.ac} → ${byKey[r.b].label}.${r.bc}: ${r.note || ''}`);
+    out += `<g data-i="${i}"><path class="wire${cls}" d="${d}"/><circle class="end${cls}" cx="${x2}" cy="${b.y}" r="3.4"/><path class="wire-hit" d="${d}"><title>${tip}</title></path></g>`;
+  });
+  wires.innerHTML = out; paint();
+}
+function paint() {
+  const q = state.q.trim().toLowerCase();
+  const rel = new Set();
+  if (state.sel) { rel.add(state.sel); DATA.rels.forEach(r => { if (r.a === state.sel) rel.add(r.b); if (r.b === state.sel) rel.add(r.a); }); }
+  for (const t of DATA.tables) {
+    const el = cards[t.key];
+    let match = !q || t.label.toLowerCase().includes(q);
+    el.querySelectorAll('li').forEach(li => { const h = !!q && li.dataset.c.toLowerCase().includes(q); li.classList.toggle('hit', h); if (h) match = true; });
+    el.classList.toggle('dim', !!(state.off.has(t.group) || (q && !match) || (state.sel && !rel.has(t.key))));
+    el.classList.toggle('sel', state.sel === t.key);
+  }
+  wires.querySelectorAll('g').forEach(g => {
+    const r = DATA.rels[g.dataset.i];
+    const hot = state.sel && (r.a === state.sel || r.b === state.sel);
+    const dim = cards[r.a].classList.contains('dim') || cards[r.b].classList.contains('dim') || (state.sel && !hot);
+    g.querySelectorAll('.wire,.end').forEach(p => { p.classList.toggle('dim', !!dim); p.classList.toggle('hot', !!hot); });
+  });
+}
+function applyZoom() {
+  const z = state.zoom;
+  canvas.style.transform = `scale(${z})`; canvas.style.left = '20px'; canvas.style.top = '14px';
+  sizer.style.width = (canvas.offsetWidth * z + 40) + 'px'; sizer.style.height = (canvas.offsetHeight * z + 40) + 'px';
+  $('#zv').textContent = Math.round(z * 100) + '%';
+  try { localStorage.setItem(ZKEY, String(z)) } catch {}
+}
+const setZoom = (z) => { state.zoom = Math.min(1.6, Math.max(0.25, Math.round(z * 20) / 20)); applyZoom(); };
+$('#zi').onclick = () => setZoom(state.zoom + .1);
+$('#zo').onclick = () => setZoom(state.zoom - .1);
+$('#zf').onclick = () => setZoom(Math.min(1, (stage.clientWidth - 40) / canvas.offsetWidth));
+$('#q').addEventListener('input', e => { state.q = e.target.value; paint(); });
+$('#keysOnly').onclick = (e) => { state.keysOnly = !state.keysOnly; e.currentTarget.setAttribute('aria-pressed', String(state.keysOnly)); layout(); };
+$('#clear').onclick = () => { state.sel = null; state.q = ''; $('#q').value = ''; paint(); };
+
+if (DATA.rels.length) {
+  $('#rels').innerHTML = DATA.rels.map(r =>
+    `<tr><td class="mono"><span class="dot" style="--c:var(${GROUPS[byKey[r.a].group].v})"></span>${esc(byKey[r.a].label)}.${esc(r.ac)}</td>
+     <td class="mono"><span class="dot" style="--c:var(${GROUPS[byKey[r.b].group].v})"></span>${esc(byKey[r.b].label)}.${esc(r.bc)}</td>
+     <td>${r.k === 'fk' ? 'Foreign key' : r.k === 'guess' ? 'Guessed' : 'App join'}</td><td>${esc(r.note || '')}</td></tr>`).join('');
+} else { $('#relSec').hidden = true; }
+if (!DATA.tables.length) { $('#stage').hidden = true; document.querySelector('.toolbar').hidden = true; document.querySelector('.keys').hidden = true; }
+
+const start = () => { layout(); if (!savedZoom && stage.clientWidth < canvas.offsetWidth) $('#zf').click(); };
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { try { start() } catch (e) { console.error(e); layout() } });
+</script>
+
+</body>
+</html>

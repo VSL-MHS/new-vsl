@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ta">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#5b21b6" />
+    <link rel="icon" type="image/png" href="logo.png" />
+    <meta name="facebook-domain-verification" content="54ju5uh1pqwj2mqgwj4ckmla7iake6" />
+    <title>Diabetes இருக்கா? தனியாகப் போராட வேண்டாம் | My Health School</title>
+    <meta name="description" content="Type 2 diabetes support from My Health School: food guidance, daily habits and personal support. Watch the free video." />
+    <meta property="og:title" content="Diabetes இருக்கா? தனியாகப் போராட வேண்டாம்." />
+    <meta property="og:description" content="Food guidance, daily habits and personal support. Watch the free video." />
+    <meta property="og:type" content="website" />
+
+    <link rel="preload" as="image" href="vsl-thumb.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@500;600;700;800&family=Onest:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Meta Pixel Code (MHS_Jul_199_Pixel), same pixel as the VSL page -->
+    <script>
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window, document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '2086703122254094');
+      fbq('track', 'PageView');
+    </script>
+    <!-- End Meta Pixel Code -->
+
+    <style>
+      :root {
+        --ink: #160c33;
+        --purple-deep: #2d0a6e;
+        --purple: #5b21b6;
+        --purple-2: #6d28d9;
+        --violet: #7c3aed;
+        --lav-50: #faf8ff;
+        --lav-100: #f4f0fe;
+        --lav-200: #ece5fc;
+        --lav-300: #ddd2f7;
+        --leaf: #e1d6f8;
+        --body: #3b3356;
+        --muted: #6c648a;
+        --faint: #a39cbc;
+        --line: #e8e2f6;
+        --error: #c4321c;
+        --bg: #fdfcff;
+        /* Sizes scale with the VISIBLE screen height (svh), so everything fits one screen.
+           Plain vh on iPhone Safari counts the hidden toolbar and makes things too big. */
+        --u: 1vh;
+        --gap: clamp(5px, calc(var(--u) * 1.2), 16px);
+        --shadow-cta: 0 16px 30px -10px rgba(91, 33, 182, 0.6), 0 4px 10px rgba(91, 33, 182, 0.18);
+        --font: "Onest", "Noto Sans Tamil", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+
+      @supports (height: 1svh) { :root { --u: 1svh; } }
+
+      * { box-sizing: border-box; }
+      html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+      /* One-screen page: no scrolling */
+      html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+      body {
+        margin: 0;
+        font-family: var(--font);
+        color: var(--body);
+        background: var(--bg);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      img { max-width: 100%; display: block; }
+      a { color: inherit; }
+
+      /* ---------- Page shell: exactly the screen height ---------- */
+      .page {
+        position: relative; isolation: isolate; overflow: hidden; overflow: clip;
+        height: 100vh; height: 100dvh;
+        display: flex; flex-direction: column;
+      }
+      .page::before {
+        content: "";
+        position: absolute; inset: 0 0 auto 0; height: 70%; z-index: -2;
+        background: radial-gradient(120% 70% at 50% 0%, #f2edfe 0%, rgba(242, 237, 254, 0) 70%);
+      }
+      .bg-waves { position: absolute; left: 0; top: 20vh; width: 100%; height: 46vh; z-index: -1; pointer-events: none; }
+
+      .wrap {
+        flex: 1 1 auto; min-height: 0; width: 100%; max-width: 560px; margin: 0 auto;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: clamp(8px, calc(var(--u) * 1.6), 28px) 16px calc(clamp(10px, calc(var(--u) * 1.8), 28px) + env(safe-area-inset-bottom));
+        text-align: center;
+        container-type: inline-size; /* lets one-line rows size to the content width (cqi) */
+      }
+      .wrap > * { flex: none; }
+
+      /* ---------- Hero ---------- */
+      .brand {
+        display: inline-flex; align-items: center; gap: 8px;
+        color: var(--purple-deep); font-weight: 800; font-size: clamp(13px, calc(var(--u) * 2.3), 17px); letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .brand img { width: clamp(26px, calc(var(--u) * 4.6), 40px); height: clamp(26px, calc(var(--u) * 4.6), 40px); object-fit: contain; }
+
+      .pill {
+        display: inline-block; margin: clamp(5px, var(--u), 12px) 0 0; padding: clamp(3px, calc(var(--u) * 0.6), 7px) 16px; border-radius: 999px;
+        background: var(--lav-200); color: var(--purple-2);
+        font-size: clamp(10px, calc(var(--u) * 1.55), 12.5px); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; line-height: 1.3;
+      }
+
+      .headline {
+        margin: var(--gap) 0 0; color: var(--ink); font-weight: 800;
+        font-size: clamp(22px, min(8vw, calc(var(--u) * 4.6)), 46px); line-height: 1.2; letter-spacing: -0.01em;
+        text-wrap: balance;
+      }
+      .headline span { display: block; }
+      .headline .accent { color: var(--purple); }
+
+      .lede-wrap { position: relative; width: 100%; margin-top: var(--gap); }
+      .lede {
+        margin: 0 auto; max-width: min(430px, 100%);
+        font-size: clamp(12.5px, min(3.6vw, calc(var(--u) * 2)), 17px); font-weight: 500; line-height: 1.5; color: var(--body);
+        text-wrap: balance;
+      }
+      .sprig { position: absolute; top: 50%; width: 28px; color: var(--leaf); z-index: -1; pointer-events: none; transform: translateY(-50%); }
+      .sprig--l { left: -12px; }
+      .sprig--r { right: -12px; transform: translateY(-50%) scaleX(-1); }
+
+      /* Full-width photo at its real shape. On short screens it is the only part that
+         shrinks, and it shrinks as a whole (narrower + shorter) so it is never cropped. */
+      .photo {
+        position: relative; flex: 0 1 auto; min-height: 0; align-self: center;
+        height: calc((min(100vw, 560px) - 32px) * 0.5625); width: auto; max-width: 100%;
+        aspect-ratio: 16 / 9; cursor: pointer;
+        margin: calc(var(--gap) * 1.2) 0 0; border-radius: clamp(16px, calc(var(--u) * 3), 26px); overflow: hidden;
+        background: var(--lav-100);
+      }
+      .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+      .photo::after {
+        content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12%;
+        background: linear-gradient(to bottom, rgba(253, 252, 255, 0), var(--bg));
+      }
+
+      /* One row of chips, icon beside the label (as in the reference) */
+      .chips {
+        list-style: none; width: 100%; margin: calc(var(--gap) * 1.1) 0 0; padding: 0;
+        display: flex; flex-wrap: nowrap; justify-content: center; gap: clamp(4px, 2vw, 18px);
+      }
+      .chip {
+        display: flex; align-items: center; gap: 5px; white-space: nowrap;
+        font-size: clamp(10.5px, min(3vw, calc(var(--u) * 1.9)), 14.5px); font-weight: 700; color: var(--ink); line-height: 1.25;
+      }
+      .chip__icon {
+        flex: none; width: clamp(18px, min(5.6vw, calc(var(--u) * 3.4)), 30px); height: clamp(18px, min(5.6vw, calc(var(--u) * 3.4)), 30px); border-radius: 50%;
+        display: grid; place-items: center; background: var(--lav-200); color: var(--purple);
+      }
+      .chip__icon svg { width: 58%; height: 58%; }
+
+      .nextstep {
+        margin: var(--gap) 0 0; white-space: nowrap;
+        font-size: clamp(12px, min(3.6vw, calc(var(--u) * 2.3)), 19px); font-weight: 700; color: var(--ink); line-height: 1.4;
+      }
+
+      /* Where supported, size the one-line rows to the content width so they always fit */
+      @supports (width: 1cqi) {
+        .chips { gap: clamp(4px, 2.2cqi, 18px); }
+        .chip { font-size: clamp(10.5px, min(3.3cqi, calc(var(--u) * 1.9)), 14.5px); }
+        .chip__icon { width: clamp(18px, min(6cqi, calc(var(--u) * 3.4)), 30px); height: clamp(18px, min(6cqi, calc(var(--u) * 3.4)), 30px); }
+        .nextstep { font-size: clamp(12px, min(3.95cqi, calc(var(--u) * 2.3)), 19px); }
+      }
+
+      /* ---------- CTA button (page + form) ---------- */
+      .cta {
+        appearance: none; border: 0; cursor: pointer; font: inherit; color: #fff; position: relative;
+        width: 100%; min-height: clamp(54px, calc(var(--u) * 9), 76px); margin: var(--gap) 0 0;
+        padding: clamp(6px, var(--u), 10px) 22px clamp(6px, var(--u), 10px) clamp(6px, var(--u), 10px);
+        display: flex; align-items: center; gap: 12px; border-radius: 999px;
+        background: linear-gradient(95deg, #5b21b6 0%, #6d28d9 45%, #7c3aed 100%);
+        box-shadow: var(--shadow-cta);
+        transition: transform 0.15s ease, filter 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .cta:hover { filter: brightness(1.07); transform: translateY(-1px); }
+      .cta:active { transform: translateY(1px) scale(0.995); }
+      .cta:focus-visible { outline: 3px solid #c4b5fd; outline-offset: 3px; }
+      .cta__icon {
+        position: relative; flex: none; width: clamp(40px, calc(var(--u) * 6.4), 56px); height: clamp(40px, calc(var(--u) * 6.4), 56px); border-radius: 50%;
+        display: grid; place-items: center; background: #fff; color: var(--purple-2);
+      }
+      .cta__icon svg { width: 43%; height: 43%; margin-left: 3px; }
+      .cta__icon::after {
+        content: ""; position: absolute; inset: -4px; border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.65); animation: ring 2.2s ease-out infinite;
+      }
+      @keyframes ring { 0% { transform: scale(0.92); opacity: 0.9; } 80%, 100% { transform: scale(1.32); opacity: 0; } }
+      .cta__text { flex: 1; display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+
+      /* Main page button: short pill with a red "breathing" play icon before the text */
+      #main-cta {
+        width: fit-content; min-width: min(100%, 250px); margin-left: auto; margin-right: auto;
+        min-height: clamp(52px, calc(var(--u) * 8), 66px);
+        padding: clamp(7px, var(--u), 11px) clamp(28px, 8vw, 42px);
+        justify-content: center; gap: clamp(8px, 2.4vw, 12px);
+      }
+      #main-cta .cta__text { flex: none; }
+      .cta__play {
+        flex: none; display: grid; place-items: center;
+        width: clamp(26px, calc(var(--u) * 3.6), 34px); height: clamp(26px, calc(var(--u) * 3.6), 34px);
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+        animation: breathe 1.6s ease-in-out infinite;
+      }
+      .cta__play svg { width: 100%; height: 100%; }
+      @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+      @keyframes breathe-soft { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+      .cta__en { font-size: clamp(17px, min(5.6vw, calc(var(--u) * 3)), 24px); font-weight: 700; letter-spacing: -0.01em; }
+      .cta__ta { margin-top: 3px; font-size: clamp(12px, min(3.8vw, calc(var(--u) * 1.95)), 16px); font-weight: 600; opacity: 0.92; }
+
+      .cta[aria-busy="true"] { pointer-events: none; filter: saturate(0.85); }
+      /* while sending: the red play icon turns into a small white spinner */
+      .cta[aria-busy="true"] .cta__play { animation: none; }
+      .cta[aria-busy="true"] .cta__play svg { display: none; }
+      .cta[aria-busy="true"] .cta__play::before {
+        content: ""; width: 18px; height: 18px; border-radius: 50%;
+        border: 3px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; animation: spin 0.8s linear infinite;
+      }
+      .cta[aria-busy="true"] .cta__ta { display: none; }
+      .cta[aria-busy="true"] .cta__icon svg { display: none; }
+      .cta[aria-busy="true"] .cta__icon::before {
+        content: ""; width: 22px; height: 22px; border-radius: 50%;
+        border: 3px solid var(--lav-300); border-top-color: var(--purple-2); animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      /* Bottom brand line (as in the reference) */
+      .foot {
+        width: 100%; margin: calc(var(--gap) * 1.6) 0 0; padding-top: var(--gap); border-top: 1px solid var(--line);
+        font-size: clamp(10.5px, calc(var(--u) * 1.6), 13px); font-weight: 500; letter-spacing: 0.03em;
+        color: var(--muted); white-space: nowrap;
+      }
+      .foot b { font-weight: 600; }
+      .foot span { margin: 0 6px; color: var(--faint); }
+
+      /* ---------- Step 2: blurred VSL preview + slide-up form sheet ---------- */
+      .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .step2 { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: var(--bg); }
+      .step2[hidden] { display: none; }
+
+      /* VSL preview behind the form. Blur strength is --teaser-blur (light blur, ~20%). */
+      .teaser {
+        --teaser-blur: 2.4px;
+        position: absolute; left: 0; right: 0; top: 0; bottom: var(--sheet-h, 50%);
+        /* logo + headline + video stay together as one group; any spare height is split
+           above (75%) and below (25%) the group by the two spacers, so the form sits close
+           under the video and no single gap gets big */
+        display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+        padding: calc(clamp(10px, calc(var(--u) * 2), 26px) + env(safe-area-inset-top)) 16px clamp(10px, calc(var(--u) * 1.6), 18px);
+        text-align: center;
+        background: radial-gradient(120% 80% at 50% 0%, #f2edfe 0%, rgba(242, 237, 254, 0) 70%);
+        filter: blur(var(--teaser-blur));
+        transform: scale(1.03); /* hides the soft edge the blur creates */
+        opacity: 0; transition: opacity 0.3s ease;
+      }
+      .teaser::before { content: ""; flex: 3 1 0; }
+      .teaser::after { content: ""; flex: 1 1 0; }
+
+      /* VSL-style logo: wings mark above spaced "MY HEALTH SCHOOL" (blurred with the rest) */
+      .teaser__logo {
+        flex: none; display: flex; flex-direction: column; align-items: center;
+        gap: clamp(3px, calc(var(--u) * 0.7), 8px);
+        padding-bottom: clamp(8px, calc(var(--u) * 2.2), 24px);
+      }
+      .teaser__logo img { height: clamp(20px, calc(var(--u) * 5.6), 52px); width: auto; }
+      .teaser__logo span {
+        font-size: clamp(9px, calc(var(--u) * 1.45), 13px); font-weight: 600; line-height: 1.2;
+        letter-spacing: 0.28em; margin-right: -0.28em; color: var(--muted);
+      }
+      .teaser__title {
+        flex: none; margin: 0; max-width: 21ch;
+        font-size: clamp(20px, min(8.2vw, calc(var(--u) * 3.8)), 34px); line-height: 1.15; font-weight: 800;
+        letter-spacing: -0.015em; color: var(--purple-deep); text-wrap: balance;
+      }
+      /* Video card: same width as the form fields (--form-w is measured by the script),
+         keeps 16:9, and only shrinks as a whole if a very short screen leaves no room */
+      .vcard {
+        position: relative; flex: 0 1 auto; min-height: 0; align-self: center;
+        box-sizing: content-box; border: 7px solid #fff; border-radius: 22px;
+        height: calc((var(--form-w, calc(min(100vw, 480px) - 40px)) - 14px) * 0.5625); width: auto;
+        max-width: min(calc(100% - 14px), calc(var(--form-w, 100%) - 14px));
+        aspect-ratio: 16 / 9;
+        margin-top: clamp(10px, calc(var(--u) * 2.4), 26px);
+        background: #e9e4f5; box-shadow: 0 12px 34px rgba(76, 29, 149, 0.14);
+      }
+      .vcard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 15px; }
+      .vcard__play {
+        position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%);
+        display: inline-flex; align-items: center; gap: 0.5em; white-space: nowrap;
+        padding: 0.5em 1.2em; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.75);
+        background: #6b2fa0; color: #fff; font-weight: 700; font-size: clamp(12px, 3.6vw, 16px);
+        box-shadow: 0 6px 16px rgba(45, 10, 110, 0.35);
+      }
+      .vcard__play svg { width: 0.75em; height: 0.75em; }
+      .vcard__fs { position: absolute; right: 4%; bottom: 9%; width: 8%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, 0.25); }
+      .vcard__fs svg { width: 60%; height: 60%; }
+
+      .step2__veil { position: absolute; inset: 0; background: rgba(22, 12, 51, 0.1); opacity: 0; transition: opacity 0.3s ease; cursor: pointer; }
+      .step2.is-open .teaser, .step2.is-open .step2__veil { opacity: 1; }
+
+      /* The form sheet slides up from the bottom */
+      .sheet {
+        position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; margin: 0 auto;
+        width: 100%; max-width: 480px; max-height: calc(100% - 8px); overflow-y: auto; overscroll-behavior: contain;
+        /* bottom space lifts the fields + button up, away from the screen edge
+           (more on taller screens, see the min-height media queries) */
+        padding: 6px 20px calc(18px + env(safe-area-inset-bottom));
+        background: #fff; border-radius: 26px 26px 0 0;
+        box-shadow: 0 -18px 40px -14px rgba(30, 10, 70, 0.3);
+        transform: translateY(105%);
+        transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .sheet:focus { outline: none; }
+      .step2.is-open .sheet { transform: translateY(0); transition-delay: 0.05s; }
+      .sheet.is-dragging { transition: none; }
+      .sheet.nudge { animation: nudge 0.45s ease; }
+      @keyframes nudge { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-10px); } 70% { transform: translateY(3px); } }
+      .sheet__grab { position: relative; height: 22px; margin: -6px -20px 0; cursor: grab; touch-action: none; }
+      .sheet__grab::before {
+        content: ""; position: absolute; left: 50%; top: 9px; width: 42px; height: 5px; margin-left: -21px;
+        border-radius: 999px; background: var(--lav-300);
+      }
+      .sheet__close {
+        position: absolute; top: 8px; right: 10px; width: 38px; height: 38px; border: 0; border-radius: 50%;
+        display: grid; place-items: center; background: transparent; color: #4b4370; cursor: pointer;
+      }
+      .sheet__close:hover { background: var(--lav-100); }
+      .sheet__close:focus-visible { outline: 3px solid #c4b5fd; }
+      .sheet__close svg { width: 20px; height: 20px; }
+
+      /* Compact form inside the sheet */
+      .sheet .field + .field { margin-top: 10px; }
+      .sheet .field label { margin-bottom: 5px; font-size: 14px; }
+      .sheet .input, .sheet .phone { height: 48px; }
+      /* Compact pill, centered (not full width), red breathing play icon like the main button */
+      .sheet .form .cta { width: fit-content; min-width: 210px; min-height: 50px; margin: 16px auto 0; padding: 6px 30px; justify-content: center; gap: 10px; }
+      .sheet .form .cta__text { flex: none; }
+      .sheet .form .cta__play { width: 24px; height: 24px; }
+      .sheet .form .cta__en { font-size: 16.5px; }
+      .sheet .form .cta__ta { margin-top: 2px; font-size: 12.5px; }
+
+      .form { margin-top: 4px; text-align: left; }
+      .field + .field { margin-top: 14px; }
+      .field label { display: block; margin-bottom: 7px; font-size: 15px; font-weight: 700; color: var(--ink); }
+      .input, .phone {
+        width: 100%; height: 54px; border-radius: 14px; border: 1.5px solid var(--lav-300); background: var(--lav-50);
+        transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+      }
+      .input { padding: 0 16px; font: inherit; font-size: 17px; color: var(--ink); outline: none; }
+      .input::placeholder { color: #a69fc0; opacity: 1; }
+      .input:focus, .phone:focus-within { border-color: var(--violet); background: #fff; box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.14); }
+      .phone { display: flex; align-items: center; }
+      .phone__cc { padding: 0 12px 0 16px; font-size: 17px; font-weight: 600; color: var(--ink); border-right: 1.5px solid var(--lav-300); line-height: 26px; }
+      .phone .input, .phone .input:focus { flex: 1; min-width: 0; height: 100%; padding-left: 12px; border: 0; background: transparent; box-shadow: none; }
+      .field.has-error > .input, .field.has-error > .phone { border-color: var(--error); background: #fff8f7; }
+      .field__error { margin: 6px 2px 0; font-size: 13.5px; font-weight: 500; color: var(--error); }
+      .field__error:empty, .form__error:empty { display: none; }
+
+      .form .cta { min-height: 60px; margin-top: 18px; padding: 7px 14px 7px 7px; gap: 10px; }
+      .form .cta__icon { width: 42px; height: 42px; }
+      .form .cta__icon svg { width: 19px; height: 19px; }
+      .form .cta__icon::after { display: none; }
+      .form .cta__en { font-size: clamp(16px, 4.6vw, 20px); white-space: nowrap; }
+      .form__error { margin: 10px 0 0; text-align: center; font-size: 14px; font-weight: 500; color: var(--error); }
+
+      /* ---------- Wider screens ---------- */
+      @media (min-width: 560px) {
+        .sprig { width: 44px; }
+        .sprig--l { left: -40px; }
+        .sprig--r { right: -40px; }
+        .chip { gap: 8px; }
+        .sheet { padding-left: 28px; padding-right: 28px; }
+        .sheet__grab { margin-left: -28px; margin-right: -28px; }
+      }
+      /* Tall phones: roomier form so the screen feels full, not gappy */
+      @media (min-height: 680px) {
+        .sheet { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+      }
+      @media (min-height: 780px) {
+        .sheet { padding-bottom: calc(clamp(24px, calc(var(--u) * 5), 56px) + env(safe-area-inset-bottom)); }
+        .sheet__grab { height: 26px; }
+        .sheet .field + .field { margin-top: 14px; }
+        .sheet .field label { margin-bottom: 6px; font-size: 15px; }
+        .sheet .input, .sheet .phone { height: 52px; }
+        .sheet .form .cta { min-height: 50px; margin-top: 20px; }
+      }
+      /* Shorter phones: tighter form so the video preview stays big */
+      @media (max-height: 620px) {
+        .sheet { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+        .teaser__logo { padding-bottom: 8px; }
+        .teaser__logo img { height: 24px; }
+        .teaser__logo span { display: none; }
+        .teaser__title { font-size: 20px; }
+        .sheet .field label { margin-bottom: 4px; font-size: 13.5px; }
+        .sheet .input, .sheet .phone { height: 44px; }
+        .sheet .form .cta { min-height: 44px; margin-top: 12px; margin-bottom: 0; }
+      }
+      /* Very narrow phones: chips stack, next-step line may wrap */
+      @media (max-width: 359px) {
+        .sprig { display: none; }
+        .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+        .chip { flex-direction: column; white-space: normal; }
+        .nextstep { white-space: normal; }
+      }
+
+      /* ---------- Very short screens (e.g. phone turned sideways) ---------- */
+      @media (max-height: 480px) { .photo, .foot { display: none; } }
+      @media (max-height: 400px) { .lede-wrap, .chips { display: none; } }
+      /* Last resort so the button can never be cut off */
+      @media (max-height: 360px) {
+        html, body { overflow: auto; }
+        .page { height: auto; min-height: 100vh; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+        /* keep the play icon breathing, just gentler */
+        .cta__play { animation: breathe-soft 2s ease-in-out infinite !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <noscript><img height="1" width="1" style="display:none"
+      src="https://www.facebook.com/tr?id=2086703122254094&ev=PageView&noscript=1"
+    /></noscript>
+
+    <div class="page">
+      <svg class="bg-waves" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 120 C70 70 130 150 210 120 C290 90 340 60 400 80 L400 210 C330 240 280 200 200 240 C120 280 60 240 0 270 Z" fill="#f2ecfd" />
+        <path d="M0 210 C90 175 150 255 240 225 C310 200 360 205 400 190 L400 300 C330 322 270 292 190 322 C110 352 50 322 0 342 Z" fill="#f7f3fe" />
+      </svg>
+
+      <main class="wrap">
+        <span class="brand" lang="en"><img src="logo.png" alt="" width="40" height="40" />My Health School</span>
+        <p class="pill" lang="en">Type 2 Diabetes Support</p>
+
+        <h1 class="headline">
+          <span>Diabetes இருக்கா?</span>
+          <span class="accent">தனியாகப் போராட வேண்டாம்.</span>
+        </h1>
+
+        <div class="lede-wrap">
+          <svg class="sprig sprig--l" viewBox="0 0 60 150" fill="none" aria-hidden="true">
+            <path d="M30 148 C30 110 28 70 34 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M31 112 C14 108 4 92 6 76 C22 80 31 94 31 112Z" fill="currentColor" />
+            <path d="M31 92 C46 86 56 70 54 54 C38 60 30 74 31 92Z" fill="currentColor" />
+            <path d="M32 62 C18 56 12 40 16 26 C30 34 34 48 32 62Z" fill="currentColor" />
+            <path d="M34 36 C44 30 50 18 48 6 C38 12 33 24 34 36Z" fill="currentColor" />
+          </svg>
+          <svg class="sprig sprig--r" viewBox="0 0 60 150" fill="none" aria-hidden="true">
+            <path d="M30 148 C30 110 28 70 34 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M31 112 C14 108 4 92 6 76 C22 80 31 94 31 112Z" fill="currentColor" />
+            <path d="M31 92 C46 86 56 70 54 54 C38 60 30 74 31 92Z" fill="currentColor" />
+            <path d="M32 62 C18 56 12 40 16 26 C30 34 34 48 32 62Z" fill="currentColor" />
+            <path d="M34 36 C44 30 50 18 48 6 C38 12 33 24 34 36Z" fill="currentColor" />
+          </svg>
+          <p class="lede">
+            உணவு, தினசரி பழக்கங்கள், personal support — உங்கள் சர்க்கரையை manage செய்ய
+            எப்படி உதவுகிறோம் என்று பாருங்கள்.
+          </p>
+        </div>
+
+        <!-- Video thumbnail: tapping it opens the form, same as the button -->
+        <figure class="photo" data-open-form>
+          <img src="vsl-thumb.jpg" width="1280" height="720" alt="Diabetes Master Class video" fetchpriority="high" />
+        </figure>
+
+        <ul class="chips" lang="en">
+          <li class="chip"><span class="chip__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>Food guidance</li>
+          <li class="chip"><span class="chip__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>Daily habits</li>
+          <li class="chip"><span class="chip__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>Personal support</li>
+        </ul>
+
+        <p class="nextstep">உங்கள் அடுத்த step இங்கே தொடங்கட்டும்.</p>
+
+        <button type="button" class="cta" id="main-cta" data-open-form aria-haspopup="dialog" aria-controls="lead-modal">
+          <span class="cta__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L8.52 3.95A1 1 0 0 0 7 4.8z" fill="#ff2d3f" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" /></svg></span>
+          <span class="cta__text">
+            <span class="cta__en" lang="en">Watch the Video</span>
+            <span class="cta__ta">வீடியோவைப் பாருங்கள்</span>
+          </span>
+        </button>
+        <footer class="foot" lang="en"><b>MY HEALTH SCHOOL</b><span>•</span>Food<span>•</span>Lifestyle<span>•</span>Support</footer>
+      </main>
+    </div>
+
+    <!-- Page 2: blurred VSL preview with the name + mobile form sliding up from the bottom -->
+    <div class="step2" id="lead-modal" hidden lang="en">
+      <div class="teaser" aria-hidden="true">
+        <div class="teaser__logo"><img src="logo-mark.png" width="210" height="150" alt="" /><span>MY HEALTH SCHOOL</span></div>
+        <p class="teaser__title">A Golden Opportunity to Begin Your Diabetes Recovery Journey.</p>
+        <div class="vcard">
+          <img src="vsl-thumb.jpg" width="960" height="540" alt="" fetchpriority="low" />
+          <span class="vcard__play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor" /></svg>Play Video</span>
+          <span class="vcard__fs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></span>
+        </div>
+      </div>
+      <div class="step2__veil" data-nudge></div>
+
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
+        <div class="sheet__grab" aria-hidden="true"></div>
+        <button type="button" class="sheet__close" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+        </button>
+        <h2 class="sr-only" id="sheet-title">Enter your name and mobile number to watch the video</h2>
+
+        <form class="form" id="lead-form" novalidate>
+          <div class="field">
+            <label for="f-name">Your name</label>
+            <input class="input" id="f-name" name="name" type="text" autocomplete="name" autocapitalize="words"
+              enterkeyhint="next" placeholder="Enter your name" maxlength="60" required aria-describedby="e-name" />
+            <p class="field__error" id="e-name" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="f-phone">Mobile number</label>
+            <div class="phone">
+              <span class="phone__cc" aria-hidden="true">+91</span>
+              <input class="input" id="f-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national"
+                enterkeyhint="go" placeholder="10-digit mobile number" maxlength="16" required aria-describedby="e-phone" />
+            </div>
+            <p class="field__error" id="e-phone" aria-live="polite"></p>
+          </div>
+
+          <button type="submit" class="cta" id="submit-btn">
+            <span class="cta__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L8.52 3.95A1 1 0 0 0 7 4.8z" fill="#ff2d3f" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" /></svg></span>
+            <span class="cta__text">
+              <span class="cta__en" id="submit-label">Watch the Video</span>
+              <span class="cta__ta" id="submit-label-ta">வீடியோவைப் பாருங்கள்</span>
+            </span>
+          </button>
+          <p class="form__error" id="e-form" role="alert"></p>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ============ SETTINGS ============ */
+        var CONFIG = {
+          PIXEL_ID: "2086703122254094",
+          // Where people go after the form: the ₹199 video page copy on THIS domain
+          // (/watch). Same domain → it reads the lead saved here, so "Book" goes
+          // straight to the ₹199 payment with no second name/number form.
+          VSL_URL: "/watch",
+          // Netlify forwards /api/* to the VSL backend (see the _redirects file). Set to "" to skip saving leads.
+          LEAD_API: "/api/leads",
+          // "paid" = the main VSL. Use "free" only if VSL_URL points to /free or /masterclass.
+          FUNNEL: "paid",
+          // Longest we hold the visitor before redirecting if the server is slow (ms).
+          API_WAIT_MS: 3500
+        };
+        /* ================================== */
+
+        // Older browsers without 100dvh: size the page to the visible screen.
+        if (!(window.CSS && CSS.supports && CSS.supports("height", "100dvh"))) {
+          var pageEl = document.querySelector(".page");
+          var fitPage = function () { pageEl.style.height = window.innerHeight + "px"; };
+          fitPage();
+          window.addEventListener("resize", fitPage);
+        }
+
+        // Safety net: if a browser doesn't narrow a picture when it shrinks, set its width
+        // from its height so it keeps its shape and is never cropped.
+        function keepShape(el, ratio) {
+          if (!el || !el.offsetParent) return;
+          el.style.width = "";
+          var cs = getComputedStyle(el);
+          var bx = parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+          var by = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+          var h = el.offsetHeight - by, w = el.offsetWidth - bx; // layout size, ignores transforms
+          if (h <= 0) return;
+          var want = h * ratio;
+          if (w - want > 2) el.style.width = Math.floor(want + (cs.boxSizing === "border-box" ? bx : 0)) + "px";
+        }
+        var photo = document.querySelector(".photo");
+        var vcard = document.querySelector(".vcard");
+        function keepShapes() { keepShape(photo, 16 / 9); keepShape(vcard, 16 / 9); }
+        keepShapes();
+        window.addEventListener("resize", keepShapes);
+        window.addEventListener("load", keepShapes);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(keepShapes);
+
+        // Same localStorage keys the VSL app reads, so it recognises the visitor.
+        var LEAD_KEY = CONFIG.FUNNEL === "free" ? "vsl_lead_free" : "vsl_lead";
+
+        function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+        function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+        function cookie(name) {
+          try {
+            var m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+            return m ? decodeURIComponent(m[1]) : "";
+          } catch (e) { return ""; }
+        }
+        function px() {
+          if (typeof window.fbq === "function") window.fbq.apply(window, arguments);
+        }
+
+        var params = new URLSearchParams(window.location.search);
+        function qp(k) { return (params.get(k) || "").trim(); }
+        function dec(v) {
+          if (!v) return "";
+          try { return decodeURIComponent(String(v).replace(/\+/g, " ")).trim(); } catch (e) { return String(v).trim(); }
+        }
+
+        // First-touch traffic info, stored exactly the way the VSL app stores it ("vsl_traffic").
+        // Exception: a click that came through a Page Test link (guide.myhealthschool.in/go/…)
+        // carries a page marker on utm_content (…_PAGEA). That arrival always wins over older
+        // stored UTMs, so the lead is counted for the page it was actually sent to.
+        var pageTestClick = /(^|_)PAGE[A-Z](_|$)/i.test(qp("utm_content"));
+        function traffic() {
+          var stored = pageTestClick ? null : lsGet("vsl_traffic");
+          if (stored) { try { return JSON.parse(stored); } catch (e) {} }
+          var src = qp("utm_source");
+          var fbclid = qp("fbclid");
+          var campaign = dec(qp("utm_campaign") || qp("campaign") || qp("campaign_name"));
+          var content = dec(qp("utm_content") || qp("ad") || qp("ad_name"));
+          var isMeta = !!fbclid || /facebook|instagram|meta|^ig$|^fb$/.test(src.toLowerCase()) || qp("source").toLowerCase() === "meta";
+          var t = {
+            source: isMeta ? "meta" : "whatsapp",
+            detail: (isMeta && [campaign, content].filter(Boolean).join(" › ")) || null,
+            utm_source: src,
+            utm_medium: qp("utm_medium"),
+            utm_campaign: campaign,
+            utm_content: content,
+            utm_term: dec(qp("utm_term") || qp("term")),
+            fbclid: fbclid,
+            gclid: qp("gclid"),
+            landing_page_url: (location.origin + location.pathname + location.search).slice(0, 500)
+          };
+          lsSet("vsl_traffic", JSON.stringify(t));
+          return t;
+        }
+        traffic(); // capture the ad's UTMs on arrival
+
+        // Page Test journey: the guide link (guide.myhealthschool.in/go/…) hands over a
+        // visitor id as ?sp_vid=. Saved under the same key the /watch app reads (same
+        // domain), and sent with the form, so the admin can show the pages this person
+        // was shown before they registered. The latest one seen wins.
+        var VID_RE = /^[A-Za-z0-9_-]{8,40}$/;
+        function visitorId() {
+          var v = qp("sp_vid");
+          if (VID_RE.test(v)) { lsSet("vsl_visitor", v); return v; }
+          v = lsGet("vsl_visitor") || "";
+          return VID_RE.test(v) ? v : "";
+        }
+        visitorId(); // capture it on arrival
+
+        function fbp() {
+          var c = cookie("_fbp"); if (c) return c;
+          var s = lsGet("vsl_fbp"); if (s) return s;
+          var v = "fb.1." + Date.now() + "." + Math.floor(Math.random() * 1e10);
+          lsSet("vsl_fbp", v); return v;
+        }
+        function fbc() {
+          var c = cookie("_fbc"); if (c) return c;
+          var s = lsGet("vsl_fbc") || "";
+          var id = qp("fbclid") || traffic().fbclid || "";
+          if (!id || (s && s.slice(-(id.length + 1)) === "." + id)) return s;
+          var v = "fb.1." + Date.now() + "." + id;
+          lsSet("vsl_fbc", v); return v;
+        }
+        function eventId() {
+          try {
+            var id = sessionStorage.getItem("mhs199_event_id");
+            if (!id) {
+              id = (window.crypto && crypto.randomUUID && crypto.randomUUID()) || ("evt_" + Date.now() + "_" + Math.round(Math.random() * 1e9));
+              sessionStorage.setItem("mhs199_event_id", id);
+            }
+            return id;
+          } catch (e) { return "evt_" + Date.now(); }
+        }
+
+        /* ---------- Elements ---------- */
+        var modal = document.getElementById("lead-modal");
+        var card = modal.querySelector(".sheet");
+        var form = document.getElementById("lead-form");
+        var nameEl = document.getElementById("f-name");
+        var phoneEl = document.getElementById("f-phone");
+        var submitBtn = document.getElementById("submit-btn");
+        var submitLabel = document.getElementById("submit-label");
+        var formErr = document.getElementById("e-form");
+        var lastOpener = null;
+        var busy = false;
+        var formOpenTracked = false;
+
+        /* ---------- Step 2 open / close ---------- */
+        function isOpen() { return !modal.hidden; }
+
+        // The video preview fills the space above the sheet, so it is never hidden behind it.
+        function syncSheet() {
+          modal.style.setProperty("--form-w", form.offsetWidth + "px");
+          modal.style.setProperty("--sheet-h", card.offsetHeight + "px");
+          keepShape(vcard, 16 / 9);
+        }
+        if ("ResizeObserver" in window) new ResizeObserver(function () { if (isOpen()) syncSheet(); }).observe(card);
+        window.addEventListener("resize", function () { if (isOpen()) syncSheet(); });
+
+        function openModal(opener) {
+          if (isOpen()) return;
+          lastOpener = opener || null;
+          var saved = null;
+          try { saved = JSON.parse(lsGet(LEAD_KEY) || "null"); } catch (e) {}
+          if (saved) {
+            if (!nameEl.value && saved.name) nameEl.value = saved.name;
+            if (!phoneEl.value && saved.phone) phoneEl.value = String(saved.phone).replace(/\D/g, "").slice(-10);
+          }
+          card.style.transform = "";
+          modal.hidden = false;
+          syncSheet(); // also forces layout, so the slide-up animation starts from the bottom
+          modal.classList.add("is-open");
+          // Let the phone's back button close the popup instead of leaving the page.
+          try { if (!(history.state && history.state.leadForm)) history.pushState({ leadForm: true }, ""); } catch (e) {}
+          // Desktop: jump straight into the name field. Phones: don't pop the keyboard over the headline.
+          if (window.matchMedia("(pointer: fine)").matches) setTimeout(function () { nameEl.focus(); }, 60);
+          else card.focus({ preventScroll: true });
+          if (!formOpenTracked) { formOpenTracked = true; px("trackCustom", "VideoFormOpen"); }
+        }
+
+        function closeModal(fromHistory) {
+          if (!isOpen() || busy) return;
+          modal.classList.remove("is-open");
+          setTimeout(function () {
+            if (!modal.classList.contains("is-open")) { modal.hidden = true; card.style.transform = ""; }
+          }, 460);
+          if (!fromHistory) { try { if (history.state && history.state.leadForm) history.back(); } catch (e) {} }
+          if (lastOpener) lastOpener.focus({ preventScroll: true });
+        }
+
+        document.querySelectorAll("[data-open-form]").forEach(function (btn) {
+          btn.addEventListener("click", function () { openModal(btn); });
+        });
+        modal.querySelectorAll("[data-close]").forEach(function (el) {
+          el.addEventListener("click", function () { closeModal(false); });
+        });
+        window.addEventListener("popstate", function () { if (isOpen()) closeModal(true); });
+
+        // Tapping the blurred video gives the form a little nudge instead of closing it.
+        modal.querySelector("[data-nudge]").addEventListener("click", function () {
+          card.classList.remove("nudge");
+          void card.offsetWidth;
+          card.classList.add("nudge");
+          if (window.matchMedia("(pointer: fine)").matches) nameEl.focus({ preventScroll: true });
+        });
+        card.addEventListener("animationend", function () { card.classList.remove("nudge"); });
+
+        // Drag the handle down to close the sheet.
+        var grab = card.querySelector(".sheet__grab");
+        var dragStart = null, dragDy = 0;
+        grab.addEventListener("pointerdown", function (e) {
+          dragStart = e.clientY; dragDy = 0;
+          card.classList.add("is-dragging");
+          try { grab.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+        grab.addEventListener("pointermove", function (e) {
+          if (dragStart === null) return;
+          dragDy = Math.max(0, e.clientY - dragStart);
+          card.style.transform = "translateY(" + dragDy + "px)";
+        });
+        function endDrag() {
+          if (dragStart === null) return;
+          dragStart = null;
+          card.classList.remove("is-dragging");
+          if (dragDy > 90 && !busy) { card.style.transform = "translateY(105%)"; closeModal(false); }
+          else card.style.transform = "";
+        }
+        grab.addEventListener("pointerup", endDrag);
+        grab.addEventListener("pointercancel", endDrag);
+
+        document.addEventListener("keydown", function (e) {
+          if (!isOpen()) return;
+          if (e.key === "Escape") { e.preventDefault(); closeModal(false); return; }
+          if (e.key === "Tab") {
+            var f = card.querySelectorAll("button, input, a[href]");
+            var first = f[0], last = f[f.length - 1];
+            if (e.shiftKey && (document.activeElement === first || document.activeElement === card)) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+          }
+        });
+
+        /* ---------- Validation (same rules as the VSL booking form) ---------- */
+        function cleanName(v) { return String(v || "").replace(/\.+/g, " ").replace(/\s+/g, " ").trim(); }
+        function cleanPhone(v) {
+          var d = String(v || "").replace(/\D/g, "");
+          if (d.length > 10) d = d.replace(/^(0+|91)/, "");
+          return d;
+        }
+        function setFieldError(input, msg) {
+          var field = input.closest(".field");
+          field.classList.toggle("has-error", !!msg);
+          input.setAttribute("aria-invalid", msg ? "true" : "false");
+          field.querySelector(".field__error").textContent = msg || "";
+        }
+        function nameError(n) {
+          if (!n) return "Please enter your name.";
+          if (!/^[A-Za-z][A-Za-z ]*$/.test(n)) return "Please type your name in English letters.";
+          if (n.replace(/ /g, "").length < 2) return "Please enter your full name.";
+          return "";
+        }
+        function phoneError(p) {
+          if (!p) return "Please enter your mobile number.";
+          if (!/^[6-9]\d{9}$/.test(p)) return "Enter a valid 10-digit mobile number.";
+          if (/^(\d)\1{9}$/.test(p)) return "Please enter your real WhatsApp number.";
+          return "";
+        }
+
+        nameEl.addEventListener("input", function () { setFieldError(nameEl, ""); formErr.textContent = ""; });
+        phoneEl.addEventListener("input", function () {
+          var d = phoneEl.value.replace(/\D/g, "");
+          if (d.length > 10) d = d.replace(/^(0+|91)/, "");
+          d = d.slice(0, 10);
+          if (phoneEl.value !== d) phoneEl.value = d;
+          setFieldError(phoneEl, ""); formErr.textContent = "";
+        });
+        nameEl.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); phoneEl.focus(); }
+        });
+
+        /* ---------- Submit ---------- */
+        function setBusy(on) {
+          busy = on;
+          submitBtn.setAttribute("aria-busy", on ? "true" : "false");
+          submitBtn.disabled = on;
+          submitLabel.textContent = on ? "Opening video…" : "Watch the Video";
+        }
+
+        function sendLead(payload) {
+          if (!CONFIG.LEAD_API) return Promise.resolve({ skipped: true });
+          var request = fetch(CONFIG.LEAD_API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            credentials: "same-origin",
+            keepalive: true
+          }).then(function (r) {
+            return r.json().catch(function () { return null; }).then(function (body) {
+              if (r.ok) return { data: body };
+              // A validation message from the server: show it so the visitor can fix it.
+              if (r.status === 400 || r.status === 422) {
+                return { rejected: true, message: (body && body.error) || "Please check your details and try again." };
+              }
+              return { failed: true, status: r.status };
+            });
+          }).catch(function () { return { failed: true }; });
+          var timer = new Promise(function (resolve) { setTimeout(function () { resolve({ timeout: true }); }, CONFIG.API_WAIT_MS); });
+          return Promise.race([request, timer]);
+        }
+
+        function videoUrl() {
+          var u = new URL(CONFIG.VSL_URL, window.location.href);
+          params.forEach(function (v, k) { if (!u.searchParams.has(k)) u.searchParams.set(k, v); });
+          return u.toString();
+        }
+
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (busy) return;
+          formErr.textContent = "";
+
+          var name = cleanName(nameEl.value);
+          var phone = cleanPhone(phoneEl.value);
+          var nErr = nameError(name);
+          var pErr = phoneError(phone);
+          setFieldError(nameEl, nErr);
+          setFieldError(phoneEl, pErr);
+          if (nErr) { nameEl.focus(); return; }
+          if (pErr) { phoneEl.focus(); return; }
+          nameEl.value = name;
+          phoneEl.value = phone;
+
+          setBusy(true);
+          var evId = eventId();
+          var t = traffic();
+          var payload = {
+            name: name,
+            phone: phone,
+            source: t.source,
+            sourceDetail: t.detail,
+            funnel: CONFIG.FUNNEL,
+            utm_source: t.utm_source,
+            utm_medium: t.utm_medium,
+            utm_campaign: t.utm_campaign,
+            utm_content: t.utm_content,
+            utm_term: t.utm_term,
+            fbclid: t.fbclid,
+            gclid: t.gclid,
+            landing_page_url: t.landing_page_url,
+            event_id: evId,
+            fbp: fbp(),
+            fbc: fbc(),
+            visitor_id: visitorId() || undefined
+          };
+
+          sendLead(payload).then(function (res) {
+            if (res.rejected) {
+              setBusy(false);
+              formErr.textContent = res.message;
+              return;
+            }
+            if (res.failed || res.timeout) console.warn("Lead API did not confirm; continuing to the video.", res);
+
+            var savedPhone = (res.data && res.data.phone) || phone;
+            lsSet(LEAD_KEY, JSON.stringify({ name: name, phone: savedPhone }));
+
+            px("init", CONFIG.PIXEL_ID, { ph: "91" + phone }); // advanced matching, same as the VSL app
+            px("track", "Lead", { content_name: "VSL squeeze page" }, { eventID: evId });
+
+            // Short pause so the Pixel request leaves before the page changes.
+            setTimeout(function () { window.location.assign(videoUrl()); }, 350);
+          });
+        });
+
+        // Coming back with the browser's back button: reset the button.
+        window.addEventListener("pageshow", function (e) { if (e.persisted) setBusy(false); });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,316 @@
+/* How to use this app — see UserGuide.jsx. Colours come from the app's own variables. */
+.ug {
+  --ug-ink: var(--crm-deep, #1c1033);
+  --ug-muted: var(--crm-muted-strong, #6b6585);
+  --ug-line: var(--crm-line, #e7e2f3);
+  --ug-card: #fff;
+  --ug-accent: var(--crm-primary, #6d28d9);
+  --ug-soft: rgba(109, 40, 217, .08);
+  --ug-ok: #16a34a;
+  --ug-warn: #d97706;
+  max-width: 1120px; margin: 0 auto; padding: 4px 4px 48px; color: var(--ug-ink);
+}
+.ug * { box-sizing: border-box; }
+/* the app forces every element to 12px; inside the guide elements inherit instead, and each class below sets its own size */
+.ug { font-size: 14.5px !important; }
+.ug * { font-size: inherit !important; }
+.ug h1, .ug h2, .ug h3, .ug p { text-align: left; }
+.ug-hero { position: relative; padding: 30px 34px 32px; border: 1px solid var(--ug-line); border-radius: 26px;
+  background: linear-gradient(135deg, #efe9fb, #fff 60%); }
+.ug-hero-top { display: flex; align-items: center; gap: 10px; font-size: 15.2px !important; }
+.ug .ug-hero h1 { margin: 14px 0 12px; font-size: clamp(27.2px, 4vw, 38.4px) !important; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; }
+.ug .ug-hero p { margin: 0; max-width: 62ch; font-size: 16.8px !important; line-height: 1.6; color: var(--ug-muted); }
+.ug-hero-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.ug-btn-dark { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--ug-ink); color: #fff; font: inherit; font-weight: 800; font-size: 15.2px !important; }
+.ug-btn-dark:hover { opacity: .9; }
+.ug-eyebrow { font-size: 11.5px !important; font-weight: 800; letter-spacing: .09em; color: var(--ug-muted); }
+.ug-eyebrow--sec { margin-top: 44px; color: var(--ug-ink); }
+
+/* PAGE LAYOUT (the user's call, 2026-11-14): the video + steps on the left, and a
+   tall card on the right — like a side page — holding the page heading and every
+   screen's name. Its contents stay in view while the page scrolls. */
+.ug.ug--side { max-width: 1440px; display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 20px; align-items: stretch; }
+.ug-main { min-width: 0; container-type: inline-size; }
+.ug-side { min-width: 0; padding: 18px 14px; border: 1px solid var(--ug-line); border-radius: 22px; background: var(--ug-card); }
+.ug-side-in { position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow-y: auto; overscroll-behavior: contain; }  /* a long list (admin: 27 screens) scrolls inside the card */
+.ug .ug-side-h { margin: 4px 0 4px; font-size: 18px !important; font-weight: 900; letter-spacing: -.01em; line-height: 1.2; }
+.ug .ug-side-sub { margin: 0 0 12px; color: var(--ug-muted); font-size: 13px !important; line-height: 1.45; }
+.ug-side-list { display: flex; flex-direction: column; gap: 3px; }
+.ug-side-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 12px;
+  background: transparent; color: var(--ug-ink); font: inherit; font-size: 14px !important; font-weight: 600; text-align: left; line-height: 1.3; cursor: pointer; }
+.ug-side-item:hover { background: var(--ug-soft); }
+.ug-side-item.is-on { background: var(--ug-ink); color: #fff; }
+.ug-side-item:focus-visible { outline: 3px solid var(--ug-accent); outline-offset: 2px; }
+.ug-side-n { flex: 0 0 auto; display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 50%;
+  background: var(--ug-soft); color: var(--ug-accent); font-size: 11.5px !important; font-weight: 800; }
+.ug-side-item.is-on .ug-side-n { background: rgba(255, 255, 255, .18); color: #fff; }
+html[data-theme="dark"] .ug-side-item.is-on { background: #a78bfa; color: #14112a; }
+html[data-theme="dark"] .ug-side-item.is-on .ug-side-n { background: rgba(20, 17, 42, .18); color: #14112a; }
+/* The main column is narrower now: the video sits ABOVE its steps until there is
+   room for both side by side. */
+@container (max-width: 900px) {
+  .ug-main .ug-card { grid-template-columns: 1fr; gap: 22px; }
+}
+/* Tablets and phones: the screen list moves above the video as a row that scrolls sideways. */
+@media (max-width: 900px) {
+  .ug.ug--side { grid-template-columns: 1fr; gap: 12px; }
+  .ug-side { order: -1; padding: 12px; border-radius: 16px; }
+  .ug-side-in { position: static; max-height: none; overflow: visible; }
+  .ug .ug-side-sub { margin-bottom: 8px; }
+  .ug-side-list { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+  .ug-side-item { width: auto; flex: 0 0 auto; white-space: nowrap; padding: 6px 12px; border: 1px solid var(--ug-line); border-radius: 999px; }
+  .ug-side-n { display: none; }
+}
+.ug .ug-h2 { margin: 4px 0 6px; font-size: clamp(22.4px, 3vw, 29.6px) !important; font-weight: 900; letter-spacing: -.02em; }
+.ug-sub { margin: 0 0 16px; color: var(--ug-muted); font-size: 15.7px !important; }
+.ug-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.ug-three-card { padding: 24px; border: 1px solid var(--ug-line); border-radius: 22px; background: var(--ug-card); }
+.ug-three-ico { display: inline-flex; width: 48px; height: 48px; align-items: center; justify-content: center; margin-bottom: 18px;
+  border-radius: 50%; background: var(--ug-soft); color: var(--ug-accent); font-weight: 900; font-size: 17.6px !important; }
+.ug .ug-three-card h3 { margin: 4px 0 8px; font-size: 18.4px !important; font-weight: 800; }
+.ug-three-card p { margin: 0; color: var(--ug-muted); line-height: 1.55; }
+.ug-remember { margin-top: 16px; padding: 14px 20px; border: 1px solid var(--ug-line); border-radius: 18px; background: #f5f1fd; line-height: 1.5; }
+
+.ug-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.ug-tab { padding: 9px 16px; border: 1px solid var(--ug-line); border-radius: 999px; background: var(--ug-card); color: var(--ug-ink);
+  font: inherit; font-size: 14.4px !important; font-weight: 600; cursor: pointer; }
+.ug-tab:hover { border-color: var(--ug-accent); }
+.ug-tab.is-on { background: var(--ug-ink); border-color: var(--ug-ink); color: #fff; }
+.ug-tab:focus-visible, .ug-ctl-btn:focus-visible, .ug-step button:focus-visible, .ug-btn-dark:focus-visible { outline: 3px solid var(--ug-accent); outline-offset: 2px; }
+
+.ug-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px; padding: 26px; border: 1px solid var(--ug-line);
+  border-radius: 26px; background: var(--ug-card); }
+.ug-demo { min-width: 0; }
+/* Live (real-page) demo: the video gets the wider column; steps read as notes. */
+.ug-card--live { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+.ug-live-loading { padding: 60px 20px; text-align: center; color: var(--ug-muted, #8a7bb0); font-weight: 600; }
+.ug-step-static { display: flex; gap: 12px; padding: 9px 10px; color: var(--ug-ink); font-size: 15.2px !important; line-height: 1.45; }
+.ug-win { border: 1px solid var(--ug-line); border-radius: 18px; overflow: hidden; background: var(--ug-card); }
+.ug-win-bar { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-bottom: 1px solid var(--ug-line); font-size: 12.5px !important; color: var(--ug-muted); }
+.ug-dots { display: inline-flex; gap: 6px; }
+.ug-dots i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+.ug-dots i:nth-child(2) { background: #febc2e; }
+.ug-dots i:nth-child(3) { background: #28c840; }
+.ug-win-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ug-auto { font-size: 10.6px !important; font-weight: 800; letter-spacing: .08em; color: var(--ug-ink); }
+.ug-win-body { background: #fff; display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+.ug-row { padding: 10px 14px; border: 1.5px solid var(--ug-line); border-radius: 14px; background: var(--ug-card); transition: border-color .2s, background .2s, box-shadow .2s; }
+.ug-row.is-now { border-color: var(--ug-ink); background: var(--ug-soft); box-shadow: 0 0 0 3px var(--ug-soft); }
+.ug-lab { display: block; font-size: 10.6px !important; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--ug-muted); }
+.ug-field { display: flex; align-items: center; justify-content: space-between; min-height: 24px; margin-top: 3px; font-weight: 700; font-size: 15.7px !important; }
+.ug-val { min-width: 0; overflow-wrap: anywhere; }
+.ug-caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; background: var(--ug-ink); animation: ug-blink 1s steps(1) infinite; }
+.ug-chev { width: 16px; height: 16px; flex: 0 0 auto; color: var(--ug-muted); }
+.ug-row--button { display: flex; align-items: center; gap: 12px; }
+.ug-btn { display: inline-block; padding: 9px 18px; border-radius: 999px; background: var(--ug-soft); color: var(--ug-accent); font-weight: 800; font-size: 14.4px !important; transition: transform .15s, background .2s, color .2s; }
+.ug-btn.is-pressed { background: var(--ug-accent); color: #fff; transform: scale(.96); }
+.ug-btn-note { font-size: 13.1px !important; color: var(--ug-ok); font-weight: 700; }
+.ug-toggle-line { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-weight: 700; }
+.ug-toggle-line em { font-style: normal; }
+.ug-switch { position: relative; width: 38px; height: 22px; border-radius: 999px; background: var(--ug-line); transition: background .25s; }
+.ug-switch b { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .25s; }
+.ug-switch.is-on { background: var(--ug-ok); }
+.ug-switch.is-on b { transform: translateX(16px); }
+.ug-stat { display: block; margin-top: 2px; font-size: 24px !important; font-weight: 900; opacity: .25; transition: opacity .4s, transform .4s; transform: translateY(4px); }
+.ug-stat.is-in { opacity: 1; transform: none; }
+.ug-saved { display: flex; align-items: center; gap: 8px; margin-top: 2px; padding: 8px 12px; border-radius: 12px; background: rgba(22, 163, 74, .1); color: var(--ug-ok);
+  font-size: 13.6px !important; font-weight: 700; opacity: 0; transform: translateY(4px); transition: opacity .35s, transform .35s; }
+.ug-saved.is-in { opacity: 1; transform: none; }
+.ug-ctl { display: flex; gap: 8px; margin-top: 12px; }
+.ug-ctl-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border: 1px solid var(--ug-line); border-radius: 999px; background: var(--ug-card);
+  color: var(--ug-ink); font: inherit; font-size: 13.1px !important; font-weight: 700; cursor: pointer; }
+.ug-ctl-btn:hover { border-color: var(--ug-accent); }
+
+.ug-steps { min-width: 0; }
+.ug-open { margin: 10px 0 4px; font-size: 14.4px !important; color: var(--ug-ink); }
+.ug-purpose { margin: 0 0 14px; color: var(--ug-muted); line-height: 1.55; }
+.ug-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ug-step button { display: flex; gap: 12px; width: 100%; padding: 9px 10px; border: 0; border-radius: 14px; background: transparent; color: var(--ug-ink);
+  font: inherit; font-size: 15.2px !important; line-height: 1.45; text-align: left; cursor: pointer; transition: background .2s; }
+.ug-step button:hover { background: var(--ug-soft); }
+.ug-step.is-now button { background: var(--ug-soft); }
+.ug-num { flex: 0 0 auto; display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 50%;
+  background: var(--ug-line); font-size: 12.5px !important; font-weight: 800; transition: background .25s, color .25s; }
+.ug-step.is-now .ug-num { background: var(--ug-ink); color: #fff; }
+.ug-step.is-done .ug-num { background: rgba(22, 163, 74, .15); color: var(--ug-ok); }
+.ug-note { display: flex; gap: 10px; margin-top: 12px; padding: 11px 14px; border-radius: 14px; font-size: 14.4px !important; line-height: 1.45; }
+.ug-note svg { flex: 0 0 auto; margin-top: 2px; }
+.ug-note--warn { background: rgba(220, 38, 38, .08); color: #b91c1c; }
+.ug-note--info { background: var(--ug-soft); color: var(--ug-ink); }
+
+/* the small number on each row of the example, matching the numbered steps beside it */
+.ug-row { position: relative; }
+.ug-mark { position: absolute; top: -8px; left: -8px; display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 50%; background: var(--ug-accent); color: #fff; font-size: 12px !important; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+
+/* the daily routine, the one-line reference and the safety rules */
+.ug-daily { list-style: none; margin: 14px 0 0; padding: 0; border: 1px solid var(--ug-line); border-radius: 22px; background: var(--ug-card); overflow: hidden; }
+.ug-daily li { display: flex; gap: 16px; align-items: flex-start; padding: 18px 22px; border-top: 1px solid var(--ug-line); }
+.ug-daily li:first-child { border-top: 0; }
+.ug-daily-n { flex: 0 0 auto; display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 50%; background: var(--ug-ink); color: #fff; font-size: 13px !important; font-weight: 800; }
+.ug-daily b { display: block; font-size: 17px !important; font-weight: 700; }
+.ug-daily p { margin: 3px 0 0; color: var(--ug-muted); line-height: 1.5; }
+.ug-ref { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.ug-ref-card { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; border: 1px solid var(--ug-line); border-radius: 18px; background: var(--ug-card); color: var(--ug-ink); text-align: left; cursor: pointer; transition: border-color .2s, transform .15s; font: inherit; }
+.ug-ref-card:hover { border-color: var(--ug-accent); transform: translateY(-1px); }
+.ug-ref-card:focus-visible { outline: 3px solid var(--ug-accent); outline-offset: 2px; }
+.ug-ref-card b { font-size: 16px !important; font-weight: 800; }
+.ug-ref-card span { color: var(--ug-muted); line-height: 1.45; }
+.ug-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.ug-rule { display: flex; gap: 12px; align-items: flex-start; padding: 16px 18px; border: 1px solid rgba(217, 119, 6, .45); border-radius: 18px; background: rgba(251, 191, 36, .12); color: #78350f; }
+.ug-rule svg { flex: 0 0 auto; color: #d97706; margin-top: 1px; }
+.ug-rule p { margin: 0; line-height: 1.5; }
+html[data-theme="dark"] .ug-rule { color: #fcd34d; }
+@media (max-width: 900px) { .ug-rules, .ug-ref { grid-template-columns: 1fr; } .ug-daily li { padding: 14px 16px; } }
+
+/* first-day checklist, "if something goes wrong", and the quiz */
+.ug-btn-light { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border: 1px solid var(--ug-line); border-radius: 999px; cursor: pointer; background: var(--ug-card); color: var(--ug-ink); font-weight: 800; font-size: 14.5px !important; }
+.ug-btn-light:hover { border-color: var(--ug-accent); }
+.ug-btn-dark:disabled { opacity: .4; cursor: not-allowed; }
+.ug-progress { display: flex; align-items: center; gap: 12px; margin: 6px 0 14px; color: var(--ug-muted); font-weight: 700; }
+.ug-bar { flex: 1; max-width: 260px; height: 8px; border-radius: 999px; background: var(--ug-line); overflow: hidden; }
+.ug-bar i { display: block; height: 100%; background: var(--ug-ok); transition: width .3s; }
+.ug-link { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: var(--ug-accent); font-weight: 800; cursor: pointer; padding: 0; font: inherit; }
+.ug-stepcards { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ug-stepcards li { border: 1px solid var(--ug-line); border-radius: 16px; background: var(--ug-card); transition: border-color .2s, background .2s; }
+.ug-stepcards li.is-ticked { background: rgba(22, 163, 74, .07); border-color: rgba(22, 163, 74, .4); }
+.ug-tick { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; cursor: pointer; position: relative; }
+.ug .ug-tick input { position: absolute !important; opacity: 0; width: 1px !important; height: 1px !important; margin: 0 !important; padding: 0 !important; left: 0; top: 0; }
+.ug-tick input:focus-visible + .ug-tickbox { outline: 3px solid var(--ug-accent); outline-offset: 2px; }
+.ug-tickbox { flex: 0 0 auto; display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; margin-top: 1px; border: 2px solid var(--ug-line); border-radius: 8px; background: #fff; color: #fff; }
+.ug-stepcards li.is-ticked .ug-tickbox { background: var(--ug-ok); border-color: var(--ug-ok); }
+.ug-stepno { flex: 0 0 auto; display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 50%; background: var(--ug-soft); color: var(--ug-accent); font-size: 13px !important; font-weight: 800; }
+.ug-steptext { flex: 1; min-width: 0; line-height: 1.55; font-size: 15px !important; }
+.ug-stepcards li.is-ticked .ug-steptext { color: var(--ug-muted); }
+.ug-note--ok { background: rgba(22, 163, 74, .1); color: #166534; margin-top: 12px; }
+.ug-note--amber { background: rgba(217, 119, 6, .12); color: #92400e; margin-top: 12px; }
+.ug-acc { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.ug-acc-item { border: 1px solid var(--ug-line); border-radius: 16px; background: var(--ug-card); overflow: hidden; }
+.ug-acc-item button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border: 0; background: transparent; color: var(--ug-ink); font-weight: 800; text-align: left; cursor: pointer; font-size: 15px !important; font-family: inherit; }
+.ug-acc-item button:focus-visible { outline: 3px solid var(--ug-accent); outline-offset: -3px; }
+.ug-acc-item.is-open button svg { transform: rotate(180deg); }
+.ug-acc-a { padding: 0 18px 14px; line-height: 1.55; }
+.ug-acc-a p { margin: 4px 0; }
+.ug-quiz { margin-top: 12px; padding: 24px; border: 1px solid var(--ug-line); border-radius: 22px; background: var(--ug-card); }
+.ug-quiz-top { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; color: var(--ug-muted); font-weight: 700; }
+.ug .ug-quiz-q { margin: 0 0 14px; font-size: 19px !important; font-weight: 800; line-height: 1.35; }
+.ug-opts { display: flex; flex-direction: column; gap: 10px; }
+.ug-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 16px; border: 1.5px solid var(--ug-line); border-radius: 14px; background: var(--ug-card); color: var(--ug-ink); text-align: left; cursor: pointer; font: inherit; line-height: 1.4; transition: border-color .2s, background .2s; }
+.ug-opt:hover:not(:disabled) { border-color: var(--ug-accent); background: var(--ug-soft); }
+.ug-opt:focus-visible { outline: 3px solid var(--ug-accent); outline-offset: 2px; }
+.ug-opt > span:nth-child(2) { flex: 1; }
+.ug-opt-l { flex: 0 0 auto; display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 50%; background: var(--ug-soft); color: var(--ug-accent); font-weight: 800; font-size: 13px !important; }
+.ug-opt:disabled { cursor: default; }
+.ug-opt.is-right { border-color: var(--ug-ok); background: rgba(22, 163, 74, .1); color: #166534; }
+.ug-opt.is-wrong { border-color: #dc2626; background: rgba(220, 38, 38, .08); }
+.ug-opt.is-dim { opacity: .55; }
+.ug-quiz-nav { margin-top: 16px; }
+.ug-quiz-end { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 0; text-align: center; color: var(--ug-accent); }
+.ug .ug-quiz-end h3 { margin: 0; font-size: 28px !important; font-weight: 900; color: var(--ug-ink); text-align: center; }
+.ug .ug-quiz-end p { margin: 0 0 10px; color: var(--ug-muted); text-align: center; }
+html[data-theme="dark"] .ug-tickbox { background: #1a1830; }
+html[data-theme="dark"] .ug-note--ok, html[data-theme="dark"] .ug-opt.is-right { color: #86efac; }
+html[data-theme="dark"] .ug-note--amber { color: #fcd34d; }
+
+@keyframes ug-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ug *, .ug *::before { animation: none !important; transition: none !important; } }
+@media (max-width: 900px) {
+  .ug-three { grid-template-columns: 1fr; }
+  .ug-card { grid-template-columns: 1fr; padding: 16px; gap: 20px; }
+  .ug-hero { padding: 22px 20px 24px; }
+}
+html[data-theme="dark"] .ug { --ug-ink: #ece8fa; --ug-muted: #a59fc2; --ug-line: rgba(255,255,255,.14); --ug-card: #1a1830; --ug-soft: rgba(167, 139, 250, .14); --ug-accent: #a78bfa; }
+html[data-theme="dark"] .ug-btn-dark, html[data-theme="dark"] .ug-tab.is-on, html[data-theme="dark"] .ug-step.is-now .ug-num { background: #a78bfa; color: #14112a; border-color: #a78bfa; }
+html[data-theme="dark"] .ug-note--warn { background: rgba(248, 113, 113, .12); color: #fca5a5; }
+/* dark mode: the pieces that were given fixed light colours above */
+html[data-theme="dark"] .ug-hero { background: linear-gradient(135deg, #2a2150, #17152b 62%); }
+html[data-theme="dark"] .ug-remember { background: rgba(167, 139, 250, .12); }
+html[data-theme="dark"] .ug-win { background: #14122a; }
+html[data-theme="dark"] .ug-win-body { background: #14122a; }
+html[data-theme="dark"] .ug-daily-n, html[data-theme="dark"] .ug-mark, html[data-theme="dark"] .ug-btn.is-pressed { background: #a78bfa; color: #14112a; }
+html[data-theme="dark"] .ug-caret { background: #ece8fa; }
+html[data-theme="dark"] .ug-switch b { background: #ece8fa; }
+html[data-theme="dark"] .ug-note--info { color: #ece8fa; }
+html[data-theme="dark"] .ug-opt.is-wrong { background: rgba(248, 113, 113, .14); color: #fca5a5; }
+html[data-theme="dark"] .ug-rule { background: rgba(251, 191, 36, .1); }
+html[data-theme="dark"] .ug-stepcards li.is-ticked { background: rgba(34, 197, 94, .1); }
+@media print { .ug-ctl { display: none; } .ug-card { break-inside: avoid; } }
+
+/* PHONES — a smaller, tighter guide: every card, button and line of text is sized for a narrow screen */
+@media (max-width: 640px) {
+  .ug { padding: 2px 0 28px; font-size: 13px !important; }
+  .ug .ug-hero { padding: 14px 14px 16px; border-radius: 16px; }
+  .ug .ug-hero-top { font-size: 12.5px !important; gap: 7px; }
+  .ug .ug-hero h1 { margin: 8px 0 6px; font-size: 21px !important; }
+  .ug .ug-hero p { font-size: 13px !important; line-height: 1.5; }
+  .ug .ug-hero-btns { gap: 8px; margin-top: 12px; }
+  .ug .ug-btn-dark, .ug .ug-btn-light { padding: 8px 14px; gap: 6px; font-size: 12.5px !important; }
+  .ug .ug-eyebrow { font-size: 9.5px !important; }
+  .ug .ug-eyebrow--sec { margin-top: 24px; }
+  .ug .ug-h2 { margin: 2px 0 4px; font-size: 17px !important; }
+  .ug .ug-sub { margin: 0 0 10px; font-size: 12.5px !important; line-height: 1.45; }
+
+  /* the three steps: a number beside the words, not a tall card each */
+  .ug .ug-three { gap: 8px; margin-top: 10px; }
+  .ug .ug-three-card { display: grid; grid-template-columns: 30px 1fr; column-gap: 10px; align-items: start; padding: 10px 12px; border-radius: 14px; }
+  .ug .ug-three-ico { grid-row: 1 / span 3; width: 30px; height: 30px; margin: 0; font-size: 13px !important; }
+  .ug .ug-three-card .ug-eyebrow { display: none; }
+  .ug .ug-three-card h3 { margin: 0 0 2px; font-size: 14px !important; }
+  .ug .ug-three-card p { font-size: 12.5px !important; line-height: 1.45; }
+
+  /* the screen tabs and the demo card */
+  .ug .ug-tabs { gap: 6px; margin-bottom: 10px; }
+  .ug .ug-tab { padding: 5px 10px; font-size: 12px !important; }
+  .ug .ug-card { padding: 10px; gap: 12px; border-radius: 16px; }
+  .ug .ug-win { border-radius: 12px; }
+  .ug .ug-win-bar { padding: 8px 10px; gap: 8px; font-size: 11px !important; }
+  .ug .ug-dots i { width: 8px; height: 8px; }
+  .ug .ug-auto { font-size: 9px !important; }
+  .ug .ug-win-body { padding: 10px; gap: 8px; }
+  .ug .ug-row { padding: 7px 10px; border-radius: 10px; }
+  .ug .ug-mark { width: 18px; height: 18px; top: -7px; left: -6px; font-size: 10px !important; }
+  .ug .ug-lab { font-size: 9px !important; }
+  .ug .ug-field { min-height: 20px; font-size: 13px !important; }
+  .ug .ug-btn { padding: 6px 13px; font-size: 12px !important; }
+  .ug .ug-btn-note { font-size: 11.5px !important; }
+  .ug .ug-stat { font-size: 19px !important; }
+  .ug .ug-saved { padding: 6px 10px; font-size: 11.5px !important; }
+  .ug .ug-ctl { margin-top: 8px; }
+  .ug .ug-ctl-btn { padding: 5px 10px; font-size: 11.5px !important; }
+  .ug .ug-purpose { margin: 0 0 8px; font-size: 12.5px !important; line-height: 1.45; }
+  .ug .ug-open { margin: 6px 0 4px; font-size: 12.5px !important; }
+  .ug .ug-step button { gap: 9px; padding: 6px 6px; font-size: 12.5px !important; border-radius: 10px; }
+  .ug .ug-num { width: 21px; height: 21px; font-size: 10.5px !important; }
+  .ug .ug-note { gap: 8px; margin-top: 8px; padding: 8px 10px; font-size: 12px !important; border-radius: 10px; }
+
+  /* safety rules */
+  .ug .ug-rules { gap: 8px; margin-top: 10px; }
+  .ug .ug-rule { gap: 9px; padding: 10px 12px; border-radius: 12px; font-size: 12.5px !important; }
+  .ug .ug-rule svg { width: 17px; height: 17px; }
+
+  /* first-day checklist */
+  .ug .ug-progress { margin: 4px 0 10px; gap: 8px; font-size: 12px !important; }
+  .ug .ug-bar { height: 6px; }
+  .ug .ug-stepcards { gap: 6px; margin-top: 8px; }
+  .ug .ug-stepcards li { border-radius: 12px; }
+  .ug .ug-tick { gap: 9px; padding: 9px 11px; }
+  .ug .ug-tickbox { width: 20px; height: 20px; border-radius: 6px; }
+  .ug .ug-stepno { width: 21px; height: 21px; font-size: 10.5px !important; }
+  .ug .ug-steptext { font-size: 12.5px !important; line-height: 1.45; }
+
+  /* if something goes wrong */
+  .ug .ug-acc { gap: 6px; margin-top: 8px; }
+  .ug .ug-acc-item { border-radius: 12px; }
+  .ug .ug-acc-item button { padding: 10px 12px; font-size: 12.5px !important; }
+  .ug .ug-acc-a { padding: 0 12px 10px; font-size: 12.5px !important; line-height: 1.45; }
+
+  /* the quiz */
+  .ug .ug-quiz { margin-top: 8px; padding: 12px; border-radius: 16px; }
+  .ug .ug-quiz-top { margin-bottom: 10px; gap: 10px; font-size: 12px !important; }
+  .ug .ug-quiz-q { margin: 0 0 10px; font-size: 14.5px !important; }
+  .ug .ug-opts { gap: 7px; }
+  .ug .ug-opt { gap: 9px; padding: 9px 11px; border-radius: 11px; font-size: 12.5px !important; }
+  .ug .ug-opt-l { width: 21px; height: 21px; font-size: 10.5px !important; }
+  .ug .ug-quiz-nav { margin-top: 10px; }
+  .ug .ug-quiz-end h3 { font-size: 22px !important; }
+}

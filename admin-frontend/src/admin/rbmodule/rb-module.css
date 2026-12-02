@@ -1,0 +1,422 @@
+/* RB Module → VSL Funnel (RbModule.jsx). Built on the app's theme layer
+   (vsl-theme.css): --vx-* tokens flip by themselves in dark mode; the headline
+   cards use the coloured stat-card tones (§7 .vx-t-*, like Sales Board's
+   Conversion % cards); everything else is the neutral look (white panels, thin
+   grey lines, grey table headers). Colour is kept for the one primary button,
+   the active tab / toggle and status (meter green / amber / red, Demo data). */
+
+html body .adm-shell .rbm { color: var(--vx-ink); }
+html body .adm-shell .rbm .rbm-eyebrow, html body .rbm-overlay .rbm-eyebrow {
+  margin: 0 0 6px; color: var(--vx-muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+html body .adm-shell .rbm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+html body .adm-shell .rbm-head .adm-h1 { margin: 0; }
+/* Page title as a real heading (the user's call, 2026-11-19); !important beats admin.css's 12px rule. */
+html body .adm-shell .rbm-head .adm-h1 { font-size: 26px !important; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; color: var(--vx-ink, inherit); }
+html body .adm-shell .rbm-head .adm-sub { margin: 6px 0 0; color: var(--vx-muted); }
+html body .adm-shell .rbm-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* Demo data = a status (amber) pill, so nobody reads these numbers as live. */
+html body .adm-shell .rbm-demo { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 999px;
+  background: #fff7e6; color: #b45309; border: 1px solid #fde3b0; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+html body .adm-shell .rbm-demo::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; }
+html[data-theme="dark"] body .adm-shell .rbm-demo { background: rgba(245, 158, 11, .12); color: #fcd34d; border-color: rgba(245, 158, 11, .32); }
+
+/* Buttons: neutral 40px; the one primary is the app gradient. */
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 14px;
+  border: 1px solid var(--vx-input); border-radius: 12px; background: var(--vx-panel); color: var(--vx-ink);
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; box-shadow: 0 1px 2px rgba(27, 21, 48, .05);
+  transition: background var(--vx-ease), border-color var(--vx-ease); }
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-btn:hover:not(:disabled) { background: var(--vx-soft); }
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-btn:disabled { opacity: .45; cursor: default; }
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-btn svg { flex: 0 0 auto; color: var(--vx-muted); }
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-btn--primary { background: var(--vx-grad); color: #fff; border-color: transparent; }
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-btn--primary:hover:not(:disabled) { background: var(--vx-grad); filter: brightness(1.05); }
+/* Delete preset (2026-11-19): red text on the toolbar; solid red for the confirm. */
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-btn--danger { color: #e11d48; }
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-btn--danger:hover:not(:disabled) { border-color: #e11d48; color: #e11d48; }
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-btn--danger-solid { background: #e11d48; color: #fff; border-color: transparent; }
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-btn--danger-solid:hover:not(:disabled) { background: #be123c; color: #fff; }
+html body .rbm-overlay .rbm-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+/* round × */
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-x { flex: 0 0 auto; display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border-radius: 50%; border: 1px solid var(--vx-line); background: var(--vx-panel); color: var(--vx-ink); cursor: pointer; }
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-x:hover { background: var(--vx-soft); }
+
+/* Segmented toggles (dates, table presets, ad detail) — the Sales Board look. */
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-seg { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px; padding: 3px;
+  border: 1px solid var(--vx-input); border-radius: 12px; background: var(--vx-panel); box-shadow: 0 1px 2px rgba(27, 21, 48, .05); max-width: 100%; }
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-seg-btn { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--vx-muted); font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-seg-btn:not(.is-on):hover { background: var(--vx-soft); color: var(--vx-ink); }
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-seg-btn.is-on { background: var(--vx-grad); color: #fff; }
+
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-input { height: 40px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--vx-input); border-radius: 12px;
+  background: var(--vx-panel); color: var(--vx-ink); font: inherit; font-size: 14px; min-width: 0; outline: none; box-shadow: none; }
+/* search / inputs never light up on focus (app rule) */
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-input:focus { border-color: var(--vx-input); box-shadow: none; outline: none; }
+html[data-theme="dark"] body :is(.adm-shell .rbm, .rbm-overlay) .rbm-input { color-scheme: dark; }
+
+/* Date bar + section tabs */
+/* Tab + date row: pinned to the top of the screen once scrolled past (RbModule.jsx
+   sets .is-pinned + left/width/padding). The slot keeps its space so nothing jumps;
+   the same padding in both states keeps its height equal. */
+html body .adm-shell .rbm-bar-slot { margin-bottom: 20px; }
+html body .adm-shell .rbm-bar { box-sizing: border-box; padding: 6px 0 12px; border-bottom: 1px solid transparent; }
+html body .adm-shell .rbm-bar.is-pinned { position: fixed; top: 0; z-index: 40; background: var(--vx-bg);
+  border-bottom: 1px solid var(--vx-line); box-shadow: 0 10px 24px -18px rgba(27, 21, 48, .35); }
+html[data-theme="dark"] body .adm-shell .rbm-bar.is-pinned { box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .7); }
+html body .adm-shell .rbm-datebar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; }
+html body .adm-shell .rbm-period { color: var(--vx-muted); font-size: 13px; font-weight: 600; }
+html body .adm-shell .rbm-custom { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+html body .adm-shell .rbm-custom label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--vx-muted); }
+html body .adm-shell .rbm-custom .rbm-x { margin-bottom: 2px; }
+html body .adm-shell .rbm .rbm-tabs { display: flex; margin: 0 0 16px; overflow-x: auto; scrollbar-width: none; }
+html body .adm-shell .rbm .rbm-tabs::-webkit-scrollbar { display: none; }
+html body .adm-shell .rbm .rbm-tabs .mkt-tab { white-space: nowrap; cursor: pointer; font: inherit; font-size: 14px; }
+
+/* One page: every section shows; the tab row scrolls to it (clear of the app's top bar). */
+html body .adm-shell .rbm-section { margin-bottom: 34px; scroll-margin-top: 96px; }
+html body .adm-shell .rbm-section + .rbm-section { padding-top: 26px; border-top: 1px solid var(--vx-line); }
+html body .adm-shell .rbm-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+html body .adm-shell .rbm-sec-head h2 { margin: 0; font-size: 20px; font-weight: 800; color: var(--vx-ink); letter-spacing: -.01em; }
+html body .adm-shell .rbm-sec-head p { margin: 4px 0 0; color: var(--vx-muted); font-size: 13.5px; }
+html body .adm-shell .rbm-note { margin: 12px 2px 0; color: var(--vx-muted); font-size: 12.5px; line-height: 1.6; }
+
+/* ---- headline cards: the app's tone stat cards (vsl-theme.css §7) ---- */
+html body :is(.adm-shell, .rbm-overlay) .rbm-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+html body :is(.adm-shell, .rbm-overlay) .rbm-kpi { position: relative; overflow: hidden; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+  padding: 16px 16px 15px; border-radius: 18px; cursor: pointer; font: inherit; color: var(--vx-ink);
+  background: linear-gradient(110deg, var(--t-g1), var(--t-g2));
+  border: 2px solid rgba(var(--t-rgb), .18);
+  box-shadow: 0 12px 26px -16px rgba(var(--t-rgb), .55), 0 2px 6px rgba(var(--t-rgb), .06);
+  transition: transform var(--vx-ease), box-shadow var(--vx-ease); }
+html body :is(.adm-shell, .rbm-overlay) .rbm-kpi:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -16px rgba(var(--t-rgb), .65), 0 2px 6px rgba(var(--t-rgb), .08); }
+html body :is(.adm-shell, .rbm-overlay) .rbm-kpi:focus-visible { outline: none; box-shadow: var(--vx-ring); }
+html body :is(.adm-shell, .rbm-overlay) .rbm-kpi-head { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+html body :is(.adm-shell, .rbm-overlay) .rbm-kpi-label { color: var(--t); font-size: 15px; font-weight: 600; line-height: 1.3; }
+html body :is(.adm-shell, .rbm-overlay) .rbm-kpi-icon { display: inline-flex; color: var(--t); }
+html body :is(.adm-shell, .rbm-overlay) .rbm-kpi-value { color: var(--t-deep); font-size: clamp(24px, 2.2vw, 30px); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+html body :is(.adm-shell, .rbm-overlay) .rbm-kpi-note { margin-top: 8px; color: var(--vx-muted); font-size: 12.5px; font-weight: 500; line-height: 1.45; position: relative; z-index: 1; }
+html body :is(.adm-shell, .rbm-overlay) .rbm-kpi-plot { position: absolute; right: -2px; bottom: 6px; width: 92px; height: 38px; color: var(--t); opacity: .28; pointer-events: none; }
+html[data-theme="dark"] body :is(.adm-shell, .rbm-overlay) .rbm-kpi { background: linear-gradient(110deg, rgba(var(--t-rgb), .08), rgba(var(--t-rgb), .20)), var(--vx-panel);
+  border-color: rgba(var(--t-rgb), .28); box-shadow: 0 12px 26px -18px rgba(var(--t-rgb), .7); }
+html[data-theme="dark"] body :is(.adm-shell, .rbm-overlay) :is(.rbm-kpi-label, .rbm-kpi-icon, .rbm-kpi-plot) { color: var(--t-dl); }
+html[data-theme="dark"] body :is(.adm-shell, .rbm-overlay) .rbm-kpi-value { color: var(--t-dv); }
+
+/* ---- monthly meters ---- */
+html body .adm-shell .rbm-meter { --m: #16a34a; --m-wash: #e9f8ef; --m-ink: #15803d;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 14px 22px; margin-top: 14px; padding: 16px 20px;
+  background: var(--vx-panel); border: 1px solid var(--vx-line); border-radius: 16px; box-shadow: var(--vx-card-shadow); }
+html body .adm-shell .rbm-kpis + .rbm-meter { margin-top: 20px; }
+html body .adm-shell .rbm-meter[data-tone="amber"] { --m: #f59e0b; --m-wash: #fff4e0; --m-ink: #b45309; }
+html body .adm-shell .rbm-meter[data-tone="red"] { --m: #e11d48; --m-wash: #ffe9ee; --m-ink: #be123c; }
+html[data-theme="dark"] body .adm-shell .rbm-meter { --m-wash: rgba(22, 163, 74, .16); --m-ink: #86efac; }
+html[data-theme="dark"] body .adm-shell .rbm-meter[data-tone="amber"] { --m-wash: rgba(245, 158, 11, .16); --m-ink: #fcd34d; }
+html[data-theme="dark"] body .adm-shell .rbm-meter[data-tone="red"] { --m-wash: rgba(225, 29, 72, .18); --m-ink: #fda4af; }
+html body .adm-shell .rbm-meter-label { width: 210px; min-width: 210px; }
+html body .adm-shell .rbm-meter-label strong { display: block; font-size: 15px; color: var(--vx-ink); }
+html body .adm-shell .rbm-meter-label span { display: block; margin-top: 4px; font-size: 12.5px; color: var(--vx-muted); }
+html body .adm-shell .rbm-meter-mid { flex: 1; min-width: 200px; }
+html body .adm-shell .rbm-meter-values { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 9px; font-size: 13.5px; color: var(--vx-ink); font-variant-numeric: tabular-nums; }
+html body .adm-shell .rbm-progress { position: relative; height: 8px; border-radius: 99px; background: var(--vx-soft); border: 1px solid var(--vx-line); }
+html body .adm-shell .rbm-progress i { display: block; height: 100%; border-radius: inherit; background: var(--m); }
+html body .adm-shell .rbm-pace { position: absolute; top: -5px; width: 2px; height: 16px; margin-left: -1px; border-radius: 2px; background: var(--vx-ink); opacity: .7; }
+html body .adm-shell .rbm-meter-note { margin-top: 7px; font-size: 12.5px; color: var(--vx-muted); }
+html body .adm-shell .rbm-meter-tag { min-width: 156px; text-align: center; padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  color: var(--m-ink); background: var(--m-wash); white-space: nowrap; }
+
+/* ---- funnel journey ---- */
+html body .adm-shell .rbm-flow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+/* Funnel steps wear the overview (.rbm-kpi) card look — tone tint, label + icon,
+   big number, no sparkline (the user's call, 2026-11-19); only the conversion lines
+   below the number are their own. */
+html body .adm-shell .rbm-flow-step.rbm-kpi { min-height: 156px; }
+html body .adm-shell .rbm-flow-rate { position: relative; z-index: 1; margin-top: 8px; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: var(--vx-ink); }
+html body .adm-shell .rbm-flow-rate small { display: block; font-size: 12px; font-weight: 500; color: var(--vx-muted); }
+
+/* ---- panels + route table + refunds ---- */
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-panel { min-width: 0; overflow: hidden; background: var(--vx-panel); border: 1px solid var(--vx-line);
+  border-radius: 16px; box-shadow: var(--vx-card-shadow); }
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-scroll-x { overflow-x: auto; }
+html body .adm-shell .rbm-consult { display: grid; grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr); gap: 16px; }
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-route { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-route :is(th, td) { padding: 12px 16px; border-bottom: 1px solid var(--vx-line); text-align: right; font-size: 14px; color: var(--vx-ink); }
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-route th { background: var(--vx-soft); color: var(--vx-muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; vertical-align: top; }
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-route :is(th, td):first-child { text-align: left; }
+html body .adm-shell .rbm-route th strong { display: block; font-size: 13px; text-transform: none; letter-spacing: 0; }
+html body .adm-shell .rbm-route .rbm-route-free { color: #15803d; }
+html body .adm-shell .rbm-route .rbm-route-paid { color: #0e7490; }
+html[data-theme="dark"] body .adm-shell .rbm-route .rbm-route-free { color: #86efac; }
+html[data-theme="dark"] body .adm-shell .rbm-route .rbm-route-paid { color: #67e8f9; }
+html body .adm-shell .rbm-route th small { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--vx-muted); }
+html body :is(.adm-shell .rbm, .rbm-overlay) .rbm-route tr:last-child td { border-bottom: 0; }
+html body .adm-shell .rbm-route:not(.rbm-route--daily) td:last-child { font-weight: 700; }
+html body .adm-shell .rbm-route tr.is-em td { background: var(--vx-soft); font-weight: 700; }
+html body .adm-shell .rbm-refund { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; }
+html body .adm-shell .rbm-refund h3 { margin: 0; font-size: 16px; font-weight: 800; }
+html body .adm-shell .rbm-refund-top { display: flex; gap: 22px; }
+html body .adm-shell .rbm-refund-top strong { display: block; font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
+html body .adm-shell .rbm-refund-top span, html body .adm-shell .rbm-refund-money small { display: block; font-size: 12.5px; color: var(--vx-muted); }
+html body .adm-shell .rbm-refund-money { padding: 12px 0; border-block: 1px solid var(--vx-line); }
+html body .adm-shell .rbm-refund-money strong { display: block; margin-top: 4px; font-size: 22px; font-weight: 800; }
+html body .adm-shell .rbm-refund p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--vx-muted); }
+
+/* ---- ad table ---- */
+html body .adm-shell .rbm-table-panel { padding-top: 14px; }
+html body .adm-shell .rbm-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 0 16px 12px; }
+html body .adm-shell .rbm-actions, html body .rbm-overlay .rbm-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* Ad performance: one row — search · views · (right) Columns · Save a preset · Export. */
+html body .adm-shell .rbm-tools--one { justify-content: flex-start; padding-bottom: 14px; }
+html body .adm-shell .rbm-tools--one .rbm-search { flex: 0 1 260px; min-width: 180px; }
+html body .adm-shell .rbm-actions--end { margin-left: auto; }
+html body .adm-shell .rbm-search { width: min(300px, 100%); }
+html body .adm-shell .rbm-hint { color: var(--vx-muted); font-size: 12.5px; }
+html body .adm-shell .rbm-table-wrap { position: relative; overflow: auto; max-height: 720px; border-top: 1px solid var(--vx-line); outline: none; }
+html body .adm-shell .rbm-table { min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+html body .adm-shell .rbm-table th { position: sticky; top: 0; z-index: 2; min-width: 124px; padding: 9px 12px; text-align: right; vertical-align: top;
+  background: var(--vx-soft); color: var(--vx-muted); border-bottom: 1px solid var(--vx-line); }
+html body .adm-shell .rbm-table td { padding: 13px 12px; text-align: right; white-space: nowrap; color: var(--vx-ink); background: var(--vx-panel); border-bottom: 1px solid var(--vx-line); }
+html body .adm-shell .rbm-table td small { display: block; margin-top: 3px; font-size: 11.5px; color: var(--vx-muted); }
+html body .adm-shell .rbm-table :is(th, td):first-child { position: sticky; left: 0; z-index: 3; min-width: 238px; max-width: 260px; text-align: left; border-right: 1px solid var(--vx-line); }
+html body .adm-shell .rbm-table th:first-child { z-index: 5; }
+html body .adm-shell .rbm-table tbody tr:hover td { background: var(--vx-soft); }
+html body .adm-shell .rbm-table tfoot td { position: sticky; bottom: 0; z-index: 1; background: var(--vx-soft); font-weight: 800; border-top: 1px solid var(--vx-input); border-bottom: 0; }
+html body .adm-shell .rbm-table tfoot td:first-child { z-index: 4; }
+html body .adm-shell .rbm-table .is-focus { box-shadow: inset 0 0 0 999px rgba(109, 40, 240, .06); }
+html body .adm-shell .rbm-table th.is-dragover { box-shadow: inset 3px 0 var(--vx-accent); }
+html body .adm-shell .rbm-table th.is-dragging { opacity: .4; }
+html body .adm-shell .rbm-th-top { display: flex; justify-content: flex-end; align-items: center; gap: 5px; margin-bottom: 4px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+html body .adm-shell .rbm-table th:first-child .rbm-th-top { justify-content: flex-start; }
+html body .adm-shell .rbm-grip { min-width: 17px; padding: 0 2px; border: 0; background: transparent; color: var(--vx-muted); font-size: 14px; cursor: grab; }
+html body .adm-shell .rbm-grip:hover { color: var(--vx-ink); }
+html body .adm-shell .rbm-sort { display: flex; justify-content: flex-end; align-items: center; gap: 6px; width: 100%; padding: 0; border: 0; background: transparent;
+  color: var(--vx-ink); font: inherit; font-size: 13px; font-weight: 700; line-height: 1.4; cursor: pointer; white-space: nowrap; }
+html body .adm-shell .rbm-table th:first-child .rbm-sort { justify-content: flex-start; }
+html body .adm-shell .rbm-sort-ind { font-size: 12px; color: var(--vx-muted); }
+html body .adm-shell .rbm-ad { display: flex; align-items: center; gap: 11px; max-width: 232px; padding: 0; border: 0; background: transparent; text-align: left; font: inherit; color: var(--vx-ink); cursor: pointer; }
+html body .adm-shell .rbm-ad-mark { display: grid; place-items: center; flex: 0 0 auto; width: 36px; height: 40px; border-radius: 10px; border: 1px solid var(--vx-line);
+  background: var(--vx-soft); color: var(--vx-muted); font-size: 10.5px; font-weight: 800; }
+html body .adm-shell .rbm-ad-text strong { display: block; max-width: 185px; overflow: hidden; text-overflow: ellipsis; font-size: 14px; font-weight: 700; }
+html body .adm-shell .rbm-ad-text small { display: block; margin-top: 3px; font-size: 12px; color: var(--vx-muted); }
+html body .adm-shell .rbm-ad-text { padding: 0; border: 0; background: transparent; text-align: left; font: inherit; color: inherit; cursor: pointer; min-width: 0; }
+html body .adm-shell .rbm-ad-text:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+/* Play / image button (2026-11-19): opens the ad's video or image. */
+html body .adm-shell button.rbm-ad-mark.is-btn { cursor: pointer; padding: 0; font-family: inherit; transition: background .15s, color .15s, border-color .15s; }
+html body .adm-shell button.rbm-ad-mark.is-btn:hover { background: var(--vx-panel, #fff); color: var(--vx-ink); border-color: var(--vx-muted); }
+/* Ad video / image player: just the media on the dark backdrop (2026-11-19). */
+html body .rbm-overlay.rbm-player { background: rgba(8, 6, 16, 0.82); }
+html body .rbm-player .rbm-player-box { position: relative; display: grid; place-items: center; min-width: 120px; min-height: 120px; }
+html body .rbm-player .rbm-player-media { display: block; max-width: 92vw; max-height: 88dvh; width: auto; height: auto; border-radius: 14px; background: #000; }
+html body .rbm-player img.rbm-player-media { background: transparent; }
+html body .rbm-player .rbm-player-embed { width: min(440px, 92vw); aspect-ratio: 9 / 16; height: auto; max-height: 88dvh; border: 0; }
+html body .rbm-player .rbm-player-msg { margin: 0; padding: 18px 22px; border-radius: 14px; background: rgba(255,255,255,0.08); color: #fff; text-align: center !important; }
+html body .rbm-player .rbm-player-spin { width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.25); border-top-color: #fff; animation: rbm-spin .8s linear infinite; }
+@keyframes rbm-spin { to { transform: rotate(360deg); } }
+html body .rbm-player .rbm-player-x { position: absolute; top: -14px; right: -14px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  border: 0; background: #fff; color: #1b1530; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
+@media (max-width: 760px) { html body .rbm-player .rbm-player-x { top: 6px; right: 6px; } }
+html body .adm-shell .rbm-cac { font-weight: 700; color: #15803d; }
+html body .adm-shell .rbm-cac.is-high { color: #b45309; }
+html[data-theme="dark"] body .adm-shell .rbm-cac { color: #86efac; }
+html[data-theme="dark"] body .adm-shell .rbm-cac.is-high { color: #fcd34d; }
+html body .adm-shell .rbm-table-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 16px; font-size: 13px; color: var(--vx-muted); border-top: 1px solid var(--vx-line); }
+html body .adm-shell .rbm-empty { margin: 0; padding: 30px; text-align: center; color: var(--vx-muted); }
+html body .adm-shell .rbm-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 16px; border-top: 1px solid var(--vx-line); font-size: 12px; color: var(--vx-muted); }
+html body :is(.adm-shell, .rbm-overlay) .rbm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---- pop-ups (portaled to <body>) ---- */
+html body .rbm-overlay { align-items: center; }
+html body .rbm-overlay .rbm-modal { width: min(720px, calc(100vw - 32px)); max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--vx-panel); color: var(--vx-ink); border: 1px solid var(--vx-line); border-radius: 20px; box-shadow: var(--vx-pop-shadow); }
+html body .rbm-overlay .rbm-modal--wide { width: min(1000px, calc(100vw - 32px)); }
+html body .rbm-overlay .rbm-modal-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+  padding: 20px 22px 16px; background: var(--vx-panel); border-bottom: 1px solid var(--vx-line); }
+html body .rbm-overlay .rbm-modal-head h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.01em; color: var(--vx-ink); }
+html body .rbm-overlay .rbm-modal-sub { margin: 6px 0 0; font-size: 13px; color: var(--vx-muted); }
+html body .rbm-overlay .rbm-modal-body { padding: 20px 22px 22px; font-size: 14.5px; line-height: 1.6; }
+html body .rbm-overlay .rbm-modal-body > p { margin: 0 0 14px; }
+html body .rbm-overlay .rbm-def-value { margin-bottom: 16px; font-size: 40px; font-weight: 800; letter-spacing: -.03em; color: var(--t-deep); }
+html[data-theme="dark"] body .rbm-overlay .rbm-def-value { color: var(--t-dv); }
+html body .rbm-overlay .rbm-formula { margin-bottom: 14px; padding: 13px 16px; border-radius: 12px; background: var(--vx-soft); border: 1px solid var(--vx-line); color: var(--vx-ink); font-weight: 600; }
+html body .rbm-overlay .rbm-help { font-weight: 500; }
+html body .rbm-overlay .rbm-help strong { display: block; margin-bottom: 6px; }
+html body .rbm-overlay .rbm-help p { margin: 0 0 6px; color: var(--vx-muted); font-size: 13.5px; }
+html body .rbm-overlay .rbm-small { margin: 0 0 8px; font-size: 12.5px; color: var(--vx-muted); }
+html body .rbm-overlay .rbm-mt { margin-top: 14px; }
+html body .rbm-overlay .rbm-h3 { margin: 4px 0 4px; font-size: 16px; font-weight: 800; }
+html body .rbm-overlay .rbm-error { margin: 8px 0; color: #e11d48; font-size: 13.5px; font-weight: 600; }
+html body .adm-shell .rbm .rbm-error { flex-basis: 100%; color: #e11d48; font-size: 13px; font-weight: 600; }
+html[data-theme="dark"] body :is(.adm-shell .rbm, .rbm-overlay) .rbm-error { color: #fda4af; }
+html body .rbm-overlay .rbm-label { display: grid; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--vx-muted); }
+html body .rbm-overlay .rbm-label small { font-size: 12px; font-weight: 500; line-height: 1.45; }
+html body .rbm-overlay .rbm-month { width: min(280px, 100%); margin: 0 0 18px; }
+html body .rbm-overlay .rbm-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 18px; }
+html body .rbm-overlay .rbm-form > p:first-child { margin: 0 0 16px; }
+html body .rbm-overlay .rbm-preset-name { max-width: 380px; margin-bottom: 16px; }
+html body .rbm-overlay .rbm-colgroup { margin-bottom: 18px; }
+html body .rbm-overlay .rbm-colgroup h3 { margin: 0 0 10px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--vx-muted); }
+html body .rbm-overlay .rbm-colgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; }
+html body .rbm-overlay .rbm-colgrid label { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--vx-ink); cursor: pointer; }
+html body .rbm-overlay .rbm-colgrid input { width: 16px; height: 16px; accent-color: #6d28f0; }
+html body .rbm-overlay .rbm-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+html body .rbm-overlay .rbm-tile { padding: 12px 14px; border-radius: 14px; background: var(--vx-soft); border: 1px solid var(--vx-line); }
+html body .rbm-overlay .rbm-tile span { display: block; font-size: 12.5px; color: var(--vx-muted); }
+html body .rbm-overlay .rbm-tile strong { display: block; margin-top: 6px; font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+html body .rbm-overlay .rbm-seg--detail { margin-bottom: 16px; }
+html body .rbm-overlay .rbm-rows { display: grid; }
+html body .rbm-overlay .rbm-row { display: flex; justify-content: space-between; gap: 18px; padding: 12px 2px; border-bottom: 1px solid var(--vx-line); font-size: 14px; }
+html body .rbm-overlay .rbm-row span { color: var(--vx-muted); }
+html body .rbm-overlay .rbm-row strong { text-align: right; }
+html body .rbm-overlay .rbm-chart { display: block; width: 100%; height: auto; margin: 8px 0 14px; color: #2563eb; }
+html[data-theme="dark"] body .rbm-overlay .rbm-chart { color: #93c5fd; }
+html body .rbm-overlay .rbm-chart text { fill: var(--vx-muted); font-size: 12px; font-family: inherit; }
+html body .rbm-overlay .rbm-chart-grid { stroke: var(--vx-line); }
+html body .rbm-overlay .rbm-route--daily td:first-child { font-weight: 600; }
+
+html body .rbm-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 9500; max-width: calc(100vw - 32px);
+  padding: 12px 18px; border-radius: 14px; background: var(--vx-panel); color: var(--vx-ink); border: 1px solid var(--vx-line); box-shadow: var(--vx-pop-shadow); font-size: 14px; font-weight: 600; }
+
+/* ---- smaller screens ---- */
+@media (max-width: 1200px) {
+  html body .adm-shell .rbm-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html body .adm-shell .rbm-consult { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1000px) {
+  html body .adm-shell .rbm-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Phones: cards and funnel steps 2 a row; tables scroll sideways. */
+@media (max-width: 760px) {
+  html body .adm-shell .rbm-head { gap: 12px; margin-bottom: 14px; }
+  html body .adm-shell .rbm-head .adm-h1 { font-size: 21px !important; }
+  html body .adm-shell .rbm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  html body .adm-shell .rbm-kpi { padding: 13px 12px 12px; border-radius: 16px; min-height: 132px; }
+  html body .adm-shell .rbm-kpi-label { font-size: 12.5px; }
+  html body .adm-shell .rbm-kpi-icon svg { width: 16px; height: 16px; }
+  html body .adm-shell .rbm-kpi-value { font-size: 22px; }
+  html body .adm-shell .rbm-kpi-note { font-size: 11.5px; }
+  html body .adm-shell .rbm-kpi-plot { width: 70px; height: 30px; }
+  html body .adm-shell .rbm .rbm-seg--dates { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; box-sizing: border-box; }
+  html body .adm-shell .rbm .rbm-seg--dates .rbm-seg-btn { flex: 0 0 auto; }
+  html body .adm-shell .rbm .rbm-tabs { margin-bottom: 10px; }
+  html body .adm-shell .rbm .rbm-datebar { gap: 6px; }
+  html body .adm-shell .rbm-seg--dates::-webkit-scrollbar { display: none; }
+  html body .adm-shell .rbm .rbm-seg--presets { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  html body .adm-shell .rbm .rbm-seg--presets .rbm-seg-btn { flex: 0 0 auto; }
+  html body .adm-shell .rbm-meter { padding: 14px; }
+  html body .adm-shell .rbm-meter-label { width: 100%; min-width: 0; }
+  html body .adm-shell .rbm-meter-mid { flex-basis: 100%; min-width: 0; }
+  html body .adm-shell .rbm-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  html body .adm-shell .rbm-flow-step { min-height: 140px; padding: 13px 12px; }
+  html body .adm-shell .rbm-flow-value { font-size: 22px; }
+  html body .adm-shell .rbm-route { min-width: 545px; }
+  html body .adm-shell .rbm-table :is(th, td):first-child { min-width: 180px; }
+  html body .adm-shell .rbm-ad-text strong { max-width: 120px; }
+  html body .adm-shell .rbm-search { width: 100%; }
+  html body .rbm-overlay { padding: 10px; }
+  html body .rbm-overlay .rbm-modal-head, html body .rbm-overlay .rbm-modal-body { padding: 16px; }
+  html body .rbm-overlay .rbm-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html body .rbm-overlay .rbm-colgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html body .rbm-overlay .rbm-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { html body .adm-shell :is(.rbm-kpi, .rbm-flow-step) { transition: none; } }
+
+/* ---- type sizes ----
+   admin.css ends with `* { font-size: 12px !important }` (the user's app-wide
+   text size). Like the Sales Board stat cards (.sdc-title 16px / .sdc-num 30px)
+   and pop-up headings (18px), only headings and the big numbers step above it;
+   every other line stays at the app's 12px. */
+html body .adm-shell .rbm .rbm-kpi .rbm-kpi-label { font-size: 15px !important; }
+html body .adm-shell .rbm .rbm-kpi .rbm-kpi-value { font-size: 30px !important; }
+html body .adm-shell .rbm .rbm-sec-head h2, html body .adm-shell .rbm .rbm-refund h3 { font-size: 18px !important; }
+html body .adm-shell .rbm .rbm-meter-label strong { font-size: 15px !important; }
+html body .adm-shell .rbm .rbm-flow-value { font-size: 26px !important; }
+html body .adm-shell .rbm .rbm-refund-top strong { font-size: 26px !important; }
+html body .adm-shell .rbm .rbm-refund-money strong { font-size: 20px !important; }
+html body .rbm-overlay .rbm-modal-head h2 { font-size: 20px !important; }
+html body .rbm-overlay .rbm-def-value { font-size: 40px !important; }
+html body .rbm-overlay .rbm-tile strong { font-size: 22px !important; }
+html body .rbm-overlay .rbm-h3 { font-size: 16px !important; }
+@media (max-width: 760px) {
+  html body .adm-shell .rbm .rbm-kpi .rbm-kpi-label { font-size: 12.5px !important; }
+  html body .adm-shell .rbm .rbm-kpi .rbm-kpi-value { font-size: 22px !important; }
+  html body .adm-shell .rbm .rbm-flow-value { font-size: 22px !important; }
+  html body .rbm-overlay .rbm-def-value { font-size: 32px !important; }
+  html body .rbm-overlay .rbm-tile strong { font-size: 18px !important; }
+}
+/* Older admin.css rules centre panel headings; this page reads left-aligned. */
+html body .adm-shell .rbm :is(h1, h2, h3, p), html body .rbm-overlay :is(h2, h3, p) { text-align: left !important; }
+@media (max-width: 760px) {
+  html body .adm-shell .rbm-tools--one .rbm-search { flex: 1 1 100%; }
+  html body .adm-shell .rbm-actions--end { margin-left: 0; }
+}
+
+/* ---- one row: tabs (left) · the app's date picker + Settings (right) — 2026-11-19 ---- */
+html body .adm-shell .rbm .rbm-bar-row { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px 16px; border-bottom: 1px solid var(--vx-line); }
+html body .adm-shell .rbm .rbm-bar-row .rbm-tabs { margin: 0 !important; border-bottom: 0 !important; flex: 0 1 auto; min-width: 0; }
+html body .adm-shell .rbm .rbm-bar-tools { margin-left: auto; padding-bottom: 8px; flex-wrap: nowrap; }
+html body .adm-shell .rbm .rbm-bar-tools .rbm-btn { height: 40px; min-height: 40px; }
+/* "Not tracked yet" marks (L2 refunds, VSL watch) */
+html body .adm-shell .rbm .rbm-nt { color: var(--vx-muted); }
+html body .adm-shell .rbm .rbm-nt-pill { align-self: flex-start; margin-top: -6px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+  background: var(--vx-soft); color: var(--vx-muted); border: 1px solid var(--vx-line); }
+/* live-data load states */
+html body .adm-shell .rbm .rbm-load-err { margin: 20px 0; padding: 14px 16px; border-radius: 14px; background: #fff1f3; color: #be123c; border: 1px solid #fecdd3; font-weight: 600; }
+html body .adm-shell .rbm .rbm-load-note { margin: 0 0 14px; color: #b45309; font-size: 12.5px; font-weight: 600; }
+html[data-theme="dark"] body .adm-shell .rbm .rbm-load-err { background: rgba(225, 29, 72, .14); color: #fda4af; border-color: rgba(225, 29, 72, .35); }
+html[data-theme="dark"] body .adm-shell .rbm .rbm-load-note { color: #fcd34d; }
+html body .adm-shell .rbm-meter[data-tone="none"] .rbm-meter-values strong { font-size: 15px !important; }
+@media (max-width: 760px) {
+  html body .adm-shell .rbm .rbm-bar-row .rbm-tabs { flex: 1 1 100%; }
+  html body .adm-shell .rbm .rbm-bar-row { border-bottom: 0; }
+  html body .adm-shell .rbm .rbm-bar-row .rbm-tabs { border-bottom: 1px solid var(--vx-line) !important; }
+  html body .adm-shell .rbm .rbm-bar-tools { margin-left: 0; width: 100%; padding: 4px 0 0; }
+  html body .adm-shell .rbm .rbm-bar-tools .trp { flex: 1 1 auto; min-width: 0; }
+}
+
+/* Choose your columns (2026-11-19): the same quiet card look as the rest of the app —
+   one bordered card per group, compact square ticks, a count + Select all per group,
+   and the buttons pinned to the bottom of the dialog. Explicit display/height on
+   every piece so no page-wide label / section / checkbox rule can stretch it. */
+html body .rbm-overlay .rbm-colgroup { display: block; height: auto; min-height: 0; margin: 0 0 14px; padding: 14px 16px 16px;
+  border: 1px solid var(--vx-line); border-radius: 14px; background: var(--vx-panel); }
+html body .rbm-overlay .rbm-colgroup-head { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+html body .rbm-overlay .rbm-colgroup-head h3 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--vx-muted); }
+html body .rbm-overlay .rbm-colgroup-count { font-size: 12px; color: var(--vx-muted); font-variant-numeric: tabular-nums; }
+html body .rbm-overlay .rbm-colgroup-all { margin-left: auto; padding: 4px 10px; border: 1px solid var(--vx-line); border-radius: 8px;
+  background: transparent; color: var(--vx-ink); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+html body .rbm-overlay .rbm-colgroup-all:hover { background: var(--vx-soft); }
+html body .rbm-overlay .rbm-colgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); grid-auto-rows: auto;
+  align-items: start; gap: 8px; height: auto; min-height: 0; }
+html body .rbm-overlay .rbm-colopt { display: flex; align-items: center; gap: 10px; height: 40px; min-height: 0; margin: 0; padding: 0 12px;
+  box-sizing: border-box; border: 1px solid var(--vx-line); border-radius: 10px; background: var(--vx-panel);
+  font-size: 14px; font-weight: 500; line-height: 1.2; color: var(--vx-ink); cursor: pointer; user-select: none; transition: background var(--vx-ease), border-color var(--vx-ease); }
+html body .rbm-overlay .rbm-colopt:hover { background: var(--vx-soft); }
+html body .rbm-overlay .rbm-colopt.is-on { border-color: var(--vx-input); background: var(--vx-soft); }
+html body .rbm-overlay .rbm-colopt > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body .rbm-overlay .rbm-colopt input[type="checkbox"] { -webkit-appearance: auto; appearance: auto; flex: 0 0 auto; width: 16px; height: 16px;
+  margin: 0; border-radius: 4px; accent-color: var(--vx-accent); cursor: pointer; }
+html body .rbm-overlay .rbm-colfoot { position: sticky; bottom: -22px; z-index: 1; margin: 6px -22px -22px; padding: 14px 22px;
+  border-top: 1px solid var(--vx-line); background: var(--vx-panel); justify-content: flex-end; }
+@media (max-width: 560px) {
+  html body .rbm-overlay .rbm-colgrid { grid-template-columns: 1fr 1fr; }
+  html body .rbm-overlay .rbm-colopt { padding: 0 10px; font-size: 13px; }
+}
+
+/* Ad pop-up headline cards (2026-11-19): the Overview's tone cards, read-only. */
+html body .rbm-overlay .rbm-kpis--modal { margin-bottom: 18px; gap: 12px; }
+html body .rbm-overlay .rbm-kpi--static { cursor: default; }
+html body .rbm-overlay .rbm-kpi--static:hover { transform: none; box-shadow: 0 12px 26px -16px rgba(var(--t-rgb), .55), 0 2px 6px rgba(var(--t-rgb), .06); }
+html body .rbm-overlay .rbm-kpis--modal .rbm-kpi-value { font-size: clamp(20px, 2vw, 26px); }
+@media (max-width: 720px) { html body .rbm-overlay .rbm-kpis--modal { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Leaderboard (2026-11-19): name column with a small rank chip; top 3 bold. */
+html body .adm-shell .rbm-board td:first-child { font-weight: 600; white-space: nowrap; }
+html body .adm-shell .rbm-rank { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; margin-right: 10px;
+  padding: 0 6px; border-radius: 999px; background: var(--vx-soft); color: var(--vx-muted); font-size: 12px; font-weight: 700; }
+html body .adm-shell .rbm-rank.is-top { background: var(--vx-ink); color: var(--vx-bg, #fff); }
+html body .adm-shell .rbm-board tbody tr:last-child td { border-bottom: 0; }
+
+/* ROAS pop-up — "How we calculate ROAS" worked example (₹32,000 per L2 sale). */
+html body .rbm-overlay .rbm-howto { margin: 14px 0 4px; }
+html body .rbm-overlay .rbm-howto h4 { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--vx-ink); text-transform: uppercase; letter-spacing: .04em; }
+html body .rbm-overlay .rbm-howto ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; color: var(--vx-ink); }
+html body .rbm-overlay .rbm-howto li b { font-weight: 700; }

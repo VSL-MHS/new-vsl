@@ -1,0 +1,35 @@
+/* Converted Leads → onboarding details card (ConversionOnboardCard.jsx, 2026-11-22).
+   Neutral --vx look; px + !important on sizes because admin.css flattens font-size. */
+.cob-back { display: grid; place-items: center; padding: 20px; }
+html body .cob { width: min(720px, calc(100vw - 40px)); max-height: calc(100vh - 40px); display: flex; flex-direction: column;
+  background: var(--vx-panel, #fff); border: 1px solid var(--vx-line, #ececf3); border-radius: 22px;
+  box-shadow: var(--vx-pop-shadow, 0 24px 60px rgba(20, 10, 50, .18)); overflow: hidden; }
+.cob-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 22px 6px 24px; }
+html body .cob-head h3 { margin: 0; text-align: left; font-size: 19px !important; font-weight: 800; color: var(--vx-ink, #1b1530); }
+html body .cob-head p { margin: 4px 0 0; text-align: left; font-size: 13px !important; color: var(--vx-muted, #6b6684); }
+html body .cob-head p b { color: var(--vx-ink, #1b1530); font-weight: 700; }
+html body .cob-x { width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--vx-muted, #6b6684); display: grid; place-items: center; cursor: pointer; flex: none; }
+html body .cob-x:hover { background: var(--vx-soft, #f7f5fc); color: var(--vx-ink, #1b1530); }
+html body .cob-note { margin: 6px 24px 4px; font-size: 13px !important; color: var(--vx-muted, #6b6684); }
+.cob-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding: 12px 24px 6px; }
+.cob-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cob-field.is-wide { grid-column: 1 / -1; }
+html body .cob-lab { font-size: 13px !important; font-weight: 700; color: var(--vx-ink, #1b1530); }
+html body .cob-lab em { font-style: normal; color: #dc3d43; }
+html body .cob-field :is(input, select, textarea) { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--vx-input, #e4e2ee); border-radius: 10px;
+  background: var(--vx-panel, #fff); color: var(--vx-ink, #1b1530); font: inherit; font-size: 14px !important; resize: vertical; outline: none; box-shadow: none; }
+html body .cob-field :is(input, select, textarea):focus { border-color: var(--vx-muted, #b9b4cc); }
+html body .cob-field.has-err :is(input, select, textarea) { border-color: #dc3d43; }
+html body .cob-err { font-size: 12px !important; color: #dc3d43; }
+html body .cob-failed { margin: 8px 24px 0; font-size: 13px !important; color: #dc3d43; }
+.cob-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 24px 18px; border-top: 1px solid var(--vx-line, #ececf3); margin-top: 10px; }
+@media (max-width: 560px) { .cob-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Approved list: toolbar (date filter + Export) and the wide table */
+.cvl-tools { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+html body .cvl-table.is-wide td, html body .cvl-table.is-wide th { white-space: nowrap; }
+html body .cvl-table.is-wide td.cvl-wrap { white-space: normal; min-width: 220px; max-width: 320px; }
+html body .cvl-missing { color: #c2650a; font-size: 12px !important; font-weight: 600; }
+/* Approved list: a detail cell is clickable to edit (2026-11-22) */
+html body .cvl-table td.cvl-editcell { cursor: pointer; }
+html body .cvl-table td.cvl-editcell:hover { background: var(--vx-soft, #f7f5fc); box-shadow: inset 0 0 0 1px var(--vx-input, #e4e2ee); border-radius: 8px; }

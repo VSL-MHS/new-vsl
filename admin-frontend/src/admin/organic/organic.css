@@ -1,0 +1,20 @@
+/* Sales → Organic (OrganicDashboard.jsx). The dashboard itself is styled inside
+   its own page (organic.html); this is only the frame around it. */
+.org-page { display: flex; flex-direction: column; gap: 10px; }
+/* Dark: the dashboard's own black panel, rounded into the app's dark canvas. */
+.org-frame-wrap { border-radius: 16px; overflow: hidden; background: #000; }
+/* Light: the dashboard is on the app's own white canvas, so no panel edge at all. */
+html:not([data-theme="dark"]) .org-frame-wrap { border-radius: 0; background: #fff; }
+.org-frame { display: block; width: 100%; height: 100%; border: 0; }
+.org-msg {
+  font-size: 13px; color: var(--vx-muted); background: var(--vx-soft);
+  border: 1px solid var(--vx-line); border-radius: 10px; padding: 9px 12px;
+}
+@media (max-width: 760px) {
+  .org-frame-wrap { border-radius: 12px; }
+}
+/* The ONE date filter for every Organic page (2026-12-01), on the right above the dashboard. */
+/* …in ONE row with the Lead Generation / Conversion tabs (left) — 2026-12-01. */
+.org-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.org-bar .org-tabs { margin: 0; }
+@media (max-width: 760px) { .org-bar { justify-content: flex-start; } }

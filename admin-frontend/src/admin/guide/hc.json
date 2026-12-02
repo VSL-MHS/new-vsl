@@ -1,0 +1,587 @@
+{
+ "role": "hc",
+ "intro": "This app is your daily workspace as a health coach. You take booked 1:1 appointments, hold the consultation, and record what happened. You can also message leads on WhatsApp and see how you are doing against your targets.",
+ "bigIdea": [
+  {
+   "title": "Grab, then consult",
+   "text": "Pick an appointment from All Appointments with Grab, and it becomes yours in My Appointments."
+  },
+  {
+   "title": "Record every result",
+   "text": "After each 1:1, press Start 1:1 and save the outcome so your numbers stay correct."
+  },
+  {
+   "title": "Outcome decides the tab",
+   "text": "Paid leads go to My Conversion, Not paid leads go to Not Converted by Me, and refunds go to My Refund."
+  }
+ ],
+ "remember": "Most things can be fixed: Revert puts an appointment back or moves a conversion back to My Appointments, but a saved refund is final and cannot be edited or reverted.",
+ "screens": [
+  {
+   "id": "dashboard",
+   "label": "Dashboard",
+   "open": "Left menu > Dashboard",
+   "purpose": "Shows your day at a glance: today's counts and this month's top performers.",
+   "who": "You (each health coach sees their own numbers).",
+   "caution": null,
+   "steps": [
+    {
+     "title": "Check today's cards",
+     "text": "Look at the four cards: Today's Follow-ups, Today's Partial Payments, Today's Appointments and Today's Conversions.",
+     "demo": {
+      "label": "Today's Appointments",
+      "kind": "stat",
+      "value": "04"
+     }
+    },
+    {
+     "title": "See the top performers",
+     "text": "The top 3 coaches this month appear in a picture carousel, with a leaderboard beside it.",
+     "demo": {
+      "label": "Top performers · this month",
+      "kind": "stat",
+      "value": "3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "all-appointments",
+   "label": "All Appointments",
+   "open": "Left menu > Appointments > All Appointments",
+   "purpose": "A shared list of booked 1:1 appointments. Any coach can take one that has no coach yet.",
+   "who": "All health coaches.",
+   "caution": "Once you grab an appointment, no one else can. If it is already taken, the row shows who has it.",
+   "steps": [
+    {
+     "title": "Find an appointment",
+     "text": "Type in the search box 'Search name, phone, setter…' or use Appt date, All setters and All coaches.",
+     "demo": {
+      "label": "Search name, phone, setter…",
+      "kind": "input",
+      "value": "Asha"
+     }
+    },
+    {
+     "title": "Read the row",
+     "text": "Each row shows Name, Phone, Appoint Date, Appoint Time, Setter, Health Coach and Action.",
+     "demo": {
+      "label": "Appoint Time",
+      "kind": "stat",
+      "value": "11:30 AM"
+     }
+    },
+    {
+     "title": "Press Grab",
+     "text": "Press the Grab button on a free row to take it.",
+     "demo": {
+      "label": "Grab",
+      "kind": "button",
+      "value": "Grab"
+     }
+    },
+    {
+     "title": "Check it is yours",
+     "text": "The row changes to a green tick with 'Yours' and a note says 'Added to My Appointments'.",
+     "demo": {
+      "label": "Yours",
+      "kind": "stat",
+      "value": "Yours"
+     }
+    },
+    {
+     "title": "Handle a clash",
+     "text": "If someone was faster, you see 'Already taken by' that coach. Pick another row.",
+     "demo": {
+      "label": "Taken",
+      "kind": "stat",
+      "value": "Taken"
+     }
+    }
+   ]
+  },
+  {
+   "id": "my-appointments",
+   "label": "My Appointments",
+   "open": "Left menu > Appointments > My Appointments",
+   "purpose": "Your upcoming 1:1s and follow-ups. This is where you start each consultation.",
+   "who": "You (only your own appointments).",
+   "caution": "Revert releases the appointment back to All Appointments. Any coach can then grab it.",
+   "steps": [
+    {
+     "title": "Filter the list",
+     "text": "Use the All / Fresh / Follow up buttons to choose which leads to see.",
+     "demo": {
+      "label": "Fresh",
+      "kind": "toggle",
+      "value": "Fresh"
+     }
+    },
+    {
+     "title": "Search the list",
+     "text": "Type a name, phone or setter in the search box, and use the date picker beside it to narrow the dates.",
+     "demo": {
+      "label": "Search name, phone, setter…",
+      "kind": "input",
+      "value": "Meera"
+     }
+    },
+    {
+     "title": "Message the lead",
+     "text": "Press the WhatsApp icon on a row to open that lead's chat in Customer Care.",
+     "demo": {
+      "label": "Message on WhatsApp (Customer Care)",
+      "kind": "button",
+      "value": "WhatsApp"
+     }
+    },
+    {
+     "title": "Start the consultation",
+     "text": "Press Start 1:1 on the row to open the consult form.",
+     "demo": {
+      "label": "Start 1:1",
+      "kind": "button",
+      "value": "▶ Start 1:1"
+     }
+    },
+    {
+     "title": "Release if needed",
+     "text": "Press Revert, then confirm, to give the appointment back to All Appointments.",
+     "demo": {
+      "label": "Revert",
+      "kind": "button",
+      "value": "↩ Revert"
+     }
+    }
+   ]
+  },
+  {
+   "id": "record-consultation",
+   "label": "1:1 Consult form (record the result)",
+   "open": "Left menu > Appointments > My Appointments > Start 1:1",
+   "purpose": "Record what happened in the consultation. The top shows the setter's notes (read-only); below it is your 1:1 outcome.",
+   "who": "You, on your own appointments.",
+   "caution": "Choosing 'Not showed up' sends the lead back to the setter for a new appointment, and it leaves your list.",
+   "steps": [
+    {
+     "title": "Choose attendance",
+     "text": "Under '1:1 attendance' choose 'Showed up' or 'Not showed up'.",
+     "demo": {
+      "label": "1:1 attendance",
+      "kind": "select",
+      "value": "Showed up"
+     }
+    },
+    {
+     "title": "Choose the level",
+     "text": "If they showed up, choose Level 1 or Level 2 in the Level box.",
+     "demo": {
+      "label": "Level",
+      "kind": "select",
+      "value": "Level 1"
+     }
+    },
+    {
+     "title": "Pick the consultation date",
+     "text": "Pick the date and time the 1:1 really happened in 'Consultation date'.",
+     "demo": {
+      "label": "Consultation date",
+      "kind": "input",
+      "value": "12 Jan 2026, 11:30 AM"
+     }
+    },
+    {
+     "title": "Choose the status",
+     "text": "Choose Follow up, Paid or Not paid in the Status box.",
+     "demo": {
+      "label": "Status",
+      "kind": "select",
+      "value": "Follow up"
+     }
+    },
+    {
+     "title": "Write your remarks",
+     "text": "Type your notes from the consult in 'HC remarks'.",
+     "demo": {
+      "label": "HC remarks",
+      "kind": "input",
+      "value": "Client is keen, will decide by Friday"
+     }
+    },
+    {
+     "title": "Save",
+     "text": "Press 'Save & complete 1:1'. It stays greyed out until the needed fields are filled.",
+     "demo": {
+      "label": "Save & complete 1:1",
+      "kind": "button",
+      "value": "Save & complete 1:1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "my-conversion",
+   "label": "My Conversion",
+   "open": "Left menu > Appointments > My Conversion",
+   "purpose": "Leads that paid. To make a lead appear here, choose Status 'Paid' in the 1:1 Consult form and fill the payment details.",
+   "who": "You (only your own conversions).",
+   "caution": "Revert on this tab clears the payment date. A saved Refund is final.",
+   "steps": [
+    {
+     "title": "Choose Paid",
+     "text": "In the consult form set Status to Paid. Payment fields then open.",
+     "demo": {
+      "label": "Status",
+      "kind": "select",
+      "value": "Paid"
+     }
+    },
+    {
+     "title": "Pick the payment mode",
+     "text": "Choose Full payment, Partial payment or EMI in 'Payment mode'.",
+     "demo": {
+      "label": "Payment mode",
+      "kind": "select",
+      "value": "Full payment"
+     }
+    },
+    {
+     "title": "Enter the amount",
+     "text": "Type the number only in 'Paid amount'. The rupee sign is already there.",
+     "demo": {
+      "label": "Paid amount",
+      "kind": "input",
+      "value": "15000"
+     }
+    },
+    {
+     "title": "Set the payment date",
+     "text": "Pick the date and time in 'Payment date'. This is the date the conversion is counted on.",
+     "demo": {
+      "label": "Payment date",
+      "kind": "input",
+      "value": "12 Jan 2026, 04:00 PM"
+     }
+    },
+    {
+     "title": "Extra fields",
+     "text": "For EMI choose an 'EMI provider'. For Partial payment pick a 'Partial follow-up' date.",
+     "demo": {
+      "label": "EMI provider",
+      "kind": "select",
+      "value": "Fibe"
+     }
+    },
+    {
+     "title": "Read the list",
+     "text": "The table shows Name, Phone Number, Batch, Funnel, Appointment, Payment Amount, Payment Platform and Converted Date.",
+     "demo": {
+      "label": "Payment Amount",
+      "kind": "stat",
+      "value": "₹15,000"
+     }
+    }
+   ]
+  },
+  {
+   "id": "not-converted",
+   "label": "Not Converted by Me",
+   "open": "Left menu > Appointments > Not Converted by Me",
+   "purpose": "Leads whose consult finished without a payment. Also see My Overall for every lead handed to you.",
+   "who": "You.",
+   "caution": "Revert moves the lead back to My Appointments. Your saved remarks and payment details are kept.",
+   "steps": [
+    {
+     "title": "Mark not converted",
+     "text": "In the consult form choose Status 'Not paid', add HC remarks, then save.",
+     "demo": {
+      "label": "Status",
+      "kind": "select",
+      "value": "Not paid"
+     }
+    },
+    {
+     "title": "Find it later",
+     "text": "The lead appears on this tab with Name, Phone, Funnel and Appointment columns.",
+     "demo": {
+      "label": "Not Converted by Me",
+      "kind": "stat",
+      "value": "8"
+     }
+    },
+    {
+     "title": "Change your mind",
+     "text": "Press the pencil (Edit) icon to open the consult form again and change the result.",
+     "demo": {
+      "label": "Edit",
+      "kind": "button",
+      "value": "Edit"
+     }
+    },
+    {
+     "title": "Move it back",
+     "text": "Press Revert to send the lead back to My Appointments.",
+     "demo": {
+      "label": "Revert",
+      "kind": "button",
+      "value": "↩ Revert"
+     }
+    },
+    {
+     "title": "See everything",
+     "text": "Open My Overall to search all your leads and filter by status, such as Converted or Refunded.",
+     "demo": {
+      "label": "Status",
+      "kind": "button",
+      "value": "Not converted"
+     }
+    }
+   ]
+  },
+  {
+   "id": "my-refund",
+   "label": "My Refund",
+   "open": "Left menu > Appointments > My Conversion > Refund; then see it in My Refund",
+   "purpose": "Record a refund on a converted lead. The lead then moves to My Refund and no longer counts as a conversion.",
+   "who": "You, only for your own converted leads.",
+   "caution": "Once saved, a refund cannot be edited or reverted from this screen. Check the amount before saving.",
+   "steps": [
+    {
+     "title": "Open the dialog",
+     "text": "On My Conversion, press ↺ Refund on the lead's row.",
+     "demo": {
+      "label": "Refund",
+      "kind": "button",
+      "value": "↺ Refund"
+     }
+    },
+    {
+     "title": "Check the amount",
+     "text": "'Refund amount (₹)' starts with the full paid amount. Change it if the refund is smaller.",
+     "demo": {
+      "label": "Refund amount (₹)",
+      "kind": "input",
+      "value": "15000"
+     }
+    },
+    {
+     "title": "Set the date",
+     "text": "Pick the day in 'Refund date'. Future dates are not allowed.",
+     "demo": {
+      "label": "Refund date",
+      "kind": "input",
+      "value": "2026-01-20"
+     }
+    },
+    {
+     "title": "Give a reason",
+     "text": "Write why in 'Reason' (up to 500 letters).",
+     "demo": {
+      "label": "Reason",
+      "kind": "input",
+      "value": "Client asked to cancel the programme"
+     }
+    },
+    {
+     "title": "Save the refund",
+     "text": "Press '↺ Record refund'. The row now shows on My Refund.",
+     "demo": {
+      "label": "Record refund",
+      "kind": "button",
+      "value": "↺ Record refund"
+     }
+    }
+   ]
+  },
+  {
+   "id": "wati",
+   "label": "Customer Care",
+   "open": "Left menu > Customer Care",
+   "purpose": "Your WhatsApp inbox. Chat with the leads handed to you.",
+   "who": "You (only your own conversations).",
+   "caution": "Messages sent cannot be taken back. Read the message before pressing Send.",
+   "steps": [
+    {
+     "title": "Open a chat",
+     "text": "Click a person in the left list, or press the WhatsApp icon on any lead's row to jump straight to their chat.",
+     "demo": {
+      "label": "Search chats",
+      "kind": "input",
+      "value": "Asha"
+     }
+    },
+    {
+     "title": "Read the thread",
+     "text": "Their messages and yours show in the thread, and unread chats show a number badge.",
+     "demo": {
+      "label": "Unread",
+      "kind": "stat",
+      "value": "3"
+     }
+    },
+    {
+     "title": "Type your reply",
+     "text": "Write your message in the box 'Type a reply…'.",
+     "demo": {
+      "label": "Type a reply…",
+      "kind": "input",
+      "value": "Hello, your 1:1 is today at 11:30 AM."
+     }
+    },
+    {
+     "title": "Send",
+     "text": "Press Send. Send stays off if the box is empty.",
+     "demo": {
+      "label": "Send",
+      "kind": "button",
+      "value": "Send"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tactical-notifications",
+   "label": "Notifications",
+   "open": "Left menu > Notifications",
+   "purpose": "Notifications lists updates on your leave requests and your appointments.",
+   "who": "You.",
+   "steps": [
+    {
+     "title": "Spot the badge",
+     "text": "A number badge on the menu shows new notifications.",
+     "demo": {
+      "label": "Notifications",
+      "kind": "stat",
+      "value": "2"
+     }
+    },
+    {
+     "title": "Mark as done",
+     "text": "Tick the items you have seen and press Mark as done.",
+     "demo": {
+      "label": "Mark as done",
+      "kind": "button",
+      "value": "Mark as done"
+     }
+    }
+   ]
+  },
+  {
+   "id": "leave-and-photo",
+   "label": "Leave Details and profile photo",
+   "open": "Left menu > Leave Details; photo: click your round picture at the bottom of the menu",
+   "purpose": "Ask for leave and see if it is accepted. There is no separate Profile page; you can change your profile photo from the menu.",
+   "who": "You.",
+   "caution": "Leave goes to your manager for approval. It is only a request until it shows Accepted.",
+   "steps": [
+    {
+     "title": "Start a request",
+     "text": "Press '+ Add leave' on the Leave details card.",
+     "demo": {
+      "label": "+ Add leave",
+      "kind": "button",
+      "value": "+ Add leave"
+     }
+    },
+    {
+     "title": "Choose the type",
+     "text": "Choose 2 hrs, Half day or Full day in 'Leave type'.",
+     "demo": {
+      "label": "Leave type",
+      "kind": "select",
+      "value": "Full day"
+     }
+    },
+    {
+     "title": "Pick the dates",
+     "text": "A Full day lets you pick a range. The other types use one date.",
+     "demo": {
+      "label": "Dates",
+      "kind": "input",
+      "value": "14 Jan 2026 to 15 Jan 2026"
+     }
+    },
+    {
+     "title": "Add a reason and send",
+     "text": "Optionally write a Reason, then press 'Request leave'. Status shows Requested, Accepted or Denied.",
+     "demo": {
+      "label": "Request leave",
+      "kind": "button",
+      "value": "Request leave"
+     }
+    },
+    {
+     "title": "Change your photo",
+     "text": "Click your round picture at the bottom of the left menu to change it.",
+     "demo": {
+      "label": "Change profile photo",
+      "kind": "button",
+      "value": "Change profile photo"
+     }
+    }
+   ]
+  },
+  {
+   "id": "my-overall",
+   "label": "My Overall",
+   "open": "Left menu > Appointments > My Overall",
+   "purpose": "One list of every lead handed to you, whatever stage they are at. Use it to find any lead quickly and see its status.",
+   "who": "You (only your own leads).",
+   "caution": null,
+   "steps": [
+    {
+     "title": "Find a lead",
+     "text": "Type a name, phone number or setter in the search box. The count beside it shows how many leads match.",
+     "demo": {
+      "label": "Search name, phone, setter…",
+      "kind": "input",
+      "value": "Pooja"
+     }
+    },
+    {
+     "title": "Pick the dates",
+     "text": "Use the date picker to show only leads whose appointment falls on those days.",
+     "demo": {
+      "label": "Appointment date",
+      "kind": "input",
+      "value": "Last 7 days"
+     }
+    },
+    {
+     "title": "Filter by status",
+     "text": "Press the status buttons — Appointment, Follow up, Partial payment, Converted, Not converted or Refunded. Several can be on at once; All shows every status.",
+     "demo": {
+      "label": "Status",
+      "kind": "button",
+      "value": "Converted"
+     }
+    },
+    {
+     "title": "Read the row",
+     "text": "Each row shows Name, Phone, Funnel, Appointment, Setter and a coloured Status.",
+     "demo": {
+      "label": "Status",
+      "kind": "stat",
+      "value": "Follow up"
+     }
+    },
+    {
+     "title": "Open the lead",
+     "text": "Press Edit to open the health-coach form for that lead, or the green WhatsApp icon to message them.",
+     "demo": {
+      "label": "Edit",
+      "kind": "button",
+      "value": "Edit"
+     }
+    }
+   ]
+  }
+ ],
+ "needsConfirmation": [
+  "Whether Junior and Senior Health Coach levels see different screens (the code shows no difference in this console).",
+  "Which pages and Appointments tabs are switched on for each coach (an admin controls this in All Controls).",
+  "How the Level 1 / Level 2 choice is used in reports.",
+  "What the Customer Care inbox shows when WhatsApp is not connected (the Send box is simply disabled).",
+  "How a coach changes a password or personal details (no Profile page exists in this console)."
+ ]
+}

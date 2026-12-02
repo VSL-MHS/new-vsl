@@ -1,0 +1,127 @@
+{
+  "run_id": "20260928_124912",
+  "config": {
+    "levels": "5,10,25,50",
+    "gemini_mode": "both",
+    "real_levels": "5",
+    "question": "How many leads converted this month?",
+    "timeout_s": 60.0,
+    "max_error_pct": 20.0,
+    "max_p95_ms": 15000.0,
+    "db_pool_size": 5,
+    "db_pool_max_overflow": 2
+  },
+  "large_database_millions_of_rows": {
+    "status": "REVIEW",
+    "reason": "Not executed. The only reachable Postgres is the real staging database (vsl_staging, real business data, read-only access via SSH tunnel) - inserting millions of synthetic rows there was explicitly declined. No local/synthetic scratch Postgres was available in this environment. Pass --million-row-db-url pointing at a disposable Postgres instance to actually execute this check."
+  },
+  "concurrency_levels": [
+    {
+      "concurrency": 5,
+      "total_requests": 5,
+      "successful_requests": 5,
+      "failed_requests": 0,
+      "error_percentage": 0.0,
+      "error_breakdown": {},
+      "timeout_count": 0,
+      "connection_pool_exhaustion_count": 0,
+      "rate_limited_count": 0,
+      "avg_latency_ms": 5837.9,
+      "p50_latency_ms": 5830.9,
+      "p95_latency_ms": 5864.9,
+      "p99_latency_ms": 5864.9,
+      "verdict": "PASS",
+      "verdict_reason": "within thresholds",
+      "mode": "mock"
+    },
+    {
+      "concurrency": 10,
+      "total_requests": 10,
+      "successful_requests": 10,
+      "failed_requests": 0,
+      "error_percentage": 0.0,
+      "error_breakdown": {},
+      "timeout_count": 0,
+      "connection_pool_exhaustion_count": 0,
+      "rate_limited_count": 0,
+      "avg_latency_ms": 2279.0,
+      "p50_latency_ms": 2159.6,
+      "p95_latency_ms": 2677.9,
+      "p99_latency_ms": 2677.9,
+      "verdict": "PASS",
+      "verdict_reason": "within thresholds",
+      "mode": "mock"
+    },
+    {
+      "concurrency": 25,
+      "total_requests": 25,
+      "successful_requests": 25,
+      "failed_requests": 0,
+      "error_percentage": 0.0,
+      "error_breakdown": {},
+      "timeout_count": 0,
+      "connection_pool_exhaustion_count": 0,
+      "rate_limited_count": 0,
+      "avg_latency_ms": 5191.3,
+      "p50_latency_ms": 5120.0,
+      "p95_latency_ms": 6331.4,
+      "p99_latency_ms": 6335.5,
+      "verdict": "PASS",
+      "verdict_reason": "within thresholds",
+      "mode": "mock"
+    },
+    {
+      "concurrency": 50,
+      "total_requests": 50,
+      "successful_requests": 50,
+      "failed_requests": 0,
+      "error_percentage": 0.0,
+      "error_breakdown": {},
+      "timeout_count": 0,
+      "connection_pool_exhaustion_count": 0,
+      "rate_limited_count": 0,
+      "avg_latency_ms": 9618.6,
+      "p50_latency_ms": 9016.7,
+      "p95_latency_ms": 12412.3,
+      "p99_latency_ms": 12417.2,
+      "verdict": "PASS",
+      "verdict_reason": "within thresholds",
+      "mode": "mock"
+    }
+  ],
+  "real_gemini_validation_levels": [
+    {
+      "concurrency": 5,
+      "total_requests": 5,
+      "successful_requests": 5,
+      "failed_requests": 0,
+      "error_percentage": 0.0,
+      "error_breakdown": {},
+      "timeout_count": 0,
+      "connection_pool_exhaustion_count": 0,
+      "rate_limited_count": 0,
+      "avg_latency_ms": 21192.7,
+      "p50_latency_ms": 20717.7,
+      "p95_latency_ms": 26314.1,
+      "p99_latency_ms": 26314.1,
+      "verdict": "REVIEW",
+      "verdict_reason": "P95 latency 26314.1ms exceeds threshold 15000.0ms",
+      "mode": "real"
+    }
+  ],
+  "companion_test_suites": {},
+  "db_latency_ms": {
+    "count": 90,
+    "avg_ms": 814.2,
+    "p50_ms": 656.8,
+    "p95_ms": 1999.0,
+    "p99_ms": 2234.9
+  },
+  "gemini_latency_ms": {
+    "count": 180,
+    "avg_ms": 0.0,
+    "p50_ms": 0.0,
+    "p95_ms": 0.1,
+    "p99_ms": 0.2
+  }
+}

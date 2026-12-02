@@ -1,0 +1,106 @@
+/* Sales → Audit (2026-11-25). The neutral --vx look like All Users; colour only on
+   the result tags and the one primary "Call audit" button. */
+.aud { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+/* The lists reuse Call Records' cc-search-row / cc-table-wrap / cc-table and the
+   app's RecPlay player; only a few widths are set here. */
+.aud-list { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.aud-table td { vertical-align: middle; }
+.aud-muted { display: block; font-size: 12.5px; font-weight: 500; color: var(--vx-muted, #6b6684); }
+td .aud-muted { margin-top: 2px; }
+.aud-ph { font-variant-numeric: tabular-nums; }
+.aud-rec { min-width: 300px; }
+.aud-rec .recp { max-width: 340px; }
+.aud-act { text-align: right; }
+.aud .adm-pager { justify-content: space-between; }
+
+.aud-tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; vertical-align: middle;
+  background: var(--vx-soft, #f1eff8); color: var(--vx-ink, #1b1530); }
+.aud-tag.is-ok { background: #e7f6ec; color: #17633a; }
+.aud-tag.is-no { background: #fdecef; color: #a3213f; }
+.aud-tag.is-wait { background: #fdf3dd; color: #8a5a06; }
+html[data-theme="dark"] .aud-tag.is-ok { background: rgba(52, 199, 120, .16); color: #7ee2a8; }
+html[data-theme="dark"] .aud-tag.is-no { background: rgba(251, 113, 133, .16); color: #fda4b4; }
+html[data-theme="dark"] .aud-tag.is-wait { background: rgba(245, 180, 60, .16); color: #f6cf7a; }
+
+.aud-video-btn { display: inline-flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; font: inherit;
+  color: var(--vx-ink, #1b1530); cursor: pointer; text-align: left; }
+.aud-video-btn b { display: block; font-size: 13.5px; }
+.aud-thumb { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 42px;
+  border-radius: 8px; background: #1b1530; color: #fff; }
+.aud-video-btn:hover .aud-thumb { background: #2c2350; }
+
+/* ---- detail views ---- */
+.aud-back { align-self: flex-start; border: 0; background: none; padding: 4px 0; font: inherit; font-size: 14px; font-weight: 700;
+  color: var(--vx-muted, #6b6684); cursor: pointer; }
+.aud-back:hover { color: var(--vx-ink, #1b1530); }
+.aud-detail { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.aud-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+.aud-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.aud-head-card, .aud-tabs-card, .aud-side-card { background: var(--vx-panel, #fff); border: 1px solid var(--vx-line, #ececf3); border-radius: 16px; }
+.aud-head-card { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.aud-head h2, .aud-vtitle h2 { margin: 0 0 4px; font-size: 19px; font-weight: 800; color: var(--vx-ink, #1b1530); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* WhatsApp-style voice note */
+.aud-voice { display: flex; align-items: center; gap: 12px; max-width: 520px; padding: 10px 14px 8px 10px; border-radius: 14px;
+  background: var(--vx-soft, #f4f2fa); border: 1px solid var(--vx-line, #ececf3); }
+.aud-voice-play { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--vx-ink, #1b1530); color: var(--vx-panel, #fff); cursor: pointer; }
+.aud-voice-play svg { width: 18px; height: 18px; }
+.aud-voice-mid { flex: 1; min-width: 0; }
+.aud-wave { display: flex; align-items: center; gap: 2px; height: 30px; cursor: pointer; }
+.aud-wave i { flex: 1; min-width: 2px; border-radius: 2px; background: var(--vx-input, #d9d5e6); }
+.aud-wave i.is-done { background: var(--vx-ink, #1b1530); }
+.aud-voice-time { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 12px;
+  color: var(--vx-muted, #6b6684); font-variant-numeric: tabular-nums; }
+.aud-rate { border: 1px solid var(--vx-line, #ececf3); background: var(--vx-panel, #fff); color: var(--vx-ink, #1b1530);
+  border-radius: 999px; padding: 1px 8px; font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+
+/* YouTube-style: video top left */
+.aud-video { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #0f0c1a; }
+.aud-video video { width: 100%; height: 100%; display: block; background: #000; }
+.aud-video-off { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  color: #cfcbe0; font-size: 14px; text-align: center; padding: 20px; }
+.aud-video-off svg { width: 40px; height: 40px; opacity: .6; }
+.aud-vtitle { padding: 0 2px; }
+
+/* Transcript / Audit tabs */
+.aud-tabs-card .aud-tabs { padding: 0 14px; margin: 0; }
+.aud-tab-body { padding: 14px 18px 18px; max-height: 560px; overflow-y: auto; }
+.aud-blank { padding: 28px 8px; text-align: center; color: var(--vx-muted, #6b6684); font-size: 14px; line-height: 1.5; }
+.aud-blank--quiet { min-height: 160px; }
+.aud-note { margin: 0 0 10px; font-size: 12.5px; color: var(--vx-muted, #6b6684); }
+.aud-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.aud-lines li { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 10px; align-items: start; }
+.aud-lines b { font-size: 13px; color: var(--vx-ink, #1b1530); }
+.aud-lines p { margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: var(--vx-ink, #1b1530); }
+.aud-ts { border: 0; background: var(--vx-soft, #f4f2fa); color: var(--vx-ink, #1b1530); border-radius: 6px; padding: 3px 6px;
+  font: inherit; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+.aud-ts:disabled { cursor: default; opacity: .6; }
+
+/* right side: the lead's history */
+.aud-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+.aud-side-card { padding: 14px 16px; }
+.aud-side-card h3 { margin: 0 0 10px; font-size: 14px; font-weight: 800; color: var(--vx-ink, #1b1530); display: flex; align-items: center; gap: 8px; }
+.aud-side-card h4 { margin: 12px 0 6px; font-size: 12.5px; font-weight: 800; color: var(--vx-muted, #6b6684); }
+.aud-n { font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--vx-soft, #f4f2fa); color: var(--vx-muted, #6b6684); }
+.aud-kv { margin: 0; display: flex; flex-direction: column; gap: 5px; }
+.aud-kv > div { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 8px; font-size: 13px; }
+.aud-kv dt { color: var(--vx-muted, #6b6684); }
+.aud-kv dd { margin: 0; color: var(--vx-ink, #1b1530); font-weight: 600; overflow-wrap: anywhere; }
+.aud-notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.aud-notes li { padding: 10px 0; border-top: 1px solid var(--vx-line, #ececf3); }
+.aud-notes li:first-child { border-top: 0; padding-top: 0; }
+.aud-note-head { display: flex; flex-direction: column; gap: 1px; margin-bottom: 6px; font-size: 13.5px; }
+.aud-remark { margin: 6px 0 0; font-size: 13px; color: var(--vx-ink, #1b1530); font-style: italic; overflow-wrap: anywhere; }
+
+@media (max-width: 1100px) {
+  .aud-grid { grid-template-columns: minmax(0, 1fr); }
+  .aud-side { position: static; max-height: none; overflow: visible; }
+}
+@media (max-width: 640px) {
+  .aud-table th:nth-child(3), .aud-table td:nth-child(3) { display: none; }
+  .aud-rec { min-width: 220px; }
+  .aud-voice { max-width: none; }
+  .aud-kv > div { grid-template-columns: 104px minmax(0, 1fr); }
+}

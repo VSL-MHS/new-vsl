@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>MHS Postgres Server Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f2f4f8; --surface:#ffffff; --surface-2:#f7f8fb; --ink:#18202e; --muted:#5b6578; --faint:#8a93a5;
+  --line:#d6dce6; --grid:#e3e8f0; --accent:#2f5bd3; --focus:#2f5bd3;
+  --wire:#7d879a; --wire-fk:#18202e;
+  --d-booking:#c2416b; --d-capture:#4f55c9; --d-core:#6d3fd1; --d-team:#3c6e7a; --d-calling:#0f8a7e;
+  --d-pay:#b0680a; --d-wa:#2e8b3e; --d-ads:#2f6fd6; --d-spend:#1a8bb8;
+  --mark:#fff2b8; --warn:#b4540a;
+  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#11151d; --surface:#1a202b; --surface-2:#202736; --ink:#e7ebf3; --muted:#a3adbf; --faint:#7a8497;
+    --line:#2f3848; --grid:#1d2430; --accent:#7f9cff; --focus:#7f9cff;
+    --wire:#7f8aa0; --wire-fk:#e7ebf3;
+    --d-booking:#f0779c; --d-capture:#8f94ff; --d-core:#a98bff; --d-team:#6fb3c2; --d-calling:#3fc2b3;
+    --d-pay:#f0a440; --d-wa:#5fcf72; --d-ads:#6fa3ff; --d-spend:#4fc3ef;
+    --mark:#5a4a12; --warn:#f0a440;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#11151d; --surface:#1a202b; --surface-2:#202736; --ink:#e7ebf3; --muted:#a3adbf; --faint:#7a8497;
+  --line:#2f3848; --grid:#1d2430; --accent:#7f9cff; --focus:#7f9cff;
+  --wire:#7f8aa0; --wire-fk:#e7ebf3;
+  --d-booking:#f0779c; --d-capture:#8f94ff; --d-core:#a98bff; --d-team:#6fb3c2; --d-calling:#3fc2b3;
+  --d-pay:#f0a440; --d-wa:#5fcf72; --d-ads:#6fa3ff; --d-spend:#4fc3ef;
+  --mark:#5a4a12; --warn:#f0a440;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+.wrap{max-width:1500px;margin:0 auto;padding-inline:20px;padding-block:28px 56px;display:flex;flex-direction:column;gap:22px}
+h1,h2{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;text-wrap:balance;margin:0}
+h1{font-size:2rem;font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.25rem;font-weight:600}
+.lede{color:var(--muted);max-width:68ch;margin:6px 0 0}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0;padding:0;list-style:none}
+.stats li{display:flex;flex-direction:column}
+.stats b{font-family:"IBM Plex Sans Condensed",sans-serif;font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.stats span{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;
+  background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
+.search{flex:1 1 240px;max-width:360px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.search input{border:0;outline:0;background:none;color:var(--ink);font:inherit;width:100%}
+.search:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 20%,transparent)}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:.85rem;font-weight:500}
+.btn:hover{border-color:var(--faint)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:focus-visible,.chip:focus-visible,.card:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.zoom{display:flex;gap:4px;margin-left:auto}
+.zoom output{min-width:48px;text-align:center;align-self:center;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px 4px 8px;font-size:.8rem;font-weight:500}
+.chip i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.chip[aria-pressed="false"]{opacity:.45}
+.chip[aria-pressed="false"] i{background:transparent;border:1.5px solid var(--c)}
+.keys{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:.8rem;align-items:center}
+.keys svg{vertical-align:middle;margin-right:6px}
+.badge{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.62rem;font-weight:600;letter-spacing:.03em;border-radius:3px;padding:0 4px;line-height:15px;border:1px solid currentColor}
+.b-pk{color:var(--d-pay)} .b-fk{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)} .b-ln{color:var(--muted)}
+
+.stage{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;overflow:auto;height:min(78vh,1100px);position:relative;
+  background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:18px 18px}
+.sizer{position:relative}
+.canvas{position:absolute;left:0;top:0;transform-origin:0 0}
+svg.wires{position:absolute;left:0;top:0;overflow:visible}
+.wire{fill:none;stroke:var(--wire);stroke-width:1.4;stroke-dasharray:5 4;transition:opacity .15s}
+.wire.fk{stroke:var(--wire-fk);stroke-dasharray:none;stroke-width:1.8}
+.wire-hit{fill:none;stroke:transparent;stroke-width:10;cursor:help}
+.end{fill:var(--wire)} .end.fk{fill:var(--wire-fk)}
+.lanehead{position:absolute;font-family:"IBM Plex Sans Condensed",sans-serif;font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+
+.card{position:absolute;width:260px;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(20,28,45,.06);transition:opacity .15s,box-shadow .15s;cursor:pointer}
+.card header{display:flex;align-items:baseline;gap:8px;padding:7px 10px 6px;border-top:4px solid var(--c);border-bottom:1px solid var(--line)}
+.card header b{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.86rem;overflow-wrap:anywhere}
+.card header small{margin-left:auto;color:var(--faint);font-size:.72rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.card ul{list-style:none;margin:0;padding:3px 0}
+.card li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:4px;height:21px;padding:0 10px 0 6px;font-family:"IBM Plex Mono",monospace;font-size:.74rem}
+.card li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card li .t{color:var(--faint);font-size:.68rem}
+.card li.key .n{font-weight:600}
+.card li.hit{background:var(--mark)}
+.card .more{color:var(--faint);font-size:.72rem;padding:2px 10px 6px;font-family:"IBM Plex Sans",sans-serif}
+.card.sel{box-shadow:0 0 0 2px var(--c),0 6px 18px rgba(20,28,45,.14)}
+.dim{opacity:.18}
+.canvas .wire.dim,.canvas .end.dim{opacity:.08}
+.wire.hot{stroke-width:2.4;stroke:var(--accent);stroke-dasharray:none} .end.hot{fill:var(--accent)}
+
+.hint{color:var(--muted);font-size:.82rem;margin:0}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:.84rem}
+th,td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td.mono{white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c);margin-right:6px}
+@media (max-width:640px){ h1{font-size:1.6rem} .zoom{margin-left:0} .stage{height:70vh} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+/* ---- server map ---- */
+.srv-sec{display:flex;flex-direction:column;gap:12px}
+.srv-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);
+  background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:18px 18px}
+.srv{position:relative;display:grid;grid-template-columns:200px 250px 330px;justify-content:space-between;column-gap:90px;padding:18px 22px;min-width:1000px}
+.srv-col{display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+.srv-col h3{margin:0 0 2px;font-family:"IBM Plex Sans Condensed",sans-serif;font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.srv-col--db{gap:10px}
+.srv-node{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 11px;display:flex;flex-direction:column;gap:2px}
+.srv-node small{color:var(--muted);font-size:.74rem;line-height:1.35}
+.srv-node b{font-size:.84rem;font-weight:600;overflow-wrap:anywhere}
+.srv-role{border-left:4px solid var(--d-team)}
+.srv-role.is-warn{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,var(--surface))}
+.srv-node.is-vsl{border-color:var(--d-core);box-shadow:0 0 0 1px var(--d-core)}
+.srv-db{border-left:4px solid var(--d-ads)}
+.srv-db.is-tmpl{border-left-color:var(--faint);opacity:.8}
+.srv-db.is-vsl{border-left-color:var(--d-core);cursor:pointer}
+.srv-dbhead{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.srv-db dl{display:grid;grid-template-columns:repeat(4,auto);gap:2px 12px;margin:4px 0 0}
+.srv-db dl div{display:flex;flex-direction:column}
+.srv-db dt{font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)}
+.srv-db dd{margin:0;font-size:.78rem;font-variant-numeric:tabular-nums;font-family:"IBM Plex Mono",monospace}
+.srv-app{border-left:4px solid var(--d-calling)}
+.srv-app ul{list-style:none;margin:4px 0 0;padding:0;font-size:.74rem;color:var(--muted)}
+.lock{font-size:.64rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;background:var(--surface-2)}
+svg.srv-wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}
+.w-own{fill:none;stroke:var(--wire-fk);stroke-width:1.7}
+.w-grant{fill:none;stroke:var(--warn);stroke-width:1.8;stroke-dasharray:5 4}
+.w-app{fill:none;stroke:var(--wire);stroke-width:1.4}
+.e-own{fill:var(--wire-fk)} .e-grant{fill:var(--warn)} .e-app{fill:var(--wire)}
+.callout{border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));background:color-mix(in srgb,var(--warn) 8%,var(--surface));
+  border-radius:10px;padding:12px 14px;max-width:90ch;font-size:.88rem}
+.callout b{color:var(--warn)}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>MHS Postgres Server Map</h1>
+    <p class="lede">PostgreSQL 16.15 on the database host <span class="mono">172.31.9.159:5432</span>, read through the VSL tunnel on 6 Oct 2026.
+      The top diagram shows every database on the server, the role that owns it and the other roles allowed to connect.
+      The bottom diagram opens up <span class="mono">vsl_funnel</span>, the only project database the VSL login can read.</p>
+  </header>
+  <ul class="stats" id="srvStats"></ul>
+
+  <section class="srv-sec">
+    <div class="keys">
+      <span><svg width="38" height="8"><line x1="0" y1="4" x2="32" y2="4" stroke="var(--wire-fk)" stroke-width="1.8"/><circle cx="33" cy="4" r="3" fill="var(--wire-fk)"/></svg>Owns the database</span>
+      <span><svg width="38" height="8"><line x1="0" y1="4" x2="32" y2="4" stroke="var(--warn)" stroke-width="1.8" stroke-dasharray="5 4"/><circle cx="33" cy="4" r="3" fill="var(--warn)"/></svg>Extra connect grant</span>
+      <span><svg width="38" height="8"><line x1="0" y1="4" x2="32" y2="4" stroke="var(--wire)" stroke-width="1.4"/><circle cx="33" cy="4" r="3" fill="var(--wire)"/></svg>App logs in as role</span>
+      <span><span class="lock">Locked</span> the VSL login cannot open it, so tables are not shown</span>
+    </div>
+    <div class="srv-scroll">
+      <div class="srv" id="srv">
+        <svg class="srv-wires" id="srvWires"></svg>
+        <div class="srv-col" id="colApps"><h3>Apps</h3></div>
+        <div class="srv-col" id="colRoles"><h3>Login roles</h3></div>
+        <div class="srv-col srv-col--db" id="colDbs"><h3>Databases <span id="dbCount"></span></h3></div>
+      </div>
+    </div>
+    <div class="callout">
+      <b>Access to check:</b> the role <span class="mono">nadi_cross_ro</span> can connect to <span class="mono">vsl_funnel</span> and read all 31 tables.
+      That includes <span class="mono">users.pass_hash</span> and <span class="mono">users.pass_salt</span>, and every lead's phone number and health details.
+      It even covers <span class="mono">tactical_meetings</span>, which was created this week, so new tables are granted to it automatically.
+      If Nadi only needs a few columns, a narrower grant or a view would be safer.
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:8px">
+    <h2>vsl_funnel tables</h2>
+    <p class="lede" style="margin:0">Solid lines are enforced foreign keys. Dashed lines are joins the app makes in code, mostly on the lead's phone number.
+      Click a table to isolate its connections.</p>
+  </section>
+  <ul class="stats" id="stats"></ul>
+
+  <div class="toolbar">
+    <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Find a table or column, e.g. utm_content" autocomplete="off"></label>
+    <button class="btn" id="keysOnly" aria-pressed="false" type="button">Key columns only</button>
+    <button class="btn" id="clear" type="button">Clear selection</button>
+    <div class="zoom"><button class="btn" id="zo" type="button" aria-label="Zoom out">−</button><output id="zv">100%</output><button class="btn" id="zi" type="button" aria-label="Zoom in">+</button><button class="btn" id="zf" type="button">Fit</button></div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+  <div class="keys">
+    <span><svg width="38" height="8"><line x1="0" y1="4" x2="32" y2="4" stroke="var(--wire-fk)" stroke-width="1.8"/><circle cx="33" cy="4" r="3" fill="var(--wire-fk)"/></svg>Foreign key (enforced)</span>
+    <span><svg width="38" height="8"><line x1="0" y1="4" x2="32" y2="4" stroke="var(--wire)" stroke-width="1.4" stroke-dasharray="5 4"/><circle cx="33" cy="4" r="3" fill="var(--wire)"/></svg>Join in app code</span>
+    <span>The dot marks the column being referenced.</span>
+    <span><span class="badge b-pk">PK</span> primary key</span>
+    <span><span class="badge b-fk">FK</span> enforced reference</span>
+    <span><span class="badge b-ln">JN</span> join column</span>
+  </div>
+
+  <div class="stage" id="stage"><div class="sizer" id="sizer"><div class="canvas" id="canvas"><svg class="wires" id="wires"></svg></div></div></div>
+  <p class="hint">Row counts are Postgres estimates read on 6 Oct 2026, so very small or freshly loaded tables can show 0. Hover a line to see what the join means.</p>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <h2>All joins</h2>
+    <div class="tblwrap"><table><thead><tr><th>From</th><th>To</th><th>Type</th><th>What it means</th></tr></thead><tbody id="rels"></tbody></table></div>
+  </section>
+  <section style="display:flex;flex-direction:column;gap:6px">
+    <h2>Notes</h2>
+    <p class="lede" style="margin:0">The eight <span class="mono">af_*</span> tables are a read-only mirror of AdFarmer's JSON documents in <span class="mono">adfarmer_docs</span>, rebuilt after every AdFarmer save so the CRM can join ads to leads in SQL.
+      <span class="mono">webhook_events</span> records each Razorpay and telephony event id once so retries are ignored. <span class="mono">settings</span> holds per-funnel key/value config.</p>
+  </section>
+</div>
+
+<script>
+const DATA = {"tables":[{"name":"batches","dom":"booking","lane":0,"rows":0,"cols":[{"n":"code","t":"text","null":false,"pk":true},{"n":"name","t":"text","null":false,"pk":false},{"n":"start_date","t":"date","null":false,"pk":false},{"n":"end_date","t":"date","null":false,"pk":false},{"n":"seats","t":"int","null":false,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"start_time","t":"time","null":true,"pk":false},{"n":"end_time","t":"time","null":true,"pk":false}]},{"name":"slot_days","dom":"booking","lane":0,"rows":2,"cols":[{"n":"slot_date","t":"date","null":false,"pk":true},{"n":"active","t":"bool","null":false,"pk":false},{"n":"funnel","t":"text","null":false,"pk":true}]},{"name":"slots","dom":"booking","lane":0,"rows":314,"cols":[{"n":"id","t":"int","null":false,"pk":true},{"n":"slot_date","t":"date","null":false,"pk":false},{"n":"slot_time","t":"text","null":false,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"held_by_phone","t":"text","null":true,"pk":false},{"n":"hold_expires_at","t":"timestamptz","null":true,"pk":false},{"n":"lead_phone","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"release_wave","t":"int","null":true,"pk":false},{"n":"manual","t":"bool","null":false,"pk":false},{"n":"funnel","t":"text","null":false,"pk":false}]},{"name":"testimonials","dom":"booking","lane":0,"rows":3,"cols":[{"n":"id","t":"int","null":false,"pk":true},{"n":"name","t":"text","null":false,"pk":false},{"n":"body","t":"text","null":true,"pk":false},{"n":"stat_before","t":"text","null":true,"pk":false},{"n":"stat_after","t":"text","null":true,"pk":false},{"n":"stat_text","t":"text","null":true,"pk":false},{"n":"today","t":"text","null":true,"pk":false},{"n":"image_file","t":"text","null":true,"pk":false},{"n":"sort_order","t":"int","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"image_id","t":"int","null":true,"pk":false},{"n":"funnel","t":"text","null":false,"pk":false}]},{"name":"media","dom":"booking","lane":0,"rows":5,"cols":[{"n":"id","t":"int","null":false,"pk":true},{"n":"kind","t":"text","null":true,"pk":false},{"n":"mimetype","t":"text","null":false,"pk":false},{"n":"data","t":"bytea","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}]},{"name":"lead_arrivals","dom":"capture","lane":1,"rows":4953,"cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"phone","t":"text","null":false,"pk":false},{"n":"arrived_at","t":"timestamptz","null":false,"pk":false},{"n":"funnel","t":"text","null":true,"pk":false},{"n":"utm_source","t":"text","null":true,"pk":false},{"n":"utm_medium","t":"text","null":true,"pk":false},{"n":"utm_campaign","t":"text","null":true,"pk":false},{"n":"utm_content","t":"text","null":true,"pk":false},{"n":"utm_term","t":"text","null":true,"pk":false},{"n":"fbclid","t":"text","null":true,"pk":false},{"n":"gclid","t":"text","null":true,"pk":false},{"n":"landing_page_url","t":"text","null":true,"pk":false}]},{"name":"submissions","dom":"capture","lane":1,"rows":7336,"cols":[{"n":"id","t":"int","null":false,"pk":true},{"n":"phone","t":"text","null":true,"pk":false},{"n":"name","t":"text","null":true,"pk":false},{"n":"email","t":"text","null":true,"pk":false},{"n":"rzp_order_id","t":"text","null":true,"pk":false},{"n":"rzp_payment_id","t":"text","null":true,"pk":false},{"n":"amount","t":"numeric","null":true,"pk":false},{"n":"paid","t":"bool","null":false,"pk":false},{"n":"paid_at","t":"timestamptz","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}]},{"name":"webhook_events","dom":"capture","lane":1,"rows":275656,"cols":[{"n":"id","t":"int","null":false,"pk":true},{"n":"source","t":"text","null":false,"pk":false},{"n":"event_id","t":"text","null":false,"pk":false},{"n":"event_type","t":"text","null":false,"pk":false},{"n":"processed_at","t":"timestamptz","null":false,"pk":false}]},{"name":"settings","dom":"capture","lane":1,"rows":33,"cols":[{"n":"key","t":"text","null":false,"pk":true},{"n":"value","t":"text","null":true,"pk":false},{"n":"funnel","t":"text","null":false,"pk":true}]},{"name":"leads","dom":"core","lane":2,"rows":7693,"cols":[{"n":"phone","t":"text","null":false,"pk":true},{"n":"name","t":"text","null":false,"pk":false},{"n":"registered_at","t":"timestamptz","null":false,"pk":false},{"n":"watch_percent","t":"int","null":false,"pk":false},{"n":"hit_25","t":"bool","null":false,"pk":false},{"n":"hit_8min","t":"bool","null":false,"pk":false},{"n":"hit_15min","t":"bool","null":false,"pk":false},{"n":"finished","t":"bool","null":false,"pk":false},{"n":"form2_submitted","t":"bool","null":false,"pk":false},{"n":"slot_date","t":"date","null":true,"pk":false},{"n":"slot_time","t":"text","null":true,"pk":false},{"n":"slot_status","t":"text","null":true,"pk":false},{"n":"paid","t":"bool","null":false,"pk":false},{"n":"paid_at","t":"timestamptz","null":true,"pk":false},{"n":"needs_wa","t":"text","null":true,"pk":false},{"n":"wa_sent_at","t":"timestamptz","null":true,"pk":false},{"n":"updated_at","t":"timestamptz","null":false,"pk":false},{"n":"rzp_order_id","t":"text","null":true,"pk":false},{"n":"rzp_payment_id","t":"text","null":true,"pk":false},{"n":"refunded_at","t":"timestamptz","null":true,"pk":false},{"n":"payment_phone","t":"text","null":true,"pk":false},{"n":"payment_status","t":"text","null":true,"pk":false},{"n":"wa_payment","t":"text","null":true,"pk":false},{"n":"wa_1h_sent","t":"bool","null":false,"pk":false},{"n":"hc_status","t":"text","null":true,"pk":false},{"n":"hc_data","t":"jsonb","null":true,"pk":false},{"n":"source","t":"text","null":true,"pk":false},{"n":"source_detail","t":"text","null":true,"pk":false},{"n":"funnel","t":"text","null":false,"pk":false},{"n":"converted","t":"bool","null":false,"pk":false},{"n":"lead_alert_sent","t":"bool","null":false,"pk":false},{"n":"email","t":"text","null":true,"pk":false},{"n":"utm_source","t":"text","null":true,"pk":false},{"n":"utm_medium","t":"text","null":true,"pk":false},{"n":"utm_campaign","t":"text","null":true,"pk":false},{"n":"utm_content","t":"text","null":true,"pk":false},{"n":"utm_term","t":"text","null":true,"pk":false},{"n":"fbclid","t":"text","null":true,"pk":false},{"n":"gclid","t":"text","null":true,"pk":false},{"n":"landing_page_url","t":"text","null":true,"pk":false},{"n":"assigned_user_id","t":"int","null":true,"pk":false},{"n":"assigned_at","t":"timestamptz","null":true,"pk":false},{"n":"last_note_outcome","t":"text","null":true,"pk":false},{"n":"last_note_at","t":"timestamptz","null":true,"pk":false},{"n":"completed_at","t":"timestamptz","null":true,"pk":false},{"n":"follow_up_at","t":"timestamptz","null":true,"pk":false},{"n":"lead_tag","t":"text","null":true,"pk":false},{"n":"last_note_interested","t":"text","null":true,"pk":false},{"n":"batch_code","t":"text","null":true,"pk":false},{"n":"next_batch_parked","t":"bool","null":true,"pk":false},{"n":"next_batch_parked_at","t":"timestamptz","null":true,"pk":false},{"n":"pinned_at","t":"timestamptz","null":true,"pk":false},{"n":"fbp","t":"text","null":true,"pk":false},{"n":"fbc","t":"text","null":true,"pk":false},{"n":"application_event_id","t":"text","null":true,"pk":false},{"n":"time_on_page_seconds","t":"int","null":true,"pk":false},{"n":"last_note_outcome_subtag","t":"text","null":true,"pk":false},{"n":"client_ip","t":"text","null":true,"pk":false},{"n":"client_user_agent","t":"text","null":true,"pk":false},{"n":"hc_user_id","t":"int","null":true,"pk":false},{"n":"hc_assigned_at","t":"timestamptz","null":true,"pk":false},{"n":"appt_at","t":"timestamptz","null":true,"pk":false},{"n":"appt_round","t":"int","null":false,"pk":false},{"n":"appt_history","t":"jsonb","null":false,"pk":false}]},{"name":"users","dom":"team","lane":3,"rows":24,"cols":[{"n":"id","t":"int","null":false,"pk":true},{"n":"name","t":"text","null":false,"pk":false},{"n":"phone","t":"text","null":true,"pk":false},{"n":"pass_salt","t":"text","null":false,"pk":false},{"n":"pass_hash","t":"text","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"role","t":"text","null":true,"pk":false},{"n":"email","t":"text","null":true,"pk":false},{"n":"department","t":"text","null":true,"pk":false},{"n":"manager","t":"text","null":true,"pk":false},{"n":"assistant_manager","t":"text","null":true,"pk":false},{"n":"sf_account","t":"text","null":true,"pk":false},{"n":"sf_ext","t":"text","null":true,"pk":false},{"n":"sf_agent","t":"text","null":true,"pk":false},{"n":"sf_caller","t":"text","null":true,"pk":false},{"n":"is_active","t":"bool","null":false,"pk":false},{"n":"auto_paused_at","t":"timestamptz","null":true,"pk":false},{"n":"auto_pause_reason","t":"text","null":true,"pk":false},{"n":"last_active_at","t":"timestamptz","null":true,"pk":false},{"n":"pages","t":"text","null":true,"pk":false}]},{"name":"lead_assignments","dom":"team","lane":3,"rows":99,"cols":[{"n":"id","t":"int","null":false,"pk":true},{"n":"lead_phone","t":"text","null":false,"pk":false},{"n":"caller_id","t":"int","null":true,"pk":false},{"n":"kind","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":true,"pk":false}]},{"name":"lead_uploads","dom":"team","lane":3,"rows":0,"cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"file_name","t":"text","null":false,"pk":false},{"n":"mime","t":"text","null":true,"pk":false},{"n":"size_bytes","t":"int","null":false,"pk":false},{"n":"content","t":"bytea","null":false,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"total_rows","t":"int","null":true,"pk":false},{"n":"imported_rows","t":"int","null":true,"pk":false},{"n":"note","t":"text","null":true,"pk":false},{"n":"uploaded_by","t":"int","null":true,"pk":false},{"n":"uploaded_by_name","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}]},{"name":"tactical_meetings","dom":"team","lane":3,"rows":2,"cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"name","t":"text","null":false,"pk":false},{"n":"calc_from","t":"date","null":false,"pk":false},{"n":"calc_to","t":"date","null":false,"pk":false},{"n":"meeting_date","t":"date","null":false,"pk":false},{"n":"created_by","t":"int","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}]},{"name":"calls","dom":"calling","lane":4,"rows":4721,"cols":[{"n":"id","t":"int","null":false,"pk":true},{"n":"lead_phone","t":"text","null":false,"pk":false},{"n":"caller_id","t":"int","null":true,"pk":false},{"n":"provider","t":"text","null":true,"pk":false},{"n":"provider_call_id","t":"text","null":true,"pk":false},{"n":"agent_ext","t":"text","null":true,"pk":false},{"n":"direction","t":"text","null":true,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"agent_ringing_at","t":"timestamptz","null":true,"pk":false},{"n":"agent_answered_at","t":"timestamptz","null":true,"pk":false},{"n":"customer_ringing_at","t":"timestamptz","null":true,"pk":false},{"n":"customer_answered_at","t":"timestamptz","null":true,"pk":false},{"n":"hangup_at","t":"timestamptz","null":true,"pk":false},{"n":"duration_secs","t":"int","null":true,"pk":false},{"n":"recording_url","t":"text","null":true,"pk":false},{"n":"form_deadline_ms","t":"bigint","null":true,"pk":false},{"n":"note_id","t":"int","null":true,"pk":false},{"n":"last_event_type","t":"text","null":true,"pk":false},{"n":"error","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":true,"pk":false},{"n":"updated_at","t":"timestamptz","null":true,"pk":false},{"n":"provider_hangup_id","t":"text","null":true,"pk":false}]},{"name":"call_notes","dom":"calling","lane":4,"rows":8044,"cols":[{"n":"id","t":"int","null":false,"pk":true},{"n":"lead_phone","t":"text","null":false,"pk":false},{"n":"caller_id","t":"int","null":true,"pk":false},{"n":"batch_code","t":"text","null":true,"pk":false},{"n":"lead_type","t":"text","null":true,"pk":false},{"n":"category","t":"text","null":true,"pk":false},{"n":"online_booking","t":"text","null":true,"pk":false},{"n":"pay_status","t":"text","null":true,"pk":false},{"n":"call_status","t":"text","null":true,"pk":false},{"n":"sugar_level","t":"text","null":true,"pk":false},{"n":"age","t":"text","null":true,"pk":false},{"n":"gender","t":"text","null":true,"pk":false},{"n":"l1_detox","t":"text","null":true,"pk":false},{"n":"professional","t":"text","null":true,"pk":false},{"n":"location","t":"text","null":true,"pk":false},{"n":"appt_dt","t":"timestamptz","null":true,"pk":false},{"n":"appt_status","t":"text","null":true,"pk":false},{"n":"consult_status","t":"text","null":true,"pk":false},{"n":"remarks","t":"text","null":true,"pk":false},{"n":"outcome","t":"text","null":true,"pk":false},{"n":"follow_up_at","t":"timestamptz","null":true,"pk":false},{"n":"interested","t":"text","null":true,"pk":false},{"n":"lead_tag","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":true,"pk":false},{"n":"confirm_range","t":"text","null":true,"pk":false},{"n":"confirm_registered_as","t":"text","null":true,"pk":false},{"n":"this_value_for","t":"text","null":true,"pk":false},{"n":"patient_age","t":"text","null":true,"pk":false},{"n":"hba1c","t":"text","null":true,"pk":false},{"n":"medicine","t":"text","null":true,"pk":false},{"n":"webinar_attended","t":"text","null":true,"pk":false},{"n":"available_for_webinar","t":"text","null":true,"pk":false},{"n":"next_batch_joining","t":"text","null":true,"pk":false},{"n":"outcome_subtag","t":"text","null":true,"pk":false},{"n":"decline_reason","t":"text","null":true,"pk":false},{"n":"unreachable_reason","t":"text","null":true,"pk":false},{"n":"call_id","t":"int","null":true,"pk":false},{"n":"offline_booking","t":"text","null":true,"pk":false}]},{"name":"payments","dom":"pay","lane":5,"rows":2206,"cols":[{"n":"id","t":"int","null":false,"pk":true},{"n":"payment_id","t":"text","null":false,"pk":false},{"n":"order_id","t":"text","null":true,"pk":false},{"n":"phone","t":"text","null":true,"pk":false},{"n":"name","t":"text","null":true,"pk":false},{"n":"amount","t":"numeric","null":false,"pk":false},{"n":"currency","t":"text","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}]},{"name":"unmatched_payments","dom":"pay","lane":5,"rows":269,"cols":[{"n":"id","t":"int","null":false,"pk":true},{"n":"payment_id","t":"text","null":false,"pk":false},{"n":"order_id","t":"text","null":true,"pk":false},{"n":"amount","t":"numeric","null":false,"pk":false},{"n":"currency","t":"text","null":false,"pk":false},{"n":"payer_email","t":"text","null":true,"pk":false},{"n":"payer_phone","t":"text","null":true,"pk":false},{"n":"notes","t":"jsonb","null":true,"pk":false},{"n":"raw_payload","t":"jsonb","null":false,"pk":false},{"n":"received_at","t":"timestamptz","null":false,"pk":false},{"n":"resolved","t":"bool","null":false,"pk":false},{"n":"resolved_at","t":"timestamptz","null":true,"pk":false}]},{"name":"wa_messages","dom":"wa","lane":5,"rows":66793,"cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"wa_id","t":"text","null":false,"pk":false},{"n":"name","t":"text","null":true,"pk":false},{"n":"direction","t":"text","null":false,"pk":false},{"n":"text","t":"text","null":true,"pk":false},{"n":"type","t":"text","null":true,"pk":false},{"n":"wati_id","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}]},{"name":"wa_reads","dom":"wa","lane":5,"rows":347,"cols":[{"n":"wa_id","t":"text","null":false,"pk":true},{"n":"read_at","t":"timestamptz","null":false,"pk":false}]},{"name":"af_campaigns","dom":"ads","lane":6,"rows":6,"cols":[{"n":"id","t":"text","null":false,"pk":true},{"n":"number","t":"text","null":true,"pk":false},{"n":"name","t":"text","null":true,"pk":false},{"n":"type","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":true,"pk":false}]},{"name":"af_adsets","dom":"ads","lane":6,"rows":12,"cols":[{"n":"id","t":"text","null":false,"pk":true},{"n":"number","t":"text","null":true,"pk":false},{"n":"name","t":"text","null":true,"pk":false},{"n":"type","t":"text","null":true,"pk":false},{"n":"campaign_id","t":"text","null":true,"pk":false},{"n":"historical_ad_range","t":"jsonb","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":true,"pk":false}]},{"name":"af_ads","dom":"ads","lane":6,"rows":168,"cols":[{"n":"id","t":"text","null":false,"pk":true},{"n":"number","t":"text","null":true,"pk":false},{"n":"ad_name","t":"text","null":true,"pk":false},{"n":"format","t":"text","null":true,"pk":false},{"n":"status","t":"text","null":true,"pk":false},{"n":"utm_url","t":"text","null":true,"pk":false},{"n":"adset_id","t":"text","null":true,"pk":false},{"n":"campaign_id","t":"text","null":true,"pk":false},{"n":"concept","t":"text","null":true,"pk":false},{"n":"headline","t":"text","null":true,"pk":false},{"n":"media_type","t":"text","null":true,"pk":false},{"n":"backfilled","t":"bool","null":true,"pk":false},{"n":"creative_id","t":"text","null":true,"pk":false},{"n":"source_ad_id","t":"text","null":true,"pk":false},{"n":"utm_content","t":"text","null":true,"pk":false},{"n":"description","t":"text","null":true,"pk":false},{"n":"duplicate_of","t":"jsonb","null":true,"pk":false},{"n":"primary_text","t":"text","null":true,"pk":false},{"n":"is_testimonial","t":"bool","null":true,"pk":false},{"n":"testimonial_version","t":"text","null":true,"pk":false},{"n":"notes","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":true,"pk":false}]},{"name":"af_ad_leads","dom":"ads","lane":6,"rows":6243,"cols":[{"n":"id","t":"int","null":false,"pk":true},{"n":"iso","t":"date","null":true,"pk":false},{"n":"date_text","t":"text","null":true,"pk":false},{"n":"time_text","t":"text","null":true,"pk":false},{"n":"month","t":"text","null":true,"pk":false},{"n":"name","t":"text","null":true,"pk":false},{"n":"phone","t":"text","null":true,"pk":false},{"n":"amount","t":"numeric","null":true,"pk":false},{"n":"paid","t":"bool","null":true,"pk":false},{"n":"failed","t":"bool","null":true,"pk":false},{"n":"conv_iso","t":"date","null":true,"pk":false},{"n":"utm_term","t":"text","null":true,"pk":false},{"n":"ad_number","t":"text","null":true,"pk":false},{"n":"consulted","t":"bool","null":true,"pk":false},{"n":"converted","t":"bool","null":true,"pk":false},{"n":"duplicate","t":"bool","null":true,"pk":false},{"n":"lead_status","t":"text","null":true,"pk":false},{"n":"utm_content","t":"text","null":true,"pk":false},{"n":"order_status","t":"text","null":true,"pk":false},{"n":"utm_campaign","t":"text","null":true,"pk":false},{"n":"consultation","t":"text","null":true,"pk":false},{"n":"conversion_date","t":"text","null":true,"pk":false}]},{"name":"af_conversion_rows","dom":"ads","lane":6,"rows":423,"cols":[{"n":"id","t":"int","null":false,"pk":true},{"n":"iso","t":"date","null":true,"pk":false},{"n":"name","t":"text","null":true,"pk":false},{"n":"coach","t":"text","null":true,"pk":false},{"n":"phone","t":"text","null":true,"pk":false},{"n":"setter","t":"text","null":true,"pk":false},{"n":"source","t":"text","null":true,"pk":false},{"n":"in_leads","t":"bool","null":true,"pk":false}]},{"name":"af_spend_ads","dom":"spend","lane":7,"rows":162,"cols":[{"n":"ad_number","t":"text","null":false,"pk":true},{"n":"meta_ad_id","t":"text","null":true,"pk":false},{"n":"body","t":"text","null":true,"pk":false},{"n":"created","t":"text","null":true,"pk":false},{"n":"creative_id","t":"text","null":true,"pk":false},{"n":"status","t":"text","null":true,"pk":false},{"n":"thumb","t":"text","null":true,"pk":false},{"n":"title","t":"text","null":true,"pk":false},{"n":"video_id","t":"text","null":true,"pk":false}]},{"name":"af_spend_adsets","dom":"spend","lane":7,"rows":11,"cols":[{"n":"adset_number","t":"text","null":false,"pk":true},{"n":"meta_adset_id","t":"text","null":true,"pk":false},{"n":"goal","t":"text","null":true,"pk":false},{"n":"daily","t":"numeric","null":true,"pk":false},{"n":"destination","t":"text","null":true,"pk":false},{"n":"lifetime","t":"numeric","null":true,"pk":false},{"n":"status","t":"text","null":true,"pk":false}]},{"name":"af_spend_rows","dom":"spend","lane":7,"rows":2842,"cols":[{"n":"id","t":"int","null":false,"pk":true},{"n":"iso","t":"date","null":true,"pk":false},{"n":"src","t":"text","null":true,"pk":false},{"n":"meta_ad_id","t":"text","null":true,"pk":false},{"n":"reach","t":"numeric","null":true,"pk":false},{"n":"spend","t":"numeric","null":true,"pk":false},{"n":"ad_name","t":"text","null":true,"pk":false},{"n":"clicks","t":"numeric","null":true,"pk":false},{"n":"date_end","t":"date","null":true,"pk":false},{"n":"results","t":"numeric","null":true,"pk":false},{"n":"ad_number","t":"text","null":true,"pk":false},{"n":"delivery","t":"text","null":true,"pk":false},{"n":"adset_name","t":"text","null":true,"pk":false},{"n":"date_start","t":"date","null":true,"pk":false},{"n":"adset_number","t":"text","null":true,"pk":false},{"n":"impressions","t":"numeric","null":true,"pk":false}]},{"name":"meta_ad_daily","dom":"spend","lane":7,"rows":3543,"cols":[{"n":"ad_id","t":"text","null":false,"pk":true},{"n":"day","t":"date","null":false,"pk":true},{"n":"ad_name","t":"text","null":true,"pk":false},{"n":"adset_id","t":"text","null":true,"pk":false},{"n":"adset_name","t":"text","null":true,"pk":false},{"n":"campaign_id","t":"text","null":true,"pk":false},{"n":"campaign_name","t":"text","null":true,"pk":false},{"n":"spend","t":"numeric","null":true,"pk":false},{"n":"impressions","t":"bigint","null":true,"pk":false},{"n":"clicks","t":"bigint","null":true,"pk":false},{"n":"reach","t":"bigint","null":true,"pk":false},{"n":"updated_at","t":"timestamptz","null":true,"pk":false},{"n":"link_clicks","t":"bigint","null":true,"pk":false},{"n":"landing_page_views","t":"bigint","null":true,"pk":false},{"n":"video_3s","t":"bigint","null":true,"pk":false},{"n":"video_thruplay","t":"bigint","null":true,"pk":false}]},{"name":"adfarmer_docs","dom":"spend","lane":7,"rows":8,"cols":[{"n":"key","t":"text","null":false,"pk":true},{"n":"value","t":"jsonb","null":false,"pk":false},{"n":"updated_at","t":"timestamptz","null":false,"pk":false}]},{"name":"adfarmer_backups","dom":"spend","lane":7,"rows":31,"cols":[{"n":"day","t":"date","null":false,"pk":true},{"n":"key","t":"text","null":false,"pk":true},{"n":"value","t":"jsonb","null":false,"pk":false},{"n":"saved_at","t":"timestamptz","null":false,"pk":false}]}],"rels":[{"a":"leads","ac":"hc_user_id","b":"users","bc":"id","k":"fk","note":"Health coach who owns the lead"},{"a":"af_adsets","ac":"campaign_id","b":"af_campaigns","bc":"id","k":"fk","note":"Ad set belongs to a campaign"},{"a":"af_ads","ac":"adset_id","b":"af_adsets","bc":"id","k":"fk","note":"Ad belongs to an ad set"},{"a":"af_ads","ac":"campaign_id","b":"af_campaigns","bc":"id","k":"fk","note":"Ad belongs to a campaign"},{"a":"leads","ac":"assigned_user_id","b":"users","bc":"id","k":"logical","note":"Setter the lead is assigned to"},{"a":"leads","ac":"batch_code","b":"batches","bc":"code","k":"logical","note":"Batch the lead is booked into"},{"a":"lead_arrivals","ac":"phone","b":"leads","bc":"phone","k":"logical","note":"One row per landing-page visit"},{"a":"submissions","ac":"phone","b":"leads","bc":"phone","k":"logical","note":"One row per checkout attempt"},{"a":"payments","ac":"phone","b":"leads","bc":"phone","k":"logical","note":"Captured Razorpay payment"},{"a":"payments","ac":"order_id","b":"submissions","bc":"rzp_order_id","k":"logical","note":"Payment for a checkout order"},{"a":"unmatched_payments","ac":"order_id","b":"submissions","bc":"rzp_order_id","k":"logical","note":"Webhook payment with no matching order"},{"a":"call_notes","ac":"lead_phone","b":"leads","bc":"phone","k":"logical","note":"Setter call form for a lead"},{"a":"call_notes","ac":"caller_id","b":"users","bc":"id","k":"logical","note":"Setter who filled the form"},{"a":"call_notes","ac":"batch_code","b":"batches","bc":"code","k":"logical","note":"Batch picked on the call"},{"a":"call_notes","ac":"call_id","b":"calls","bc":"id","k":"logical","note":"Telephony call the form belongs to"},{"a":"calls","ac":"lead_phone","b":"leads","bc":"phone","k":"logical","note":"Dialled / incoming number"},{"a":"calls","ac":"caller_id","b":"users","bc":"id","k":"logical","note":"Agent on the call"},{"a":"calls","ac":"note_id","b":"call_notes","bc":"id","k":"logical","note":"Form saved after the call"},{"a":"lead_assignments","ac":"lead_phone","b":"leads","bc":"phone","k":"logical","note":"Assignment history"},{"a":"lead_assignments","ac":"caller_id","b":"users","bc":"id","k":"logical","note":"Setter it went to"},{"a":"slots","ac":"lead_phone","b":"leads","bc":"phone","k":"logical","note":"Consultation slot booked by the lead"},{"a":"slots","ac":"slot_date","b":"slot_days","bc":"slot_date","k":"logical","note":"Slot day (with funnel)"},{"a":"lead_uploads","ac":"uploaded_by","b":"users","bc":"id","k":"logical","note":"Admin who uploaded the file"},{"a":"tactical_meetings","ac":"created_by","b":"users","bc":"id","k":"logical","note":"Admin who created the meeting"},{"a":"testimonials","ac":"image_id","b":"media","bc":"id","k":"logical","note":"Testimonial photo"},{"a":"wa_messages","ac":"wa_id","b":"leads","bc":"phone","k":"logical","note":"WhatsApp number (country code + phone)"},{"a":"wa_reads","ac":"wa_id","b":"wa_messages","bc":"wa_id","k":"logical","note":"Inbox read marker per chat"},{"a":"leads","ac":"utm_content","b":"af_ads","bc":"utm_content","k":"logical","note":"Ad attribution from the landing URL"},{"a":"af_ad_leads","ac":"phone","b":"leads","bc":"phone","k":"logical","note":"AdFarmer lead sheet row"},{"a":"af_ad_leads","ac":"ad_number","b":"af_ads","bc":"number","k":"logical","note":"Ad that produced the lead"},{"a":"af_conversion_rows","ac":"phone","b":"leads","bc":"phone","k":"logical","note":"AdFarmer conversion row"},{"a":"af_spend_ads","ac":"ad_number","b":"af_ads","bc":"number","k":"logical","note":"Spend registry for the ad"},{"a":"af_spend_rows","ac":"ad_number","b":"af_spend_ads","bc":"ad_number","k":"logical","note":"Daily spend row for an ad"},{"a":"af_spend_rows","ac":"adset_number","b":"af_spend_adsets","bc":"adset_number","k":"logical","note":"Daily spend row for an ad set"},{"a":"meta_ad_daily","ac":"ad_id","b":"af_spend_ads","bc":"meta_ad_id","k":"logical","note":"Meta Insights daily pull"}]};
+const DOMS = {
+  booking:{label:'Booking & content',v:'--d-booking'}, capture:{label:'Funnel capture',v:'--d-capture'},
+  core:{label:'Leads',v:'--d-core'}, team:{label:'Team & admin',v:'--d-team'}, calling:{label:'Calling',v:'--d-calling'},
+  pay:{label:'Payments',v:'--d-pay'}, wa:{label:'WhatsApp',v:'--d-wa'}, ads:{label:'AdFarmer ads',v:'--d-ads'}, spend:{label:'Ad spend',v:'--d-spend'}
+};
+const LANES = ['Booking','Capture','Leads','Team','Calling','Payments · WhatsApp','AdFarmer ads','Ad spend'];
+const LANE_DOM = ['booking','capture','core','team','calling','pay','ads','spend'];
+const CARD_W = 260, LANE_GAP = 130, V_GAP = 30, TOP = 34;
+const $ = (s) => document.querySelector(s);
+const canvas = $('#canvas'), wires = $('#wires'), sizer = $('#sizer'), stage = $('#stage');
+const byName = Object.fromEntries(DATA.tables.map(t => [t.name, t]));
+const fmt = (n) => n.toLocaleString('en-IN');
+
+// Which columns take part in a join, and how.
+const role = {};
+for (const r of DATA.rels) {
+  (role[r.a] ||= {})[r.ac] = r.k === 'fk' ? 'fk' : ((role[r.a] || {})[r.ac] || 'ln');
+  (role[r.b] ||= {})[r.bc] ||= 'ln';
+}
+const isKey = (t, c) => c.pk || !!(role[t.name] || {})[c.n];
+
+const state = { sel:null, q:'', keysOnly:false, off:new Set(), zoom:1 };
+try { const z = parseFloat(localStorage.getItem('erd-zoom')); if (z) state.zoom = z } catch {}
+
+// ---- stats
+const nCols = DATA.tables.reduce((s,t)=>s+t.cols.length,0);
+const nFk = DATA.rels.filter(r=>r.k==='fk').length;
+$('#stats').innerHTML = [
+  [DATA.tables.length,'tables'],[nCols,'columns'],[nFk,'foreign keys'],[DATA.rels.length-nFk,'app joins'],
+  [fmt(byName.leads.rows),'leads'],[fmt(byName.webhook_events.rows),'webhook events (largest)']
+].map(([v,l])=>`<li><b>${v}</b><span>${l}</span></li>`).join('');
+
+// ---- legend chips (toggle a domain)
+$('#legend').innerHTML = Object.entries(DOMS).map(([k,d]) =>
+  `<button class="chip" type="button" data-dom="${k}" aria-pressed="true" style="--c:var(${d.v})"><i></i>${d.label} <span style="color:var(--faint)">${DATA.tables.filter(t=>t.dom===k).length}</span></button>`).join('');
+$('#legend').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const k = b.dataset.dom; state.off.has(k) ? state.off.delete(k) : state.off.add(k);
+  b.setAttribute('aria-pressed', String(!state.off.has(k))); paint();
+});
+
+// ---- cards
+const cards = {};
+LANES.forEach((label,i) => {
+  const h = document.createElement('div'); h.className='lanehead'; h.textContent = label;
+  h.style.left = (i*(CARD_W+LANE_GAP))+'px'; h.style.top='4px'; h.style.setProperty('--c',`var(${DOMS[LANE_DOM[i]].v})`);
+  canvas.appendChild(h);
+});
+for (const t of DATA.tables) {
+  const el = document.createElement('div');
+  el.className = 'card'; el.tabIndex = 0; el.dataset.t = t.name;
+  el.style.setProperty('--c', `var(${DOMS[t.dom].v})`);
+  el.setAttribute('aria-label', `${t.name} table, ${t.cols.length} columns`);
+  const rows = t.cols.map(c => {
+    const r = (role[t.name]||{})[c.n];
+    const badge = c.pk ? '<span class="badge b-pk">PK</span>' : r==='fk' ? '<span class="badge b-fk">FK</span>' : r ? '<span class="badge b-ln">JN</span>' : '';
+    return `<li data-c="${c.n}" class="${isKey(t,c)?'key':''}" title="${c.n} · ${c.t}${c.null?'':' · not null'}"><span>${badge}</span><span class="n">${c.n}</span><span class="t">${c.t}${c.null?'':'!'}</span></li>`;
+  }).join('');
+  el.innerHTML = `<header><b>${t.name}</b><small>≈${fmt(t.rows)} rows</small></header><ul>${rows}</ul><div class="more" hidden></div>`;
+  el.addEventListener('click', ev => { ev.stopPropagation(); state.sel = state.sel === t.name ? null : t.name; paint(); });
+  el.addEventListener('keydown', ev => { if (ev.key==='Enter'||ev.key===' ') { ev.preventDefault(); el.click(); } });
+  canvas.appendChild(el); cards[t.name] = el;
+}
+stage.addEventListener('click', () => { if (state.sel) { state.sel=null; paint(); } });
+
+function layout() {
+  for (const t of DATA.tables) {
+    const el = cards[t.name]; let hidden = 0;
+    el.querySelectorAll('li').forEach(li => {
+      const c = t.cols.find(x=>x.n===li.dataset.c);
+      const h = state.keysOnly && !isKey(t,c); li.hidden = h; if (h) hidden++;
+    });
+    const more = el.querySelector('.more'); more.hidden = !hidden; more.textContent = `+ ${hidden} more columns`;
+  }
+  const y = [];
+  let W = 0, H = 0;
+  for (const t of DATA.tables) {
+    const el = cards[t.name], x = t.lane*(CARD_W+LANE_GAP);
+    y[t.lane] ??= TOP;
+    el.style.left = x+'px'; el.style.top = y[t.lane]+'px';
+    y[t.lane] += el.offsetHeight + V_GAP;
+    W = Math.max(W, x+CARD_W); H = Math.max(H, y[t.lane]);
+  }
+  canvas.style.width = W+'px'; canvas.style.height = H+'px';
+  wires.setAttribute('width', W); wires.setAttribute('height', H);
+  drawWires(); applyZoom();
+}
+
+function anchor(t, c) {
+  const el = cards[t], li = el.querySelector(`li[data-c="${c}"]`);
+  return { x: el.offsetLeft, y: el.offsetTop + li.offsetTop + li.offsetHeight/2, lane: byName[t].lane };
+}
+function drawWires() {
+  let out = '';
+  DATA.rels.forEach((r,i) => {
+    const a = anchor(r.a, r.ac), b = anchor(r.b, r.bc);
+    let x1, x2, c1, c2;
+    if (a.lane === b.lane) { x1 = a.x+CARD_W; x2 = b.x+CARD_W; const o = 46 + Math.min(60, Math.abs(a.y-b.y)/8); c1 = x1+o; c2 = x2+o; }
+    else if (a.lane < b.lane) { x1 = a.x+CARD_W; x2 = b.x; const o = Math.max(50,(x2-x1)/2); c1 = x1+o; c2 = x2-o; }
+    else { x1 = a.x; x2 = b.x+CARD_W; const o = Math.max(50,(x1-x2)/2); c1 = x1-o; c2 = x2+o; }
+    const d = `M${x1},${a.y} C${c1},${a.y} ${c2},${b.y} ${x2},${b.y}`;
+    const cls = r.k==='fk' ? ' fk' : '';
+    const tip = `${r.a}.${r.ac} → ${r.b}.${r.bc}: ${r.note}`.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    out += `<g data-i="${i}"><path class="wire${cls}" d="${d}"/><circle class="end${cls}" cx="${x2}" cy="${b.y}" r="3.4"/><path class="wire-hit" d="${d}"><title>${tip}</title></path></g>`;
+  });
+  wires.innerHTML = out;
+  paint();
+}
+
+function paint() {
+  const q = state.q.trim().toLowerCase();
+  const rel = new Set();
+  if (state.sel) { rel.add(state.sel); DATA.rels.forEach(r => { if (r.a===state.sel) rel.add(r.b); if (r.b===state.sel) rel.add(r.a); }); }
+  for (const t of DATA.tables) {
+    const el = cards[t.name];
+    let match = !q || t.name.includes(q);
+    el.querySelectorAll('li').forEach(li => { const h = !!q && li.dataset.c.includes(q); li.classList.toggle('hit', h); if (h) match = true; });
+    const dim = state.off.has(t.dom) || (q && !match) || (state.sel && !rel.has(t.name));
+    el.classList.toggle('dim', !!dim); el.classList.toggle('sel', state.sel===t.name);
+  }
+  wires.querySelectorAll('g').forEach(g => {
+    const r = DATA.rels[g.dataset.i];
+    const off = state.off.has(byName[r.a].dom) || state.off.has(byName[r.b].dom);
+    const hot = state.sel && (r.a===state.sel || r.b===state.sel);
+    const dim = off || (state.sel && !hot) || (q && !(cards[r.a].matches(':not(.dim)') && cards[r.b].matches(':not(.dim)')));
+    g.querySelectorAll('.wire,.end').forEach(p => { p.classList.toggle('dim', !!dim); p.classList.toggle('hot', !!hot); });
+  });
+}
+
+function applyZoom() {
+  const z = state.zoom;
+  canvas.style.transform = `scale(${z})`;
+  sizer.style.width = (canvas.offsetWidth*z + 40)+'px'; sizer.style.height = (canvas.offsetHeight*z + 40)+'px';
+  canvas.style.left = '20px'; canvas.style.top = '14px';
+  $('#zv').textContent = Math.round(z*100)+'%';
+  try { localStorage.setItem('erd-zoom', String(z)) } catch {}
+}
+const setZoom = (z) => { state.zoom = Math.min(1.6, Math.max(0.3, Math.round(z*20)/20)); applyZoom(); };
+$('#zi').onclick = () => setZoom(state.zoom + .1);
+$('#zo').onclick = () => setZoom(state.zoom - .1);
+$('#zf').onclick = () => setZoom((stage.clientWidth - 40) / canvas.offsetWidth);
+$('#q').addEventListener('input', e => { state.q = e.target.value; paint(); });
+$('#keysOnly').onclick = (e) => { state.keysOnly = !state.keysOnly; e.currentTarget.setAttribute('aria-pressed', String(state.keysOnly)); layout(); };
+$('#clear').onclick = () => { state.sel = null; state.q = ''; $('#q').value=''; paint(); };
+
+// ---- joins table
+$('#rels').innerHTML = DATA.rels.map(r =>
+  `<tr><td class="mono"><span class="dot" style="--c:var(${DOMS[byName[r.a].dom].v})"></span>${r.a}.${r.ac}</td>
+   <td class="mono"><span class="dot" style="--c:var(${DOMS[byName[r.b].dom].v})"></span>${r.b}.${r.bc}</td>
+   <td>${r.k==='fk'?'Foreign key':'App join'}</td><td>${r.note}</td></tr>`).join('');
+
+let savedZoom = null; try { savedZoom = localStorage.getItem('erd-zoom') } catch {}
+const start = () => { layout(); if (!savedZoom && stage.clientWidth < canvas.offsetWidth) $('#zf').click(); };
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { try { start() } catch { layout() } });
+window.addEventListener('resize', () => applyZoom());
+const SERVER = {"srv":{"v":"PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2)","started":"2026-09-05T07:56:33.021Z","maxc":"100"},"dbs":[{"datname":"Asset_Management","owner":"asset_management_app","enc":"UTF8","coll":"en_US.utf8","connlimit":-1,"tmpl":false,"allowconn":true,"can":false,"bytes":null,"numbackends":0,"xact_commit":"20882","tup_inserted":"2749","tup_updated":"343","tup_deleted":"156","tup_returned":"10980711","stats_reset":null,"deadlocks":"0","acl":"{=T/asset_management_app,asset_management_app=CTc/asset_management_app}"},{"datname":"FoFiTOS","owner":"fofitos_app","enc":"UTF8","coll":"en_US.utf8","connlimit":-1,"tmpl":false,"allowconn":true,"can":false,"bytes":null,"numbackends":0,"xact_commit":"64597","tup_inserted":"416","tup_updated":"71","tup_deleted":"0","tup_returned":"29751195","stats_reset":null,"deadlocks":"0","acl":"{=T/fofitos_app,fofitos_app=CTc/fofitos_app}"},{"datname":"FoodLense","owner":"foodlense_app","enc":"UTF8","coll":"en_US.utf8","connlimit":-1,"tmpl":false,"allowconn":true,"can":false,"bytes":null,"numbackends":0,"xact_commit":"83803","tup_inserted":"1390","tup_updated":"169","tup_deleted":"0","tup_returned":"41118209","stats_reset":null,"deadlocks":"0","acl":"{=T/foodlense_app,foodlense_app=CTc/foodlense_app}"},{"datname":"MhsHackathon","owner":"hackathon_app","enc":"UTF8","coll":"en_US.utf8","connlimit":-1,"tmpl":false,"allowconn":true,"can":false,"bytes":null,"numbackends":0,"xact_commit":"51989","tup_inserted":"289882","tup_updated":"109","tup_deleted":"1","tup_returned":"27642919","stats_reset":null,"deadlocks":"0","acl":"{=T/hackathon_app,hackathon_app=CTc/hackathon_app}"},{"datname":"Nadi","owner":"nadi_app","enc":"UTF8","coll":"en_US.utf8","connlimit":-1,"tmpl":false,"allowconn":true,"can":false,"bytes":null,"numbackends":1,"xact_commit":"190934973","tup_inserted":"74289288","tup_updated":"926222557","tup_deleted":"73484351","tup_returned":"103599552764","stats_reset":null,"deadlocks":"133","acl":"{=T/nadi_app,nadi_app=CTc/nadi_app}"},{"datname":"SmsCrm","owner":"sms_crm_app","enc":"UTF8","coll":"en_US.utf8","connlimit":-1,"tmpl":false,"allowconn":true,"can":false,"bytes":null,"numbackends":6,"xact_commit":"20520154","tup_inserted":"1700589","tup_updated":"21004281","tup_deleted":"890280","tup_returned":"26591150948","stats_reset":null,"deadlocks":"0","acl":"{=T/sms_crm_app,sms_crm_app=CTc/sms_crm_app,santhosh=c/sms_crm_app}"},{"datname":"Wellness_Center_App","owner":"wellness_app","enc":"UTF8","coll":"en_US.utf8","connlimit":-1,"tmpl":false,"allowconn":true,"can":false,"bytes":null,"numbackends":10,"xact_commit":"6127659","tup_inserted":"1045231","tup_updated":"9850927","tup_deleted":"759458","tup_returned":"11395956950","stats_reset":null,"deadlocks":"0","acl":"{=T/wellness_app,wellness_app=CTc/wellness_app,nadi_cross_ro=c/wellness_app}"},{"datname":"mms","owner":"mms_app","enc":"UTF8","coll":"en_US.utf8","connlimit":-1,"tmpl":false,"allowconn":true,"can":false,"bytes":null,"numbackends":1,"xact_commit":"73769","tup_inserted":"1420","tup_updated":"148","tup_deleted":"1","tup_returned":"22678111","stats_reset":null,"deadlocks":"0","acl":"{=T/mms_app,mms_app=CTc/mms_app}"},{"datname":"postgres","owner":"postgres","enc":"UTF8","coll":"en_US.utf8","connlimit":-1,"tmpl":false,"allowconn":true,"can":true,"bytes":"7699479","numbackends":2,"xact_commit":"121604","tup_inserted":"7","tup_updated":"0","tup_deleted":"0","tup_returned":"42138861","stats_reset":null,"deadlocks":"0","acl":null},{"datname":"vsl_funnel","owner":"vsl_app","enc":"UTF8","coll":"en_US.utf8","connlimit":-1,"tmpl":false,"allowconn":true,"can":true,"bytes":"202963991","numbackends":5,"xact_commit":"12614561","tup_inserted":"1539045","tup_updated":"6305626","tup_deleted":"814318","tup_returned":"101980993262","stats_reset":null,"deadlocks":"0","acl":"{=T/vsl_app,vsl_app=CTc/vsl_app,nadi_cross_ro=c/vsl_app}"},{"datname":"template0","owner":"postgres","enc":"UTF8","coll":"en_US.utf8","connlimit":-1,"tmpl":true,"allowconn":false,"can":true,"bytes":"7537167","numbackends":0,"xact_commit":"0","tup_inserted":"0","tup_updated":"0","tup_deleted":"0","tup_returned":"0","stats_reset":null,"deadlocks":"0","acl":"{=c/postgres,postgres=CTc/postgres}"},{"datname":"template1","owner":"postgres","enc":"UTF8","coll":"en_US.utf8","connlimit":-1,"tmpl":true,"allowconn":true,"can":true,"bytes":"7765015","numbackends":0,"xact_commit":"90278","tup_inserted":"17747","tup_updated":"761","tup_deleted":"34","tup_returned":"39443970","stats_reset":null,"deadlocks":"0","acl":"{=c/postgres,postgres=CTc/postgres}"}],"roles":[{"rolname":"anon","rolsuper":false,"rolcreatedb":false,"rolcanlogin":false},{"rolname":"asset_management_app","rolsuper":false,"rolcreatedb":true,"rolcanlogin":true},{"rolname":"authenticated","rolsuper":false,"rolcreatedb":false,"rolcanlogin":false},{"rolname":"authenticator","rolsuper":false,"rolcreatedb":false,"rolcanlogin":false},{"rolname":"fofitos_app","rolsuper":false,"rolcreatedb":false,"rolcanlogin":true},{"rolname":"foodlense_app","rolsuper":false,"rolcreatedb":false,"rolcanlogin":true},{"rolname":"hackathon_app","rolsuper":false,"rolcreatedb":false,"rolcanlogin":true},{"rolname":"mms_app","rolsuper":false,"rolcreatedb":false,"rolcanlogin":true},{"rolname":"nadi_app","rolsuper":false,"rolcreatedb":false,"rolcanlogin":true},{"rolname":"nadi_cross_ro","rolsuper":false,"rolcreatedb":false,"rolcanlogin":true},{"rolname":"postgres","rolsuper":true,"rolcreatedb":true,"rolcanlogin":true},{"rolname":"santhosh","rolsuper":false,"rolcreatedb":false,"rolcanlogin":true},{"rolname":"service_role","rolsuper":false,"rolcreatedb":false,"rolcanlogin":false},{"rolname":"sms_crm_app","rolsuper":false,"rolcreatedb":false,"rolcanlogin":true},{"rolname":"vsl_app","rolsuper":false,"rolcreatedb":false,"rolcanlogin":true},{"rolname":"wellness_app","rolsuper":false,"rolcreatedb":false,"rolcanlogin":true}],"members":[{"role":"authenticator","member_of":"anon"},{"role":"sms_crm_app","member_of":"anon"},{"role":"authenticator","member_of":"authenticated"},{"role":"sms_crm_app","member_of":"authenticated"},{"role":"authenticator","member_of":"service_role"},{"role":"sms_crm_app","member_of":"service_role"}]};
+
+// ---------- Server map ----------
+(function () {
+  const S = SERVER;
+  const nf = (n) => (n == null ? '—' : Number(n).toLocaleString('en-IN'));
+  const mb = (b) => (b == null ? null : b >= 1048576 ? (b / 1048576).toFixed(b >= 104857600 ? 0 : 1) + ' MB' : Math.round(b / 1024) + ' kB');
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const started = new Date(S.srv.started).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  const userDbs = S.dbs.filter((d) => !d.tmpl);
+  document.getElementById('srvStats').innerHTML = [
+    [S.dbs.length, 'databases'], [userDbs.length - 1, 'project databases'], [S.dbs.filter((d) => !d.tmpl && !d.can).length, 'locked to VSL'],
+    [S.roles.filter((r) => r.rolcanlogin).length, 'login roles'], [S.dbs.reduce((s, d) => s + (+d.numbackends || 0), 0) + ' / ' + S.srv.maxc, 'connections now'],
+    [started, 'server up since'],
+  ].map(([v, l]) => `<li><b>${v}</b><span>${l}</span></li>`).join('');
+  document.getElementById('dbCount').textContent = `(${S.dbs.length})`;
+
+  // Rows line up owner role ↔ database so most wires run straight across.
+  const ORDER = [
+    ['Asset_Management', 'asset_management_app'], ['FoFiTOS', 'fofitos_app'], ['FoodLense', 'foodlense_app'],
+    ['MhsHackathon', 'hackathon_app'], ['mms', 'mms_app'], ['Nadi', 'nadi_app'], [null, 'nadi_cross_ro'],
+    ['Wellness_Center_App', 'wellness_app'], ['vsl_funnel', 'vsl_app'], ['SmsCrm', 'sms_crm_app'], [null, 'santhosh'],
+    ['postgres', 'postgres'], ['template0', null], ['template1', null],
+  ];
+  const dbBy = Object.fromEntries(S.dbs.map((d) => [d.datname, d]));
+  const roleBy = Object.fromEntries(S.roles.map((r) => [r.rolname, r]));
+  const memberOf = {};
+  for (const m of S.members) (memberOf[m.role] ||= new Set()).add(m.member_of);
+
+  // Parse datacl: "{=T/owner,owner=CTc/owner,other=c/owner}" → roles with CONNECT (c) besides the owner.
+  const grants = [];
+  for (const d of S.dbs) {
+    const acl = (d.acl || '').replace(/[{}]/g, '').split(',').filter(Boolean);
+    for (const a of acl) {
+      const [who, rest] = a.split('=');
+      const privs = (rest || '').split('/')[0];
+      if (who && who !== d.owner && privs.includes('c')) grants.push({ role: who, db: d.datname });
+    }
+  }
+
+  const colRoles = document.getElementById('colRoles'), colDbs = document.getElementById('colDbs'), colApps = document.getElementById('colApps');
+  const roleNote = {
+    nadi_cross_ro: 'Read-only role used by Nadi to read other projects',
+    santhosh: 'Personal login',
+    postgres: 'Superuser',
+    vsl_app: 'Used by all VSL backends',
+  };
+  for (const [db, role] of ORDER) {
+    if (role) {
+      const r = roleBy[role] || { rolname: role };
+      const el = document.createElement('div');
+      el.className = 'srv-node srv-role' + (role === 'nadi_cross_ro' ? ' is-warn' : '') + (role === 'vsl_app' ? ' is-vsl' : '');
+      el.dataset.role = role;
+      const tags = [r.rolsuper ? 'superuser' : null, r.rolcreatedb && !r.rolsuper ? 'can create DBs' : null].filter(Boolean);
+      const mem = memberOf[role] ? `<small>Also member of ${[...memberOf[role]].join(', ')}</small>` : '';
+      el.innerHTML = `<b class="mono">${esc(role)}</b>${roleNote[role] ? `<small>${roleNote[role]}</small>` : ''}${tags.length ? `<small>${tags.join(' · ')}</small>` : ''}${mem}`;
+      colRoles.appendChild(el);
+    }
+    if (db) {
+      const d = dbBy[db];
+      const el = document.createElement('div');
+      el.className = 'srv-node srv-db' + (d.datname === 'vsl_funnel' ? ' is-vsl' : '') + (d.tmpl ? ' is-tmpl' : '');
+      el.dataset.db = db;
+      const size = mb(d.bytes);
+      const lock = !d.can ? '<span class="lock">Locked</span>' : '';
+      const kind = d.tmpl ? 'Built-in template' : db === 'postgres' ? 'Default admin database · no tables' : db === 'vsl_funnel' ? 'This project · 31 tables, see below' : '';
+      el.innerHTML = `<div class="srv-dbhead"><b class="mono">${esc(db)}</b>${lock}</div>
+        ${kind ? `<small>${kind}</small>` : ''}
+        <dl>
+          <div><dt>Size</dt><dd>${size || 'hidden'}</dd></div>
+          <div><dt>Open conns</dt><dd>${nf(d.numbackends)}</dd></div>
+          <div><dt>Rows inserted</dt><dd>${nf(d.tup_inserted)}</dd></div>
+          <div><dt>Transactions</dt><dd>${nf(d.xact_commit)}</dd></div>
+        </dl>`;
+      if (db === 'vsl_funnel') { el.tabIndex = 0; el.title = 'Jump to the vsl_funnel tables'; el.addEventListener('click', () => document.getElementById('stage').scrollIntoView({ behavior: 'smooth' })); }
+      colDbs.appendChild(el);
+    }
+  }
+  const app = document.createElement('div');
+  app.className = 'srv-node srv-app';
+  app.innerHTML = `<b>VSL backends</b><small>pm2 on 3.7.61.33</small><ul class="mono"><li>vsl-admin-api</li><li>vsl-consult-api</li><li>vsl-funnel-api</li><li>vsl-funnel2-api</li></ul>`;
+  colApps.appendChild(app);
+
+  const srv = document.getElementById('srv'), svg = document.getElementById('srvWires');
+  function draw() {
+    const box = srv.getBoundingClientRect();
+    const pos = (el) => { const r = el.getBoundingClientRect(); return { l: r.left - box.left, r: r.right - box.left, y: r.top - box.top + r.height / 2, t: r.top - box.top }; };
+    const vslRole = pos(colRoles.querySelector('[data-role="vsl_app"]'));
+    app.style.marginTop = Math.max(0, vslRole.y - (app.offsetHeight / 2) - (app.offsetTop - 0)) + 'px';
+    const a = pos(app);
+    let out = `<path class="w-app" d="M${a.r},${a.y} C${a.r + 50},${a.y} ${vslRole.l - 50},${vslRole.y} ${vslRole.l},${vslRole.y}"/><circle class="e-app" cx="${vslRole.l}" cy="${vslRole.y}" r="3.4"/>`;
+    const edge = (role, db, cls) => {
+      const rEl = colRoles.querySelector(`[data-role="${role}"]`), dEl = colDbs.querySelector(`[data-db="${db}"]`);
+      if (!rEl || !dEl) return;
+      const r = pos(rEl), d = pos(dEl), o = Math.max(40, (d.l - r.r) / 2);
+      out += `<path class="${cls}" d="M${r.r},${r.y} C${r.r + o},${r.y} ${d.l - o},${d.y} ${d.l},${d.y}"><title>${esc(role)} → ${esc(db)}</title></path><circle class="e-${cls.slice(2)}" cx="${d.l}" cy="${d.y}" r="3.4"/>`;
+    };
+    for (const d of S.dbs) edge(d.owner, d.datname, 'w-own');
+    for (const g of grants) edge(g.role, g.db, 'w-grant');
+    svg.setAttribute('width', srv.scrollWidth); svg.setAttribute('height', srv.scrollHeight);
+    svg.innerHTML = out;
+  }
+  const go = () => { app.style.marginTop = '0px'; requestAnimationFrame(draw); };
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go);
+  window.addEventListener('resize', go);
+})();
+</script>
+
+</body>
+</html>

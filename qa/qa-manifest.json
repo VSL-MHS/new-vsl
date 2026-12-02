@@ -1,0 +1,84 @@
+{
+  "projectId": "Mhs-vsl-app (vsl-funnel-split)",
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-09",
+  "baseline": {
+    "commit": "bb324cb",
+    "approvedAt": "2026-11-09",
+    "approvedBy": "aidevops2.mhs@gmail.com",
+    "note": "Full-run baseline: every app in the folder now has an automated suite that executes green. Coverage is representative (high-value paths), not exhaustive per-endpoint. See suites[] for per-app counts."
+  },
+  "testEnvironment": {
+    "isolatedTestDb": {
+      "name": "vsl_test",
+      "cluster": "throwaway local Postgres 16 under /tmp/claude/pg (socket-only, no TCP, never :5432)",
+      "schemaSource": "pg_dump --schema-only from production (read-only; DDL only, zero rows), 42 public tables",
+      "connection": "postgresql://postgres@/vsl_test?host=/tmp/claude/pg/sock",
+      "neverProduction": true,
+      "note": "The prod tunnel on 127.0.0.1:5432 is live PROD — no test ever points at it. Integration/E2E runs require this cluster to be up; they are skipped in the pre-push gate."
+    },
+    "aibotVenv": "aibot-backend/.venv (python3.12, requirements-dev.txt; pip_system_certs removed in the venv so pytest could install behind the TLS-intercepting proxy)",
+    "playwrightBrowsers": "PLAYWRIGHT_BROWSERS_PATH=/tmp/claude/ms-playwright (chromium; default cache path is sandbox-blocked)"
+  },
+  "suites": [
+    { "app": "aibot-backend", "runner": "pytest", "location": "aibot-backend/tests (pre-existing, authored by the team; wired into QA this run)", "tests": 1028, "skipped": 40, "status": "passing", "needs": "venv", "db": "mocked in-suite" },
+    { "app": "admin-backend", "runner": "vitest", "location": "admin-backend/test/unit (15) + admin-backend/test/integration (5)", "tests": 20, "status": "passing", "needs": "unit: none; integration: vsl_test", "db": "unit mocked / integration real vsl_test" },
+    { "app": "funnel-backend", "runner": "vitest+supertest", "location": "funnel-backend/test/integration", "tests": 11, "status": "passing", "needs": "vsl_test", "db": "real vsl_test" },
+    { "app": "199-funnel-backend", "runner": "vitest+supertest", "location": "199-funnel-backend/test/integration", "tests": 10, "status": "passing", "needs": "vsl_test", "db": "real vsl_test" },
+    { "app": "funnel2-backend", "runner": "vitest+supertest", "location": "funnel2-backend/test/integration", "tests": 10, "status": "passing", "needs": "vsl_test", "db": "real vsl_test" },
+    { "app": "admin-frontend", "runner": "vitest+jsdom+RTL", "location": "admin-frontend/src/**/*.test.{js,jsx}", "tests": 17, "status": "passing", "needs": "none", "db": "none (jsdom)" },
+    { "app": "funnel-frontend", "runner": "vitest+jsdom+RTL", "location": "funnel-frontend/src/components/*.test.jsx", "tests": 7, "status": "passing", "needs": "none", "db": "none (jsdom)" },
+    { "app": "199-funnel-frontend", "runner": "vitest+jsdom+RTL", "location": "199-funnel-frontend/src/components/*.test.jsx", "tests": 7, "status": "passing", "needs": "none", "db": "none (jsdom)" },
+    { "app": "funnel2-frontend", "runner": "vitest+jsdom+RTL", "location": "funnel2-frontend/src/components/*.test.jsx", "tests": 7, "status": "passing", "needs": "none", "db": "none (jsdom)" },
+    { "app": "funnel stack (E2E)", "runner": "@playwright/test (chromium)", "location": "e2e/funnel-stack.spec.js", "tests": 3, "status": "pending-rerun", "needs": "vsl_test + funnel-backend:8801 + funnel-frontend:6001 + chromium (unsandboxed, ports)", "db": "real vsl_test" }
+  ],
+  "totals": { "automatedPassing": 1117, "e2ePendingRerun": 3, "appsCovered": "9 of 9 code apps" },
+  "approvedCategories": [
+    { "name": "Unit", "status": "essential", "approved": true, "mandatory": true },
+    { "name": "API/Integration", "status": "essential", "approved": true, "mandatory": true },
+    { "name": "Database/Data-Integrity", "status": "essential", "approved": true, "mandatory": true },
+    { "name": "Functional", "status": "essential", "approved": true, "mandatory": true },
+    { "name": "Smoke", "status": "essential", "approved": true, "mandatory": true },
+    { "name": "Regression", "status": "essential", "approved": true, "mandatory": true },
+    { "name": "Negative/Boundary/Edge/Error", "status": "essential", "approved": true, "mandatory": true },
+    { "name": "Authentication", "status": "recommended", "approved": true, "mandatory": false },
+    { "name": "Authorization", "status": "recommended", "approved": true, "mandatory": false },
+    { "name": "Security (webhook signature / replay)", "status": "recommended", "approved": true, "mandatory": false },
+    { "name": "E2E", "status": "recommended", "approved": true, "mandatory": false },
+    { "name": "Component", "status": "recommended", "approved": true, "mandatory": false },
+    { "name": "Third-Party Integration (test-mode/mock)", "status": "recommended", "approved": true, "mandatory": false },
+    { "name": "Accessibility", "status": "optional", "approved": true, "mandatory": false, "implemented": false },
+    { "name": "Visual Regression", "status": "optional", "approved": true, "mandatory": false, "implemented": false },
+    { "name": "Performance/Lighthouse", "status": "optional", "approved": true, "mandatory": false, "implemented": false },
+    { "name": "Load/Stress (k6)", "status": "optional", "approved": true, "mandatory": false, "implemented": false }
+  ],
+  "approvedTools": [
+    { "name": "vitest", "purpose": "unit + component + API", "approved": true, "paid": false, "version": "2.1.9" },
+    { "name": "supertest", "purpose": "Node API integration", "approved": true, "paid": false, "version": "7.0.0" },
+    { "name": "@playwright/test", "purpose": "E2E (chromium)", "approved": true, "paid": false, "version": "1.49.1" },
+    { "name": "@testing-library/react", "purpose": "component rendering", "approved": true, "paid": false, "version": "16.1.0" },
+    { "name": "@testing-library/jest-dom", "purpose": "DOM matchers", "approved": true, "paid": false, "version": "6.6.3" },
+    { "name": "@testing-library/user-event", "purpose": "component interaction", "approved": true, "paid": false, "version": "14.5.2" },
+    { "name": "jsdom", "purpose": "component DOM env", "approved": true, "paid": false, "version": "25.0.1" },
+    { "name": "exceljs", "purpose": "workbook generation", "approved": true, "paid": false, "version": "4.4.0" },
+    { "name": "pytest", "purpose": "aibot-backend (pre-existing)", "approved": true, "paid": false, "version": "8.3.4" }
+  ],
+  "appCodeChanges": [
+    "funnel-backend/src/index.js, 199-funnel-backend/src/index.js, funnel2-backend/src/index.js, admin-backend/src/index.js: export `app` and guard listen + all startup side-effects (pollers/WS/S3 archiver/hold sweeper) behind `if (process.env.NODE_ENV !== 'test')`. Non-behavioral in production (NODE_ENV is never 'test' there)."
+  ],
+  "mandatoryRegressionSuite": {
+    "prePushGate": "admin-backend/test/unit + the 4 frontend component suites (fast, DB-free). Installed at .git/hooks/pre-push; skips cleanly in deploy worktrees; bypass with --no-verify.",
+    "onDemandOrCI": "aibot pytest (needs venv) + all backend integration suites + E2E (need vsl_test; E2E also needs ports + chromium)."
+  },
+  "pendingDecisions": [
+    "Provision a persistent/CI test DB (currently an ephemeral local cluster under /tmp that is lost on reboot) and wire integration + aibot + E2E into deploy.yml / deploy-staging.yml as a CI stage.",
+    "Re-run E2E (e2e/funnel-stack.spec.js) after the chromium headless-shell finished downloading; was blocked only by the missing browser binary, stack booted fine.",
+    "Optional categories approved but NOT implemented: accessibility (axe), visual regression, Lighthouse, k6 load, scoped OWASP ZAP.",
+    "Deeper coverage: more admin-backend endpoints (133 total; 5 integration + converted-sheet unit so far), full payment→booking happy-path E2E with seeded slots + Razorpay test mode."
+  ],
+  "approvalHistory": [
+    { "at": "2026-11-09", "action": "Created /senior-qa-pro skill; scope=full plan; categories=all incl optional; tools=vitest+supertest+playwright", "commit": "2c8ffdb" },
+    { "at": "2026-11-09", "action": "Chunk A: admin-backend unit tests (DB mocked), workbook, manifest, pre-push hook", "commit": "2c8ffdb", "details": "15/15 passed" },
+    { "at": "2026-11-09", "action": "'finish all' then 'just finish it yourself': extend coverage to every app", "details": "Provisioned isolated vsl_test from prod schema (read-only dump); wired aibot pytest (1028); funnel/199/funnel2-backend Supertest integration incl. webhook replay-attack test; admin-backend integration (auth gate + DB read); 4 frontends component tests (38); E2E config+specs; extended pre-push gate; local only, not pushed." }
+  ]
+}

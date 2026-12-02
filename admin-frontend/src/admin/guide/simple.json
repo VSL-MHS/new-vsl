@@ -1,0 +1,397 @@
+{
+  "admin": {
+    "dailyTitle": "Your 2-minute daily check",
+    "daily": [
+      {
+        "title": "Open Notifications",
+        "text": "If it says \"Nothing needs your attention right now\", nothing is waiting. Otherwise read each card."
+      },
+      {
+        "title": "Look at Goals",
+        "text": "The team cards show each team's numbers in colour against the targets you set."
+      },
+      {
+        "title": "Check Appointments",
+        "text": "See the appointments the setters have fixed."
+      }
+    ],
+    "rules": [
+      "Delete account cannot be undone. If someone has only left for a while, switch them off instead.",
+      "Nothing in Set Targets is saved until you press Save.",
+      "In All Controls, a role tick applies to everyone in that role. Check the role name before you save."
+    ],
+    "keep": [
+      "management-goals",
+      "goals-set-targets",
+      "marketing-lead-registry",
+      "marketing-ad-script",
+      "marketing-meta-campaigns",
+      "marketing-comparing",
+      "marketing-analytics",
+      "sales-board",
+      "sales-fixed-appointments",
+      "sales-leads",
+      "sales-attendance",
+      "sales-wati",
+      "sales-organic",
+      "rb-vsl-funnel",
+      "ad-farmer",
+      "ad-farmer-creative",
+      "ad-farmer-playbook",
+      "ad-farmer-insights",
+      "ad-farmer-sheet",
+      "users-my-profile",
+      "users-all-users",
+      "users-all-controls",
+      "notifications",
+      "audit-logs"
+    ],
+    "firstDay": [
+      "Open Notifications. If it says \"Nothing needs your attention right now\", nothing is waiting.",
+      "Open Goals and look at the four team cards. Just look: nothing changes on this page.",
+      "Open Set Targets and check that this month's targets are filled in for every card.",
+      "Open All Users and look through the list, so you know who is on the team and who is switched off.",
+      "Open All Controls and see which pages each role can open. Only look on your first day.",
+      "Open Lead registry and try the Search name or phone box with a sample name."
+    ],
+    "help": [
+      {
+        "problem": "I cannot see a menu item such as Sales or Users.",
+        "cause": "Your role has not been given that page.",
+        "fix": "Ask your admin to tick View for it in All Controls."
+      },
+      {
+        "problem": "I can open a page but buttons are missing or grey.",
+        "cause": "You have View but not Edit rights.",
+        "fix": "Ask for Edit to be ticked for your role."
+      },
+      {
+        "problem": "A new team member cannot sign in.",
+        "cause": "Wrong phone number or password, or the account is switched off.",
+        "fix": "Check the phone in All Users, check the on/off switch, and set the password again if needed."
+      },
+      {
+        "problem": "Goals shows no colours or odd colours.",
+        "cause": "Targets are not set for that month and year.",
+        "fix": "Open Set Targets, choose the month and year, type the numbers and press Save."
+      },
+      {
+        "problem": "I typed targets but they are gone.",
+        "cause": "Save was not pressed.",
+        "fix": "Type them again and press Save. Wait for Saved."
+      },
+      {
+        "problem": "Something looks broken or shows an error I do not understand.",
+        "cause": "Could be a temporary problem.",
+        "fix": "Refresh once. If it stays, note the page name and the time and report it. Do not repeat the action many times."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "You press Delete account on someone who has only gone on a break. What happens?",
+        "options": [
+          "The account is removed for good and cannot be brought back",
+          "It is only hidden for a day",
+          "It is switched off and can be turned on again"
+        ],
+        "answer": 0,
+        "why": "Delete account cannot be undone. If someone has only left for a while, switch them off instead."
+      },
+      {
+        "q": "You type targets in Set Targets, then leave the page without pressing Save. What happens?",
+        "options": [
+          "They are saved automatically",
+          "Nothing is saved until you press Save, and the app asks \"Save changes?\" first",
+          "They are saved for next month"
+        ],
+        "answer": 1,
+        "why": "Nothing in Set Targets is saved until you press Save."
+      },
+      {
+        "q": "In All Controls you tick a page for the Junior Setter role. Who gets that page?",
+        "options": [
+          "Only you",
+          "Everyone in the Junior Setter role",
+          "Every setter and every coach"
+        ],
+        "answer": 1,
+        "why": "A role tick applies to everyone in that role. Check the role name before you save."
+      },
+      {
+        "q": "Where do you change the targets that the Goals cards use?",
+        "options": [
+          "On the Goals page itself",
+          "On the Set Targets page",
+          "In Audit Logs"
+        ],
+        "answer": 1,
+        "why": "Goals only shows numbers. Targets are changed on the Set Targets page."
+      },
+      {
+        "q": "Can you edit or delete a line in Audit Logs?",
+        "options": [
+          "Yes, with the pencil icon",
+          "Only the super admin can",
+          "No, it is read-only"
+        ],
+        "answer": 2,
+        "why": "Nothing in Audit Logs can be edited or deleted. Export CSV saves a copy, so keep it private."
+      }
+    ]
+  },
+  "setter": {
+    "dailyTitle": "Your daily routine",
+    "daily": [
+      {
+        "title": "Open the Dashboard",
+        "text": "Read your six cards: Assigned, Untouched, Call Back, Not Picked, Not Booked and Booked. It is only a view."
+      },
+      {
+        "title": "Work the Assigned list",
+        "text": "Leads whose call back time has come are shown first. Call them, then save the result."
+      },
+      {
+        "title": "Check Notifications once",
+        "text": "It shows your target alerts and your leave decisions."
+      }
+    ],
+    "rules": [
+      "Log in to your softphone (the calling app on your computer) before you press Call, or your line will not ring.",
+      "Remarks is required for every result except DNP. If you close the form in the middle of a call, the lead may be saved as Incomplete.",
+      "Once an appointment is fixed, you cannot change its time yourself."
+    ],
+    "keep": [
+      "dashboard",
+      "assigned",
+      "overall-leads",
+      "call-a-lead",
+      "call-form",
+      "fix-appointment",
+      "not-reached",
+      "leave-details",
+      "notifications"
+    ],
+    "firstDay": [
+      "Click Dashboard to see your six cards. Just look: nothing can be broken here.",
+      "Click Assigned. This is your main work list. Leads whose call back time has come are shown first.",
+      "Before your first call, log in to your softphone (the calling app on your computer) and keep it ready.",
+      "Press the Call button in the first lead's row. If the app asks \"Is your softphone / extension on?\", click Yes, I'm ready — start.",
+      "Answer your own phone line first. The lead is connected after that.",
+      "Fill the call details form while you talk, choose the result under Call Status, write your Remarks and save.",
+      "If you close the form by mistake, use the pencil icon (Edit call details) in the lead's row to open it again.",
+      "Click Overall Leads and try the search box. It is a safe way to find any lead you have ever been given."
+    ],
+    "help": [
+      {
+        "problem": "The Call button is grey.",
+        "cause": "A call or form is still open, you are offline, or your account is paused.",
+        "fix": "Finish and save the open form. If an offline dot shows, refresh the page. If you see the paused message, ask your manager to resume you: you cannot resume yourself."
+      },
+      {
+        "problem": "The message Your account is paused appears.",
+        "cause": "The app stopped your account, for example after a long time without activity, or an admin paused it.",
+        "fix": "Contact your manager to resume you. You cannot resume yourself."
+      },
+      {
+        "problem": "My phone line does not ring after I press Call.",
+        "cause": "The softphone may not be logged in.",
+        "fix": "Log in to the softphone, then press Call again."
+      },
+      {
+        "problem": "The app says that appointment hour is full.",
+        "cause": "The hour already has the maximum number of appointments.",
+        "fix": "Nothing was saved. Pick another time and save again."
+      },
+      {
+        "problem": "I booked the wrong appointment time and cannot change it.",
+        "cause": "A fixed appointment is locked for setters.",
+        "fix": "Ask your manager to change it."
+      },
+      {
+        "problem": "The app will not save my Call back.",
+        "cause": "The call back time is not in the future, or Remarks is empty.",
+        "fix": "Choose a later time and write Remarks."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "What must you do before you press Call?",
+        "options": [
+          "Nothing, just press Call",
+          "Log in to your softphone (the calling app on your computer)",
+          "Ask your manager"
+        ],
+        "answer": 1,
+        "why": "Your softphone must be ready first, or your line will not ring."
+      },
+      {
+        "q": "Remarks is required for every call result except which one?",
+        "options": [
+          "Call back",
+          "Booked",
+          "DNP"
+        ],
+        "answer": 2,
+        "why": "Remarks is required for every result except DNP."
+      },
+      {
+        "q": "You fixed an appointment at the wrong time. Can you change it yourself?",
+        "options": [
+          "No, it is locked. Ask your manager",
+          "Yes, press Edit",
+          "Yes, but only today"
+        ],
+        "answer": 0,
+        "why": "Once an appointment is fixed, you cannot change its time yourself."
+      },
+      {
+        "q": "You choose Call back. What must you pick?",
+        "options": [
+          "Any date",
+          "A date and time in the future",
+          "Nothing"
+        ],
+        "answer": 1,
+        "why": "A call back date in the past will not save."
+      },
+      {
+        "q": "You closed the call details form by mistake. What now?",
+        "options": [
+          "The call is lost",
+          "Open it again with the pencil icon (Edit call details) in the lead's row",
+          "Call the lead again"
+        ],
+        "answer": 1,
+        "why": "Use the pencil icon in the lead's row to open the form again."
+      }
+    ]
+  },
+  "hc": {
+    "dailyTitle": "Your daily routine",
+    "daily": [
+      {
+        "title": "Open the Dashboard",
+        "text": "Read the four cards at the top. It is only a view."
+      },
+      {
+        "title": "Grab a free appointment",
+        "text": "In Appointments, open All Appointments and press Grab on a free row. It moves into My Appointments."
+      },
+      {
+        "title": "Hold the 1:1 and record it",
+        "text": "In My Appointments press Start 1:1, fill the consult form and press Save & complete 1:1."
+      }
+    ],
+    "rules": [
+      "Once an appointment is grabbed, no one else can take it. Revert gives it back to everyone.",
+      "A saved refund cannot be edited or reverted from My Refund. Check the amount first.",
+      "Messages sent in Customer Care cannot be taken back. Read the message before you press Send."
+    ],
+    "keep": [
+      "dashboard",
+      "all-appointments",
+      "my-appointments",
+      "record-consultation",
+      "my-conversion",
+      "not-converted",
+      "my-refund",
+      "my-overall",
+      "wati",
+      "tactical-notifications",
+      "leave-and-photo"
+    ],
+    "firstDay": [
+      "Click Dashboard and read the four cards at the top. This is only a view: you cannot break anything here.",
+      "Click Appointments, then the tab All Appointments. This is the shared list of booked 1:1 calls (one-to-one consultations).",
+      "Use the search box to find a lead. Searching never changes anything.",
+      "When you are ready, press Grab on a free row. It turns into a green tick with \"Yours\" and moves into My Appointments.",
+      "Open the My Appointments tab and check your lead is there. If you grabbed by mistake, press Revert on that row and confirm.",
+      "After you hold the 1:1 call, press Start 1:1 on the row and fill the consult form. Press \"Save & complete 1:1\" when you are done.",
+      "Check where the lead went: My Conversion if Paid, Not Converted by Me if Not paid, or it stays in My Appointments if Follow up."
+    ],
+    "help": [
+      {
+        "problem": "The Grab button is missing on a row.",
+        "cause": "The row is already yours, or another coach holds it. You will see 'Yours' or 'Taken'.",
+        "fix": "Choose a free row. Press ↻ Refresh if the list looks old."
+      },
+      {
+        "problem": "'Save & complete 1:1' is greyed out.",
+        "cause": "A needed field is empty. Level, Consultation date, or for Paid: mode, amount and date.",
+        "fix": "Read the red line at the bottom of the form and fill the missing field."
+      },
+      {
+        "problem": "'Could not save — please try again.'",
+        "cause": "A weak internet connection or a short problem on the server.",
+        "fix": "Check the internet and press Save again. Your answers stay on screen, and a draft is kept if you reload."
+      },
+      {
+        "problem": "A paid lead is missing from My Conversion.",
+        "cause": "The consult may still be saved as Follow up or Not paid, or it was reverted.",
+        "fix": "Open My Overall and search the lead. Use Edit to check Status, then save again as Paid."
+      },
+      {
+        "problem": "I cannot find a Refund button.",
+        "cause": "Refund shows only on converted leads that are yours.",
+        "fix": "Open My Conversion and look at the row's Action area."
+      },
+      {
+        "problem": "I saved a refund by mistake.",
+        "cause": "A saved refund cannot be edited or reverted by a coach.",
+        "fix": "Do not try to record it again. Write down the lead name and tell your manager."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "You grabbed the wrong appointment. What do you do?",
+        "options": [
+          "Nothing, it is yours now",
+          "Press Revert on that row and confirm",
+          "Ask the setter to delete it"
+        ],
+        "answer": 1,
+        "why": "Revert gives the appointment back to All Appointments, and any coach can then grab it."
+      },
+      {
+        "q": "In the consult form you choose \"Not showed up\". Where does the lead go?",
+        "options": [
+          "To My Conversion",
+          "Back to the setter for a new appointment, and it leaves your list",
+          "It stays in My Appointments"
+        ],
+        "answer": 1,
+        "why": "Not showed up sends the lead back to the setter for a new appointment."
+      },
+      {
+        "q": "You saved a refund by mistake. Can you edit it from My Refund?",
+        "options": [
+          "Yes, press Edit",
+          "Yes, press Revert",
+          "No, a saved refund cannot be edited or reverted there"
+        ],
+        "answer": 2,
+        "why": "Check the amount before saving. If it is wrong, write down the lead name and tell your manager."
+      },
+      {
+        "q": "You pressed Send on a Customer Care message. Can you take it back?",
+        "options": [
+          "Yes, within a minute",
+          "No, messages sent cannot be taken back",
+          "Yes, from Send Log"
+        ],
+        "answer": 1,
+        "why": "Read the message before you press Send."
+      },
+      {
+        "q": "Which Status do you choose in the consult form so the lead appears in My Conversion?",
+        "options": [
+          "Follow up",
+          "Not paid",
+          "Paid"
+        ],
+        "answer": 2,
+        "why": "Choose Status Paid in the 1:1 Consult form, and the lead moves to My Conversion."
+      }
+    ]
+  }
+}
