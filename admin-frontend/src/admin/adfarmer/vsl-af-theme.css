@@ -1,0 +1,632 @@
+/* ==========================================================================
+   AD FARMER (Marketing) IN THE VSL ERP LOOK
+
+   Loaded last inside Ad Farmer's shadow root (after styles.css and
+   admin-skin.css — see ShadowHost.jsx), so it wins without touching either.
+   Same look as the rest of the admin (src/admin/vsl-theme.css): Outfit,
+   white canvas, thin #ececf3 lines, purple #6d28f0 accent, flat controls —
+   no raised "wall" ledges, no press-dip. Remove its import in ShadowHost.jsx
+   to get the previous look back.
+
+   `:is(<sel>, #vx-flat#vx-flat)` lifts a rule to ID-level specificity so it
+   beats the skin's class-based state rules (hover, active, selected) too.
+   ========================================================================== */
+
+/* ---------- Tokens: light ---------- */
+:host {
+  --ink: #1b1530;
+  --ink-soft: #3d3656;
+  --graphite: #6b6684;
+  --graphite-light: #9a96ad;
+  --graphite-on-ground: #5f5a78;
+  --rule: #ececf3;
+  --rule-soft: #f1f0f6;
+  --ground: #f7f5fc;
+  --ground-deep: #efedf6;
+  --panel: #ffffff;
+  --panel-sunk: #f7f5fc;
+  --sheet: #ffffff;
+  --dock: rgba(255, 255, 255, 0.96);
+  --dock-edge: #ececf3;
+  --stamp: #6d28f0;
+  --stamp-wash: #f1ebfe;
+  --sale: #6d28f0;
+  --sale-lift: #7c3aed;
+  --sale-deep: #5b21f5;
+  --c-ring-2: #6d28f0;
+  --sans: "Outfit", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  --mono: "Outfit", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  --code: "Outfit", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  --r: 10px;
+  --r-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(27, 21, 48, 0.05);
+  --shadow-md: 0 8px 24px -12px rgba(27, 21, 48, 0.18);
+  --bar: #ffffff;
+  --inverse: #6d28f0;
+  --inverse-soft: #7c3aed;
+  --wash: #f7f5fc;
+  --wash-deep: #efedf6;
+  --note-ink: #4c1d95;
+  --wash-note: #f6f2ff;
+  --wash-note-deep: #ece4fd;
+
+  /* the skin's helpers, re-pointed: flat gradient, soft glow instead of a ledge */
+  --adm-violet: linear-gradient(90deg, #5b21f5, #9b1ff2);
+  --adm-violet-wall: 0 6px 16px -8px rgba(109, 40, 240, 0.55);
+  --adm-tab-ink: #6b6684;
+  --adm-tab-hover: #f7f5fc;
+  --adm-card-shadow: 0 1px 2px rgba(27, 21, 48, 0.04), 0 8px 24px -16px rgba(27, 21, 48, 0.16);
+  --adm-glass: #ffffff;
+
+  --vx-accent: #6d28f0;
+  --vx-accent-ink: #6d28f0;
+  --vx-input: #e4e2ee;
+  --vx-ring: 0 0 0 3px rgba(109, 40, 240, 0.18);
+}
+
+/* ---------- Tokens: dark ---------- */
+:host([data-theme="dark"]) {
+  --ink: #ecebf5;
+  --ink-soft: #c9c7da;
+  --graphite: #a3a1b8;
+  --graphite-light: #8a889f;
+  --graphite-on-ground: #aeacc3;
+  --rule: #24243a;
+  --rule-soft: #1d1d2e;
+  --ground: #0c0c14;
+  --ground-deep: #0a0a12;
+  --panel: #14141f;
+  --panel-sunk: #1a1a28;
+  --sheet: #14141f;
+  --dock: rgba(20, 20, 31, 0.96);
+  --dock-edge: #24243a;
+  --stamp: #a98bff;
+  --stamp-wash: #221a3d;
+  --sale: #b49cff;
+  --sale-lift: #c4b2ff;
+  --sale-deep: #9b7cff;
+  --c-ring-2: #a98bff;
+  --bar: #14141f;
+  --inverse: #6d28f0;
+  --inverse-soft: #8b5cf6;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  --wash: #1a1a28;
+  --wash-deep: #20202f;
+  --note-ink: #c4b5fd;
+  --wash-note: #1d1830;
+  --wash-note-deep: #251f3d;
+  --adm-violet-wall: 0 6px 16px -8px rgba(109, 40, 240, 0.7);
+  --adm-tab-ink: #a3a1b8;
+  --adm-tab-hover: #1a1a28;
+  --adm-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --adm-glass: #14141f;
+  --vx-accent: #a98bff;
+  --vx-accent-ink: #a98bff;
+  --vx-input: #2c2c44;
+  --vx-ring: 0 0 0 3px rgba(169, 139, 255, 0.22);
+}
+
+/* ---------- Top card (funnel switch · tabs · counters + the period band) ---------- */
+:is(.stickytop, #vx-flat#vx-flat) {
+  background: var(--panel);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  box-shadow: var(--adm-card-shadow);
+}
+.stickytop .tickerbar { border-top-color: var(--rule); }
+
+/* Tabs: underline style, like the admin's own tab rows (Sales Board · Fixed Appointments …). */
+@media (min-width: 641px) {
+  :is(.nav__item, .navmore__btn, #vx-flat#vx-flat) {
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--graphite) !important;
+    font-weight: 600;
+    padding: 10px 4px !important;
+    margin: 0 8px;
+    border-bottom: 2px solid transparent !important;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  :is(.nav__item, .navmore__btn, #vx-flat#vx-flat):hover {
+    color: var(--ink) !important;
+    border-bottom-color: var(--vx-input) !important;
+  }
+  :is(.nav__item, .navmore__btn, #vx-flat#vx-flat)[aria-current="true"] {
+    color: var(--vx-accent) !important;
+    border-bottom-color: var(--vx-accent) !important;
+    font-weight: 700;
+  }
+  :host([data-theme="dark"]) :is(.nav__item, .navmore__btn, #vx-flat#vx-flat):not([aria-current="true"]) { color: var(--graphite) !important; }
+}
+.navmore__menu {
+  border-color: var(--rule);
+  box-shadow: 0 18px 44px rgba(27, 21, 48, 0.14), 0 2px 6px rgba(27, 21, 48, 0.06);
+}
+.navmore__item:hover { background: var(--panel-sunk); color: var(--vx-accent); }
+.navmore__item.is-on { background: rgba(109, 40, 240, 0.09); color: var(--vx-accent); }
+
+/* Funnel switch: a flat dropdown like the admin's (white, thin border, 12px corners). */
+:is(.fswitch__btn, #vx-flat#vx-flat) {
+  border: 1px solid var(--vx-input);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(27, 21, 48, 0.04);
+}
+:is(.fswitch__btn, #vx-flat#vx-flat):hover { border-color: #c9bdf7; background: var(--panel); }
+:is(.fswitch__btn, #vx-flat#vx-flat).is-open,
+:is(.fswitch__btn, #vx-flat#vx-flat).is-open:hover {
+  background: var(--panel);
+  color: var(--ink);
+  border-color: var(--vx-accent);
+  box-shadow: var(--vx-ring);
+}
+:is(.fswitch__btn, #vx-flat#vx-flat).is-open svg { color: var(--graphite); }
+:host([data-theme="dark"]) .fswitch__btn { color: var(--ink); }
+
+/* ---------- Period chips (Today · 7 days · 14 days · 30 days) ---------- */
+:is(.tickerbar__period, #vx-flat#vx-flat) {
+  border-radius: 9px;
+  color: var(--graphite);
+  font-weight: 600;
+}
+:is(.tickerbar__period, #vx-flat#vx-flat):hover { background: var(--panel-sunk); color: var(--vx-accent); }
+:is(.tickerbar__period--on, #vx-flat#vx-flat),
+:is(.tickerbar__period--on, #vx-flat#vx-flat):hover {
+  background: var(--adm-violet);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* ---------- Buttons ---------- */
+:is(.btn, #vx-flat#vx-flat) { border-radius: 12px; font-weight: 600; transform: none; }
+:is(.btn, #vx-flat#vx-flat):active { transform: none !important; }
+/* Quiet / outline buttons (Live only, With data, Test sets, Update, Today …) */
+:is(.btn--ghost, #vx-flat#vx-flat) {
+  background: var(--panel);
+  border: 1px solid var(--vx-input);
+  color: var(--vx-accent);
+  box-shadow: 0 1px 2px rgba(27, 21, 48, 0.04);
+}
+:is(.btn--ghost, #vx-flat#vx-flat):not(:disabled):hover { background: var(--panel-sunk); border-color: #c9bdf7; }
+:host([data-theme="dark"]) .btn--ghost { color: var(--vx-accent); }
+/* Selected / primary: flat purple gradient with a soft glow, no ledge */
+:is(.btn--primary, .btn--on, .btn.btn--ghost.btn--on, .btn.btn--quiet.btn--on, #vx-flat#vx-flat),
+:is(.btn--primary, .btn--on, #vx-flat#vx-flat):not(:disabled):hover {
+  background: var(--adm-violet);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: var(--adm-violet-wall);
+}
+:is(.btn--primary, .btn--on, #vx-flat#vx-flat):active { box-shadow: var(--adm-violet-wall) !important; }
+:is(.icon-btn, #vx-flat#vx-flat) { border-radius: 10px; }
+
+/* ---------- Segmented pickers (Ads / Ad sets, Leads / Sales, Playbook tabs …) ---------- */
+:is(.bump__pickset, .stabs, .ladderview__tabs, #vx-flat#vx-flat) {
+  background: var(--panel);
+  border: 1px solid var(--vx-input);
+  border-radius: 12px;
+  padding: 3px;
+  box-shadow: 0 1px 2px rgba(27, 21, 48, 0.04);
+}
+:is(.bump__pickset button, .stabs button, .ladderview__tab, #vx-flat#vx-flat) {
+  border-radius: 9px;
+  color: var(--graphite);
+  font-weight: 600;
+}
+:is(.bump__pickset button, .stabs button, .ladderview__tab, #vx-flat#vx-flat):hover { background: var(--panel-sunk); }
+:is(.bump__pickset button.is-on, .stabs button.is-on, .ladderview__tab.is-on, #vx-flat#vx-flat),
+:is([role="tablist"] [role="tab"][aria-selected="true"], #vx-flat#vx-flat),
+:is(.tpanel__opt--on, #vx-flat#vx-flat),
+:is(.tpanel__opt--on, #vx-flat#vx-flat):hover {
+  background: var(--adm-violet);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* ---------- Cards and tables ---------- */
+:is(.panel, #vx-flat#vx-flat) {
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  box-shadow: var(--adm-card-shadow);
+}
+.sheet thead th {
+  color: var(--graphite);
+  letter-spacing: 0.06em;
+}
+.section-title { color: var(--vx-accent); }
+:host([data-theme="dark"]) .section-title { color: var(--vx-accent); }
+
+/* ---------- Fields ---------- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):where(:not([type="search"], [placeholder*="search" i], [placeholder^="find" i], .set-inc-search)):focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--vx-accent);
+  box-shadow: var(--vx-ring);
+}
+:focus-visible { outline-color: #8b5cf6; }
+
+/* ---------- Results summary (Spend · Opt-ins · Leads · CPL · Tripwire ·
+   Programme L1/L2/All · ROAS) as separate KPI cards, the admin's tone-card
+   recipe: 110° pastel gradient, 2px tone border at 18%, coloured shadow,
+   2px lift on hover. Tones cycle lavender · blue · mint · apricot · aqua · rose.
+   Green / red figures (money that arrived / was refused) keep their colour. */
+.metrics > .metric:nth-child(6n+1) { --t: #7c3aed; --t-rgb: 124, 58, 237; --t-deep: #6d28d9; --t-g1: #faf7ff; --t-g2: #f1e9ff; --t-dl: #c4b5fd; --t-dv: #ddd6fe; }
+.metrics > .metric:nth-child(6n+2) { --t: #1d4ed8; --t-rgb: 29, 78, 216; --t-deep: #1e3a8a; --t-g1: #f6f9ff; --t-g2: #e3edff; --t-dl: #93c5fd; --t-dv: #bfdbfe; }
+.metrics > .metric:nth-child(6n+3) { --t: #15803d; --t-rgb: 21, 128, 61; --t-deep: #166534; --t-g1: #f4fdf7; --t-g2: #dcf7e6; --t-dl: #86efac; --t-dv: #bbf7d0; }
+.metrics > .metric:nth-child(6n+4) { --t: #c2650a; --t-rgb: 194, 101, 10; --t-deep: #b45309; --t-g1: #fffcf2; --t-g2: #fff1d6; --t-dl: #fcd34d; --t-dv: #fde68a; }
+.metrics > .metric:nth-child(6n+5) { --t: #0e7490; --t-rgb: 14, 116, 144; --t-deep: #0e7490; --t-g1: #f3fcfe; --t-g2: #dcf3f9; --t-dl: #67e8f9; --t-dv: #a5f3fc; }
+.metrics > .metric:nth-child(6n+6) { --t: #e11d48; --t-rgb: 225, 29, 72; --t-deep: #be123c; --t-g1: #fff8f9; --t-g2: #ffe8ec; --t-dl: #fda4af; --t-dv: #fecdd3; }
+
+:is(.metrics, #vx-flat#vx-flat) {
+  /* flex-wrap, not a grid: a short last row stretches to the full width
+     instead of leaving empty slots */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+:is(.metrics > .metric, #vx-flat#vx-flat) {
+  flex: 1 1 190px;
+  min-width: 0;
+  padding: 16px 18px;
+  gap: 4px;
+  background: linear-gradient(110deg, var(--t-g1), var(--t-g2));
+  border: 2px solid rgba(var(--t-rgb), 0.18);
+  border-radius: 16px;
+  box-shadow: 0 12px 26px -16px rgba(var(--t-rgb), 0.55), 0 2px 6px rgba(var(--t-rgb), 0.06);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+:is(.metrics > .metric, #vx-flat#vx-flat):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -16px rgba(var(--t-rgb), 0.65), 0 2px 6px rgba(var(--t-rgb), 0.08);
+}
+.metrics .metric__key { color: var(--t); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
+.metrics .metric__val { color: var(--t-deep); font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.metrics .metric__val.metric__val--good { color: var(--live); }
+.metrics .metric__val.metric__val--bad { color: var(--grave); }
+.metrics .metric__sub { color: var(--graphite); font-size: 12px; }
+.metrics .metric__row i { color: var(--ink-soft); }
+
+:host([data-theme="dark"]) :is(.metrics > .metric, #vx-flat#vx-flat) {
+  background: linear-gradient(110deg, rgba(var(--t-rgb), 0.08), rgba(var(--t-rgb), 0.20)), var(--panel);
+  border-color: rgba(var(--t-rgb), 0.28);
+  box-shadow: 0 12px 26px -18px rgba(var(--t-rgb), 0.7);
+}
+:host([data-theme="dark"]) .metrics .metric__key { color: var(--t-dl); }
+:host([data-theme="dark"]) .metrics .metric__val { color: var(--t-dv); }
+:host([data-theme="dark"]) .metrics .metric__val.metric__val--good { color: #4ade80; }
+:host([data-theme="dark"]) .metrics .metric__val.metric__val--bad { color: #fb7185; }
+
+@media (max-width: 640px) {
+  :is(.metrics, #vx-flat#vx-flat) { gap: 10px; }
+  :is(.metrics > .metric, #vx-flat#vx-flat) { flex: 1 1 calc(50% - 5px); padding: 12px 12px; border-radius: 14px; }
+  .metrics .metric__val { font-size: 20px; }
+  .metrics .metric__key { font-size: 12px; }
+}
+
+/* ---------- Date filter: 1D · 7D · 15D · 30D · Custom (ui/spanpicker.jsx) ----------
+   The admin app's own date row: one white segmented box, the picked chip a flat
+   purple gradient, Custom (calendar icon + the applied dates, or "Maximum") last. */
+:is(.spanseg, #vx-flat#vx-flat) {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px !important;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--vx-input);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(27, 21, 48, 0.05);
+  max-width: 100%;
+  overflow: visible !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+:is(.spanseg__btn, #vx-flat#vx-flat) {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--graphite);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+:is(.spanseg__btn, #vx-flat#vx-flat):hover:not(.is-on) { background: var(--panel-sunk); color: var(--vx-accent); }
+:is(.spanseg__btn, #vx-flat#vx-flat).is-on { background: var(--adm-violet); color: #fff; }
+.spanseg .cal { display: inline-flex; min-width: 0; }
+.spanseg__custom { min-width: 0; }
+.spanseg__custom > span { overflow: hidden; text-overflow: ellipsis; }
+.spanseg__custom svg { flex: none; }
+
+/* The Custom card: the four named ranges in a row on top, the two months under them. */
+.cal__panel--compact { flex-direction: column; }
+.cal__panel--compact .cal__presets {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  width: auto;
+  max-height: none;
+  gap: 2px;
+  margin: 12px 14px 0;
+  padding: 4px;
+  border: 1px solid var(--vx-input);
+  border-radius: 12px;
+  overflow: visible;
+}
+.cal__panel--compact .cal__preset {
+  width: auto;
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-weight: 600;
+  color: var(--graphite);
+  text-align: center;
+}
+.cal__panel--compact .cal__preset:hover:not(.cal__preset--on) { background: var(--panel-sunk); color: var(--vx-accent); }
+:is(.cal__panel--compact .cal__preset--on, #vx-flat#vx-flat) { background: var(--adm-violet); color: #fff; }
+.calsheet__presets:has(> .cal__preset:only-child) { display: none; }
+
+/* Phones: the row fills the width; the Dashboard shows this same row instead of its compact pair. */
+@media (max-width: 640px) {
+  :is(.spanseg, #vx-flat#vx-flat) { display: flex; flex: 1 1 100%; width: 100%; margin-left: 0; }
+  :is(.spanseg__btn, #vx-flat#vx-flat) { flex: 1 1 0; min-width: 0; height: 32px; padding: 0 4px; font-size: 12px; }
+  :is(.spanseg .cal, #vx-flat#vx-flat) { flex: 2 1 0; min-width: 0; }
+  .spanseg .cal .spanseg__custom { width: 100%; }
+  :is(.cockpit__head > .spanpicker, #vx-flat#vx-flat) { display: flex; }
+  :is(.cockpit__head > .cockpit__phonepicks, #vx-flat#vx-flat) { display: none; }
+  .cockpit__head { flex-wrap: wrap; }
+}
+
+/* Ticker band's period chips (1D · 7D · 15D · 30D) in the same segmented box. */
+:is(.tickerbar__periods, #vx-flat#vx-flat) {
+  gap: 2px;
+  padding: 3px;
+  margin-right: 8px;
+  border: 1px solid var(--vx-input);
+  border-radius: 12px;
+  background: var(--panel);
+}
+:is(.tickerbar__period, #vx-flat#vx-flat) { padding: 6px 12px; font-weight: 700; }
+
+/* ---------- Ads Data / Creative filter rows (Rank by · Show · Score · Run · Add up by ·
+   Category) as segmented toggles: each row's chips in one white box, the label
+   (RANK BY …) in front of it, the picked chip a flat purple gradient. ---------- */
+:is(.rankseg, #vx-flat#vx-flat) {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 3px;
+  background: var(--panel);
+  border: 1px solid var(--vx-input);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(27, 21, 48, 0.05);
+}
+:is(.rankseg > .btn, #vx-flat#vx-flat) {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--graphite);
+  font-weight: 600;
+  box-shadow: none;
+}
+:is(.rankseg > .btn, #vx-flat#vx-flat):not(:disabled):not(.btn--on):hover { background: var(--panel-sunk); color: var(--vx-accent); }
+:is(.rankseg > .btn.btn--on, #vx-flat#vx-flat),
+:is(.rankseg > .btn.btn--on, #vx-flat#vx-flat):not(:disabled):hover {
+  background: var(--adm-violet);
+  color: #fff;
+  box-shadow: none;
+}
+.rankseg > .btn.btn--on svg { color: #fff; }
+.rankpanel__group .bentorow__title { color: var(--graphite); letter-spacing: 0.08em; }
+@media (max-width: 640px) {
+  :is(.rankseg > .btn, #vx-flat#vx-flat) { min-height: 28px; padding: 0 10px; }
+}
+
+/* ---------- …and each of those rows is its own card (Ads Data, Creative) ----------
+   The big panel around them goes; every group (label + toggle) and the search
+   sit in their own white card, side by side, wrapping as the width allows. */
+:is(.rankpanel, #vx-flat#vx-flat) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  gap: 12px;
+}
+.rankpanel > .row { gap: 12px !important; }
+:is(.rankpanel__group, #vx-flat#vx-flat),
+:is(.rankpanel__search, #vx-flat#vx-flat) {
+  gap: 10px;
+  margin: 0;
+  padding: 8px 10px 8px 14px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  box-shadow: var(--adm-card-shadow);
+}
+:is(.rankpanel__search, #vx-flat#vx-flat) { padding: 8px 14px; align-self: stretch; }
+.rankpanel__search .input { border: 0; background: transparent; box-shadow: none; }
+.rankpanel__search .input:focus-visible { box-shadow: none; }
+.rankpanel__note { padding-left: 4px; }
+/* the phone's Filters button reads as a small card too */
+:is(.rankfold, #vx-flat#vx-flat) { padding: 6px 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); box-shadow: var(--adm-card-shadow); }
+
+@media (max-width: 640px) {
+  :is(.rankpanel, #vx-flat#vx-flat) { padding: 0; gap: 10px; }
+  /* each card is full width and its toggle swipes sideways inside it */
+  :is(.rankpanel__group, #vx-flat#vx-flat) { margin: 0; padding: 8px 10px; flex: 1 0 100%; }
+  :is(.rankpanel__search, #vx-flat#vx-flat) { flex: 1 0 100%; }
+}
+
+/* ---------- Ads Data in two lines: page buttons · RANK BY · dates, then
+   SHOW · SCORE · RUN · search. Slightly tighter cards so each line fits. ---------- */
+@media (min-width: 641px) {
+  .rankpanel__top { display: none !important; }
+  .page-head .rankpanel__group--head { order: 5; }
+}
+:is(.rankpanel__group, #vx-flat#vx-flat), :is(.rankpanel__search, #vx-flat#vx-flat) { padding: 5px 6px 5px 12px; gap: 8px; border-radius: 14px; }
+:is(.rankpanel__search, #vx-flat#vx-flat) { padding: 5px 12px; }
+:is(.rankseg > .btn, #vx-flat#vx-flat) { min-height: 28px; padding: 0 10px; }
+.rankpanel__group .bentorow__title { font-size: 12px; }
+@media (max-width: 640px) {
+  .page-head .rankpanel__group--head { order: 10; flex: 1 0 100%; }
+}
+/* Ads Data, two lines: [i · view · Score guide · With data · Merge copies · RANK BY]
+   then [SHOW · SCORE · RUN · search · dates]. Phones keep the dates in the head. */
+.rankpanel__dates { display: flex; flex: 0 0 auto; margin-left: auto; }
+@media (min-width: 641px) {
+  .page-head__dates--phone { display: none !important; }
+  .page-head .rankpanel__group--head { order: 5; margin-right: auto; }
+  :is(.rankpanel__search, #vx-flat#vx-flat) { flex: 1 1 140px; min-width: 140px; }
+}
+@media (max-width: 640px) {
+  .rankpanel__dates { display: none !important; }
+}
+/* tighter, so each line fits from ~1180px of content width */
+@media (min-width: 641px) {
+  .rankpanel > .row, .rankpanel__more { gap: 10px !important; }
+  :is(.rankpanel__group, #vx-flat#vx-flat) { padding: 4px 4px 4px 10px; gap: 6px; }
+  :is(.rankseg > .btn, #vx-flat#vx-flat) { padding: 0 8px; font-size: 12.5px; }
+  .rankpanel__group .bentorow__title { letter-spacing: 0.05em; }
+  :is(.rankpanel__dates .spanseg__btn, #vx-flat#vx-flat) { height: 30px; padding: 0 9px; font-size: 12.5px; }
+  :is(.rankpanel__dates .spanseg, #vx-flat#vx-flat) { padding: 3px; }
+}
+@media (min-width: 641px) {
+  :is(.rankseg > .btn, #vx-flat#vx-flat) { padding: 0 7px; font-size: 12px; }
+  :is(.rankpanel__search, #vx-flat#vx-flat) { flex: 1 1 110px; min-width: 110px; }
+  :is(.rankpanel__dates .spanseg__btn, #vx-flat#vx-flat) { padding: 0 8px; font-size: 12px; }
+  .rankpanel__group .bentorow__title { letter-spacing: 0.03em; }
+}
+/* inside a card the toggle needs no second frame of its own */
+:is(.rankpanel__group .rankseg, #vx-flat#vx-flat) { border: 0; box-shadow: none; padding: 0; background: transparent; }
+/* Ads Data: the search sits at the right end of line 1 on a desktop; phones keep it in Filters. */
+@media (min-width: 641px) {
+  .rankpanel__search--phone { display: none !important; }
+  .page-head .rankpanel__search--head { order: 6; flex: 1 1 140px; min-width: 120px; margin-left: 0; }
+  .page-head .rankpanel__group--head { margin-right: 0; }
+  .rankpanel__dates { margin-left: auto; }
+}
+@media (max-width: 640px) {
+  .rankpanel__search--head { display: none !important; }
+}
+
+/* Search boxes never light up when clicked (the user's call, 2026-11-14): the
+   field focus rule above skips search fields, and this keeps the browser's own
+   focus outline off them too. */
+:is(input[type="search"], input[placeholder*="search" i], input[placeholder^="find" i]):is(:focus, :focus-visible) { outline: none !important; }
+
+/* ---------- Budget planner: the five figures under the month picker ----------
+   (Now · <month> in all · what the budget buys · Against now · Last 7 days)
+   as the admin's tone cards — the same recipe as the Results KPI cards above.
+   Tones: lavender · blue · aqua · mint · mint; a "warn" reading turns apricot. */
+.plan__stats > .plan__card:nth-child(1) { --t: #7c3aed; --t-rgb: 124, 58, 237; --t-deep: #6d28d9; --t-g1: #faf7ff; --t-g2: #f1e9ff; --t-dl: #c4b5fd; --t-dv: #ddd6fe; }
+.plan__stats > .plan__card:nth-child(2) { --t: #1d4ed8; --t-rgb: 29, 78, 216; --t-deep: #1e3a8a; --t-g1: #f6f9ff; --t-g2: #e3edff; --t-dl: #93c5fd; --t-dv: #bfdbfe; }
+.plan__stats > .plan__card:nth-child(3) { --t: #0e7490; --t-rgb: 14, 116, 144; --t-deep: #0e7490; --t-g1: #f3fcfe; --t-g2: #dcf3f9; --t-dl: #67e8f9; --t-dv: #a5f3fc; }
+.plan__stats > .plan__card:nth-child(n+4) { --t: #15803d; --t-rgb: 21, 128, 61; --t-deep: #166534; --t-g1: #f4fdf7; --t-g2: #dcf7e6; --t-dl: #86efac; --t-dv: #bbf7d0; }
+.plan__stats > .plan__card.plan__card--warn { --t: #c2650a; --t-rgb: 194, 101, 10; --t-deep: #b45309; --t-g1: #fffcf2; --t-g2: #fff1d6; --t-dl: #fcd34d; --t-dv: #fde68a; }
+
+:is(.plan__stats, #vx-flat#vx-flat) {
+  gap: 14px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+:is(.plan__stats .plan__card, #vx-flat#vx-flat) {
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 16px !important;
+  background: linear-gradient(110deg, var(--t-g1), var(--t-g2));
+  border: 2px solid rgba(var(--t-rgb), 0.18) !important;
+  border-radius: 16px;
+  box-shadow: 0 12px 26px -16px rgba(var(--t-rgb), 0.55), 0 2px 6px rgba(var(--t-rgb), 0.06);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+:is(.plan__stats .plan__card, #vx-flat#vx-flat):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -16px rgba(var(--t-rgb), 0.65), 0 2px 6px rgba(var(--t-rgb), 0.08);
+}
+:is(.plan__stats .plan__card i, #vx-flat#vx-flat) { color: var(--t); font-size: 11.5px; font-weight: 700; letter-spacing: 0.07em; }
+:is(.plan__stats .plan__card b, #vx-flat#vx-flat) { color: var(--t-deep); font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+:is(.plan__stats .plan__card span, #vx-flat#vx-flat) { color: var(--graphite); font-size: 12px; line-height: 1.4; }
+
+:host([data-theme="dark"]) :is(.plan__stats .plan__card, #vx-flat#vx-flat) {
+  background: linear-gradient(110deg, rgba(var(--t-rgb), 0.08), rgba(var(--t-rgb), 0.20)), var(--panel);
+  border-color: rgba(var(--t-rgb), 0.28) !important;
+  box-shadow: 0 12px 26px -18px rgba(var(--t-rgb), 0.7);
+}
+:host([data-theme="dark"]) :is(.plan__stats .plan__card i, #vx-flat#vx-flat) { color: var(--t-dl); }
+:host([data-theme="dark"]) :is(.plan__stats .plan__card b, #vx-flat#vx-flat) { color: var(--t-dv); }
+
+/* Five across while there is room; then 3 + 2, then 2 + 2 + 1 (the rows keep
+   their gaps — the old divider-line rules for those widths no longer apply). */
+@media (max-width: 1280px) { :is(.plan__stats, #vx-flat#vx-flat) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1000px) { :is(.plan__stats, #vx-flat#vx-flat) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) {
+  :is(.plan__stats, #vx-flat#vx-flat) { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  :is(.plan__stats .plan__card b, #vx-flat#vx-flat) { font-size: 21px; }
+}
+
+/* Top bar (tabs · status) as plain text on the page — no card behind it (2026-11-15).
+   Keeps a page-coloured fill so the pinned bar still hides what scrolls under it. */
+:is(.stickytop, #vx-flat#vx-flat) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--vx-bg, #fff) !important;
+}
+:host([data-theme="dark"]) :is(.stickytop, #vx-flat#vx-flat) { background: var(--vx-bg, #0c0c14) !important; }
+.stickytop .topbar { padding-left: 0 !important; }
+
+/* Desktop: no empty band between the tab bar and the page (the user's call,
+   2026-11-17) — was the bar's 10px margin + the page's 26px top padding. The padding
+   is a variable (--main-pt) the Dashboard's dark ground reads, so change the variable. */
+@media (min-width: 761px) {
+  :is(.stickytop, #vx-flat#vx-flat) { margin-bottom: 0 !important; }
+  .main { --main-pt: 8px; }
+}
+
+/* ==========================================================================
+   MARKETING BOARD (views/MarketingBoard.jsx, 2026-11-23) — Ads Data's own
+   sheet and Rank-by row; only the totals row and the creative title need a
+   line of their own.
+   ========================================================================== */
+.mboard td { white-space: nowrap; }
+.mboard .cwork__title { display: block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; font-size: 11.5px; color: var(--graphite); }
+.mboard tfoot .mboard__total td { font-weight: 700; border-top: 2px solid var(--rule, #ececf3); }
+.mboard .mboard__trunc { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+.mboard .perf__toggle--set .mono-dim { font-weight: 500; }
+/* Marketing Board toolbar + column chooser (RB Module's layout, Ad Farmer's pieces). */
+.mboard__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+.mboard__bar--end { justify-content: flex-end; }
+.mboard__tools { gap: 8px; flex-wrap: wrap; }
+.mboard__danger { color: var(--bad, #b42318); }
+.mboard__notice { margin: 0 0 8px; color: var(--good, #15803d); font-size: 12px; }
+.mboard__colhint { margin: 0 0 12px; font-size: 13px; color: var(--graphite); }
+.mboard__colname { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+.mboard__colgroup { margin: 0 0 14px; }
+.mboard__colgroup header { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; font-size: 13px; }
+.mboard__colgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.mboard__err { margin: 6px 0 0; color: var(--bad, #b42318); font-size: 12.5px; }

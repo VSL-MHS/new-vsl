@@ -1,0 +1,125 @@
+name: Deploy to staging
+
+# Auto-deploys on every push to staging: SSH into mhs-staging-apps as the
+# dedicated `vsl` account (not a person's) -> pull -> deps + restart for all
+# four backends, rebuild all four real frontends. funnel2-frontend needs
+# VITE_API_URL=/support/api at build time - it's served under /support/ on
+# the same domain as funnel-backend, so a bare relative /api/... call would
+# silently collide with funnel-backend's own /api. Unlike production, this
+# box's SSH isn't locked to a single admin IP, so a GitHub-hosted runner can
+# reach it directly - no self-hosted runner needed here.
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging-vsl
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: SSH -> pull, install, build, restart
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.STAGING_HOST }}
+          username: ${{ secrets.STAGING_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          port: 22
+          command_timeout: 15m
+          script: |
+            set -eu
+            cd ~/vsl-app
+            REPO="$PWD"
+            PREV_HEAD=$(git rev-parse HEAD)
+            STEP="init"
+
+            rollback() {
+              rc=$?
+              echo "DEPLOY FAILED at: $STEP (exit $rc) - rolling back"
+              cd "$REPO" || true
+              git reset --hard "$PREV_HEAD" 2>/dev/null || true
+              pm2 restart vsl-funnel-api vsl-funnel2-api vsl-consult-api vsl-admin-api vsl-aibot-api --update-env 2>/dev/null || true
+              echo "rolled back to $PREV_HEAD"
+              exit $rc
+            }
+            trap rollback ERR
+
+            STEP="git-pull"
+            git fetch origin staging
+            git reset --hard origin/staging
+
+            STEP="install-backends"
+            npm --prefix funnel-backend ci
+            npm --prefix funnel2-backend ci
+            npm --prefix 199-funnel-backend ci
+            npm --prefix admin-backend ci
+
+            # Schema changes from admin-backend/migrations (DB phase A). --production only
+            # lifts the guard meant for a developer's Mac (it also matches a DB on
+            # 127.0.0.1:5432); the target is this box's own .env DATABASE_URL.
+            STEP="migrate"
+            (cd admin-backend && node scripts/migrate.mjs --deploy --production)
+
+            STEP="install-aibot"
+            # AI Assistant (FastAPI). The venv is untracked, so git reset keeps it.
+            [ -d aibot-backend/.venv ] || python3.12 -m venv aibot-backend/.venv
+            aibot-backend/.venv/bin/pip install -q -r aibot-backend/requirements.txt
+
+            STEP="build-frontends"
+            npm --prefix funnel-frontend ci && npm --prefix funnel-frontend run build
+            npm --prefix funnel2-frontend ci && VITE_API_URL=/support/api npm --prefix funnel2-frontend run build
+            npm --prefix 199-funnel-frontend ci && npm --prefix 199-funnel-frontend run build
+            npm --prefix admin-frontend ci && npm --prefix admin-frontend run build
+
+            STEP="restart"
+            pm2 restart vsl-funnel-api --update-env || pm2 start funnel-backend/src/index.js --name vsl-funnel-api --cwd ~/vsl-app/funnel-backend
+            pm2 restart vsl-funnel2-api --update-env || pm2 start funnel2-backend/src/index.js --name vsl-funnel2-api --cwd ~/vsl-app/funnel2-backend
+            pm2 restart vsl-consult-api --update-env || pm2 start 199-funnel-backend/src/index.js --name vsl-consult-api --cwd ~/vsl-app/199-funnel-backend
+            pm2 restart vsl-admin-api --update-env || pm2 start admin-backend/src/index.js --name vsl-admin-api --cwd ~/vsl-app/admin-backend
+            pm2 restart vsl-aibot-api --update-env || pm2 start aibot-backend/.venv/bin/uvicorn --name vsl-aibot-api --cwd ~/vsl-app/aibot-backend --interpreter none -- main:app --host 127.0.0.1 --port 3021 --workers 1
+
+            trap - ERR
+            pm2 save 2>/dev/null || true
+            echo "Deployed $(git rev-parse --short HEAD) on staging"
+
+      - name: Notify Discord
+        if: always()
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL_STAGING }}
+          STATUS: ${{ job.status }}
+          COMMIT_SHA: ${{ github.sha }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          ACTOR: ${{ github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [ "$STATUS" = "success" ]; then
+            COLOR=3066993
+            TITLE="✅ VSL staging deploy succeeded"
+          else
+            COLOR=15158332
+            TITLE="❌ VSL staging deploy FAILED"
+          fi
+
+          MSG_LINE="${COMMIT_MSG%%$'\n'*}"
+          if [ ${#MSG_LINE} -gt 300 ]; then
+            MSG_LINE="${MSG_LINE:0:300}…"
+          fi
+
+          PAYLOAD=$(jq -n \
+            --arg title "$TITLE" \
+            --argjson color "$COLOR" \
+            --arg commit "${COMMIT_SHA:0:7}" \
+            --arg msg "$MSG_LINE" \
+            --arg actor "$ACTOR" \
+            --arg url "$RUN_URL" \
+            '{embeds: [{title: $title, color: $color, url: $url, fields: [
+              {name: "Commit", value: $commit, inline: true},
+              {name: "Triggered by", value: $actor, inline: true},
+              {name: "Message", value: $msg}
+            ]}]}')
+
+          curl -sf -H "Content-Type: application/json" -X POST -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"

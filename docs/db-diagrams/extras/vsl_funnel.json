@@ -1,0 +1,307 @@
+{
+ "infer": false,
+ "groups": {
+  "public.batches": "Booking & content",
+  "public.slot_days": "Booking & content",
+  "public.slots": "Booking & content",
+  "public.testimonials": "Booking & content",
+  "public.media": "Booking & content",
+  "public.lead_arrivals": "Funnel capture",
+  "public.submissions": "Funnel capture",
+  "public.webhook_events": "Funnel capture",
+  "public.settings": "Funnel capture",
+  "public.leads": "Leads",
+  "public.users": "Team & admin",
+  "public.lead_assignments": "Team & admin",
+  "public.lead_uploads": "Team & admin",
+  "public.tactical_meetings": "Team & admin",
+  "public.calls": "Calling",
+  "public.call_notes": "Calling",
+  "public.payments": "Payments",
+  "public.unmatched_payments": "Payments",
+  "public.wa_messages": "WhatsApp",
+  "public.wa_reads": "WhatsApp",
+  "public.af_campaigns": "AdFarmer ads",
+  "public.af_adsets": "AdFarmer ads",
+  "public.af_ads": "AdFarmer ads",
+  "public.af_ad_leads": "AdFarmer ads",
+  "public.af_conversion_rows": "AdFarmer ads",
+  "public.af_spend_ads": "Ad spend",
+  "public.af_spend_adsets": "Ad spend",
+  "public.af_spend_rows": "Ad spend",
+  "public.meta_ad_daily": "Ad spend",
+  "public.adfarmer_docs": "Ad spend",
+  "public.adfarmer_backups": "Ad spend",
+  "chat_memory.chat_messages": "Chat bot memory",
+  "chat_memory.chat_summaries": "Chat bot memory"
+ },
+ "groupOrder": [
+  "Leads",
+  "Funnel capture",
+  "Booking & content",
+  "Team & admin",
+  "Calling",
+  "Payments",
+  "WhatsApp",
+  "AdFarmer ads",
+  "Ad spend",
+  "Chat bot memory"
+ ],
+ "rels": [
+  {
+   "a": "public.leads",
+   "ac": "assigned_user_id",
+   "b": "public.users",
+   "bc": "id",
+   "k": "logical",
+   "note": "Setter the lead is assigned to"
+  },
+  {
+   "a": "public.leads",
+   "ac": "batch_code",
+   "b": "public.batches",
+   "bc": "code",
+   "k": "logical",
+   "note": "Batch the lead is booked into"
+  },
+  {
+   "a": "public.lead_arrivals",
+   "ac": "phone",
+   "b": "public.leads",
+   "bc": "phone",
+   "k": "logical",
+   "note": "One row per landing-page visit"
+  },
+  {
+   "a": "public.submissions",
+   "ac": "phone",
+   "b": "public.leads",
+   "bc": "phone",
+   "k": "logical",
+   "note": "One row per checkout attempt"
+  },
+  {
+   "a": "public.payments",
+   "ac": "phone",
+   "b": "public.leads",
+   "bc": "phone",
+   "k": "logical",
+   "note": "Captured Razorpay payment"
+  },
+  {
+   "a": "public.payments",
+   "ac": "order_id",
+   "b": "public.submissions",
+   "bc": "rzp_order_id",
+   "k": "logical",
+   "note": "Payment for a checkout order"
+  },
+  {
+   "a": "public.unmatched_payments",
+   "ac": "order_id",
+   "b": "public.submissions",
+   "bc": "rzp_order_id",
+   "k": "logical",
+   "note": "Webhook payment with no matching order"
+  },
+  {
+   "a": "public.call_notes",
+   "ac": "lead_phone",
+   "b": "public.leads",
+   "bc": "phone",
+   "k": "logical",
+   "note": "Setter call form for a lead"
+  },
+  {
+   "a": "public.call_notes",
+   "ac": "caller_id",
+   "b": "public.users",
+   "bc": "id",
+   "k": "logical",
+   "note": "Setter who filled the form"
+  },
+  {
+   "a": "public.call_notes",
+   "ac": "batch_code",
+   "b": "public.batches",
+   "bc": "code",
+   "k": "logical",
+   "note": "Batch picked on the call"
+  },
+  {
+   "a": "public.call_notes",
+   "ac": "call_id",
+   "b": "public.calls",
+   "bc": "id",
+   "k": "logical",
+   "note": "Telephony call the form belongs to"
+  },
+  {
+   "a": "public.calls",
+   "ac": "lead_phone",
+   "b": "public.leads",
+   "bc": "phone",
+   "k": "logical",
+   "note": "Dialled / incoming number"
+  },
+  {
+   "a": "public.calls",
+   "ac": "caller_id",
+   "b": "public.users",
+   "bc": "id",
+   "k": "logical",
+   "note": "Agent on the call"
+  },
+  {
+   "a": "public.calls",
+   "ac": "note_id",
+   "b": "public.call_notes",
+   "bc": "id",
+   "k": "logical",
+   "note": "Form saved after the call"
+  },
+  {
+   "a": "public.lead_assignments",
+   "ac": "lead_phone",
+   "b": "public.leads",
+   "bc": "phone",
+   "k": "logical",
+   "note": "Assignment history"
+  },
+  {
+   "a": "public.lead_assignments",
+   "ac": "caller_id",
+   "b": "public.users",
+   "bc": "id",
+   "k": "logical",
+   "note": "Setter it went to"
+  },
+  {
+   "a": "public.slots",
+   "ac": "lead_phone",
+   "b": "public.leads",
+   "bc": "phone",
+   "k": "logical",
+   "note": "Consultation slot booked by the lead"
+  },
+  {
+   "a": "public.slots",
+   "ac": "slot_date",
+   "b": "public.slot_days",
+   "bc": "slot_date",
+   "k": "logical",
+   "note": "Slot day (with funnel)"
+  },
+  {
+   "a": "public.lead_uploads",
+   "ac": "uploaded_by",
+   "b": "public.users",
+   "bc": "id",
+   "k": "logical",
+   "note": "Admin who uploaded the file"
+  },
+  {
+   "a": "public.tactical_meetings",
+   "ac": "created_by",
+   "b": "public.users",
+   "bc": "id",
+   "k": "logical",
+   "note": "Admin who created the meeting"
+  },
+  {
+   "a": "public.testimonials",
+   "ac": "image_id",
+   "b": "public.media",
+   "bc": "id",
+   "k": "logical",
+   "note": "Testimonial photo"
+  },
+  {
+   "a": "public.wa_messages",
+   "ac": "wa_id",
+   "b": "public.leads",
+   "bc": "phone",
+   "k": "logical",
+   "note": "WhatsApp number (country code + phone)"
+  },
+  {
+   "a": "public.wa_reads",
+   "ac": "wa_id",
+   "b": "public.wa_messages",
+   "bc": "wa_id",
+   "k": "logical",
+   "note": "Inbox read marker per chat"
+  },
+  {
+   "a": "public.leads",
+   "ac": "utm_content",
+   "b": "public.af_ads",
+   "bc": "utm_content",
+   "k": "logical",
+   "note": "Ad attribution from the landing URL"
+  },
+  {
+   "a": "public.af_ad_leads",
+   "ac": "phone",
+   "b": "public.leads",
+   "bc": "phone",
+   "k": "logical",
+   "note": "AdFarmer lead sheet row"
+  },
+  {
+   "a": "public.af_ad_leads",
+   "ac": "ad_number",
+   "b": "public.af_ads",
+   "bc": "number",
+   "k": "logical",
+   "note": "Ad that produced the lead"
+  },
+  {
+   "a": "public.af_conversion_rows",
+   "ac": "phone",
+   "b": "public.leads",
+   "bc": "phone",
+   "k": "logical",
+   "note": "AdFarmer conversion row"
+  },
+  {
+   "a": "public.af_spend_ads",
+   "ac": "ad_number",
+   "b": "public.af_ads",
+   "bc": "number",
+   "k": "logical",
+   "note": "Spend registry for the ad"
+  },
+  {
+   "a": "public.af_spend_rows",
+   "ac": "ad_number",
+   "b": "public.af_spend_ads",
+   "bc": "ad_number",
+   "k": "logical",
+   "note": "Daily spend row for an ad"
+  },
+  {
+   "a": "public.af_spend_rows",
+   "ac": "adset_number",
+   "b": "public.af_spend_adsets",
+   "bc": "adset_number",
+   "k": "logical",
+   "note": "Daily spend row for an ad set"
+  },
+  {
+   "a": "public.meta_ad_daily",
+   "ac": "ad_id",
+   "b": "public.af_spend_ads",
+   "bc": "meta_ad_id",
+   "k": "logical",
+   "note": "Meta Insights daily pull"
+  }
+ ],
+ "fkNotes": {
+  "public.leads|hc_user_id": "Health coach who owns the lead",
+  "public.af_adsets|campaign_id": "Ad set belongs to a campaign",
+  "public.af_ads|adset_id": "Ad belongs to an ad set",
+  "public.af_ads|campaign_id": "Ad belongs to a campaign"
+ },
+ "notes": "The af_* tables are a read-only mirror of AdFarmer's JSON documents in adfarmer_docs, rebuilt after every AdFarmer save. webhook_events stores each Razorpay and telephony event id once so retries are ignored. settings holds per-funnel key/value config. The chat_memory schema belongs to the Pramo AI chat bot. The role nadi_cross_ro can read every table here, including users.pass_hash."
+}

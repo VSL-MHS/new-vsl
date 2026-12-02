@@ -1,0 +1,132 @@
+[
+  {
+    "id": "sales-leads",
+    "label": "Sales: Leads",
+    "open": "Left menu > Sales > Leads",
+    "purpose": "Every registration, newest first, with who called them and what happened. A person who registers again shows up again with a Duplicate tag.",
+    "who": "Super admin, and managers who were given the Sales page",
+    "caution": "Move hands leads to setters. Check the ticked leads and the setter before you press Move to.",
+    "steps": [
+      {
+        "title": "Search",
+        "text": "The search box is in the top bar. Type a name, phone number or setter name; the table and the count change as you type.",
+        "demo": { "label": "Search name, phone, or setter", "kind": "input", "value": "Asha" }
+      },
+      {
+        "title": "Pick columns and dates",
+        "text": "All · Setter · HC chooses which columns show. Registered picks the days the leads came in (1D, 7D, 15D, 30D or Custom).",
+        "demo": { "label": "Columns", "kind": "button", "value": "All" }
+      },
+      {
+        "title": "Open the filters",
+        "text": "All · Duplicate · Unique and the payment toggle (PS, PF, OC, OB, OF) sit on the row. Press Filter: a card opens below with Assigned to setter, Stage and every other filter; each pick applies straight away. Clear removes every filter.",
+        "demo": { "label": "Filter", "kind": "button", "value": "Filter" }
+      },
+      {
+        "title": "See a lead's history",
+        "text": "Press a lead's name to open their visits, the setter's calls and the booked 1:1 on the right.",
+        "demo": { "label": "Name", "kind": "button", "value": "Asha Demo" }
+      },
+      {
+        "title": "Move, import, export",
+        "text": "The orange button (Move) puts a tick box on each row so you can give leads to a setter. The blue button imports leads from a file; the green one exports the list.",
+        "demo": { "label": "Move", "kind": "button", "value": "Move" }
+      }
+    ]
+  },
+  {
+    "id": "sales-attendance",
+    "label": "Sales: Attendance",
+    "open": "Calendar button at the top (on a phone: Left menu > Sales > Attendance)",
+    "purpose": "One sheet for the month with every setter and health coach. Each day shows 2 hrs, 1st Half, 2nd Half or Full Day.",
+    "who": "Super admin, and managers who were given the Sales page",
+    "caution": "Save replaces the whole month on screen. Approving a leave writes it on the sheet straight away.",
+    "steps": [
+      {
+        "title": "Pick the month",
+        "text": "Use the two dropdowns at the top left to choose the month and the year.",
+        "demo": { "label": "Month", "kind": "select", "value": "October" }
+      },
+      {
+        "title": "Read the sheet",
+        "text": "Each row is one person, with a Setter or Health Coach tag. Each column is one day. A dash means nothing is marked for that day.",
+        "demo": { "label": "Day mark", "kind": "stat", "value": "Full Day" }
+      },
+      {
+        "title": "Edit a day",
+        "text": "Press Edit. Every day turns into a dropdown. Pick None, 2 hrs, 1st Half, 2nd Half or Full Day, then press Save. Cancel throws your changes away.",
+        "demo": { "label": "Edit", "kind": "button", "value": "Edit" }
+      },
+      {
+        "title": "Approve leave",
+        "text": "Approval shows how many leave requests are waiting. Press Approve or Reject on a request, then OK to confirm. An approved leave is marked on the sheet for those days.",
+        "demo": { "label": "Approval", "kind": "button", "value": "Approval (2)" }
+      },
+      {
+        "title": "Export",
+        "text": "Export downloads the month on screen as a file you can open in Excel.",
+        "demo": { "label": "Export", "kind": "button", "value": "Export" }
+      }
+    ]
+  },
+  {
+    "id": "sales-wati",
+    "label": "Sales: Customer Care",
+    "open": "Left menu > Sales > Customer Care",
+    "purpose": "The WhatsApp inbox. Read what leads have sent and reply to them from here.",
+    "who": "Super admin, and managers who were given the Sales page",
+    "caution": "Send goes to the lead's WhatsApp straight away. Read your reply before you press Send.",
+    "steps": [
+      {
+        "title": "Find a chat",
+        "text": "The chats are on the left, newest first. Type a name or number in Search chats to find one.",
+        "demo": { "label": "Search chats", "kind": "input", "value": "Chetan" }
+      },
+      {
+        "title": "Open a chat",
+        "text": "Press a chat to open it. A green number on a chat shows unread messages. It goes away when you open the chat.",
+        "demo": { "label": "Unread", "kind": "stat", "value": "2" }
+      },
+      {
+        "title": "Read the messages",
+        "text": "Messages from the lead are on the left. Messages from the team and automatic messages are on the right, with the time under each one.",
+        "demo": { "label": "Message", "kind": "stat", "value": "Can we move it to the evening?" }
+      },
+      {
+        "title": "Reply",
+        "text": "Type in the Type a reply box at the bottom and press Send. Your message appears on the right.",
+        "demo": { "label": "Send", "kind": "button", "value": "Send" }
+      }
+    ]
+  },
+  {
+    "id": "users-my-profile",
+    "label": "My Profile",
+    "open": "Press your name card at the bottom of the left menu",
+    "purpose": "Shows your name and role, lets you switch between light and dark colours, and lets you log out. Staff who cannot open All Users land here when they press their name card.",
+    "who": "Everyone. For the super admin the name card opens Settings › All Users, and the same theme switch and sign out arrow sit right on the card.",
+    "caution": "Logout signs you out straight away. Any half-typed form is lost.",
+    "steps": [
+      {
+        "title": "Find your name card",
+        "text": "Your name and role are at the bottom of the left menu. The small sun and moon switch sits just above it.",
+        "demo": { "label": "Name card", "kind": "stat", "value": "Demo Admin" }
+      },
+      {
+        "title": "Check who you are",
+        "text": "The Profile page shows your name and whether you are an Administrator or a Team member.",
+        "demo": { "label": "Role", "kind": "stat", "value": "Administrator" }
+      },
+      {
+        "title": "Change the theme",
+        "text": "Press Dark for dark colours or Light for light colours. It changes at once and is remembered on this device.",
+        "demo": { "label": "Theme", "kind": "select", "value": "Light" }
+      },
+      {
+        "title": "Log out",
+        "text": "Press Logout when you finish, especially on a shared computer. The arrow on your name card does the same.",
+        "demo": { "label": "Logout", "kind": "button", "value": "Logout" }
+      }
+    ]
+  }
+]

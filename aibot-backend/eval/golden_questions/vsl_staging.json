@@ -1,0 +1,527 @@
+{
+  "_readme": "Golden question set for the vsl_staging schema profile, seeded from this project's own manual offline_six_question_validation_v2.md write-up (same 6 questions, same known_status baseline) so that write-up's findings become a repeatable, automated check instead of a one-off markdown document. See backend/scripts/eval_harness.py. To support a different database, add eval/golden_questions/<profile_name>.json (matching schema_profiles/<profile_name>.json) with this same shape.",
+  "questions": [
+    {
+      "question": "How many leads came today?",
+      "tables_must_include": [
+        "leads"
+      ],
+      "tables_must_exclude": [
+        "ad_scripts",
+        "meta_ads"
+      ],
+      "known_status": "PASS",
+      "notes": "Single-table, single-day aggregate with a documented exclude_test_data rule - the clean baseline case. testimonials was removed from tables_must_exclude on 2026-09-30 after regenerating this profile's schema snapshot from the REAL live schema (the old one predated meta_ad_daily/af_* and several real columns) revealed testimonials genuinely has a column literally named `today` - a real, if coincidental, lexical match on the question's own wording, not a retrieval bug. Harmless (Gemini's own SQL still correctly ignores it)."
+    },
+    {
+      "question": "How many leads converted this month?",
+      "tables_must_include": [
+        "leads"
+      ],
+      "tables_must_exclude": [
+        "ad_scripts"
+      ],
+      "known_status": "REVIEW",
+      "notes": "No business rule documents which column is the intended 'conversion date' (hc_data->>'payment_date' vs a plain converted-at timestamp) - correctness depends on an unresolved business definition, not a code bug."
+    },
+    {
+      "question": "What is the total payment collected this month?",
+      "tables_must_include": [
+        "leads",
+        "payments"
+      ],
+      "tables_must_exclude": [],
+      "known_status": "BLOCKED",
+      "notes": "Three conflicting admin-backend definitions of 'payment collected' exist (summed real payments, synthetic conversions x fixed price, unaggregated hc_data->>'paid_amount') - genuinely ambiguous, do not invent a canonical answer."
+    },
+    {
+      "question": "Show me conversion by source.",
+      "tables_must_include": [
+        "leads"
+      ],
+      "tables_must_exclude": [
+        "ad_scripts",
+        "slots"
+      ],
+      "known_status": "PASS",
+      "notes": "2026-09-30: found in the chat UI - the SAME question grouped by leads.source (meta / sheet / pennovate ...) in one live run and by leads.utm_source (facebook / fb / ig ...) in the next. The planner saw both columns, noted the doubt in a risk, then chose one in `assumptions` at high confidence, so nothing asked the user and the answer never said which field it used. Fixed twice: (1) the profile rule source_wording_defaults_to_the_leads_source_column documents 'source' as the leads.source column by default (a project convention - the business should confirm), with utm_source used only when the question says utm / traffic source / platform; (2) the planner now asks the user whenever a choice between real columns is not settled by a documented rule. Numbers verified independently 2026-09-30: leads.source gives meta 5,413 / sheet 988 / NULL 303 / pennovate 58 / sheet-import 33 (non-test leads); utm_source gives facebook 5,512 / NULL 1,145 / fb 132 / ig 5 / an 1.",
+      "regression_checks": {
+        "sql_must_not_contain": [
+          "utm_source"
+        ],
+        "answer_must_mention_any": [
+          "meta",
+          "sheet"
+        ],
+        "min_rows": 3,
+        "plan_required_tables_include": [
+          "leads"
+        ],
+        "plan_applied_rules_include": [
+          "source_wording_defaults_to_the_leads_source_column"
+        ],
+        "plan_no_invented_schema": true,
+        "plan_grain_mentions_any": [
+          "source"
+        ]
+      }
+    },
+    {
+      "question": "show me conversion by utm source",
+      "tables_must_include": [
+        "leads"
+      ],
+      "tables_must_exclude": [
+        "ad_scripts",
+        "slots"
+      ],
+      "known_status": "PASS",
+      "notes": "2026-09-30: the other half of the 'source' convention. Naming UTM explicitly must still group by leads.utm_source (facebook / fb / ig / an / unattributed) - the default reading of a bare 'source' must not swallow it. Simple by the local detector (no planner call), so this also exercises the rule through the plain SQL prompt.",
+      "regression_checks": {
+        "sql_must_contain": [
+          "utm_source"
+        ],
+        "answer_must_mention_any": [
+          "facebook",
+          "fb"
+        ],
+        "min_rows": 2
+      }
+    },
+    {
+      "question": "Which health coach has the most conversions?",
+      "tables_must_include": [
+        "leads",
+        "users"
+      ],
+      "tables_must_exclude": [],
+      "known_status": "PASS",
+      "notes": "Previously believed PASS/fixed (offline_six_question_validation_v2.md) via schema_retrieval.py's relationship-aware boosting (leads.hc_user_id -> users.id). Briefly downgraded to FRAGILE on 2026-09-30 after regenerating this profile's schema snapshot from the REAL live schema WITHOUT real sampled column values revealed the claim was never actually true - `leads` has 8 curated relationships, over the hub-table cap, so it was always excluded as a boosting anchor; the question only ever passed via an incidental lexical match (users.role's real sampled data literally containing 'health_coach'). Properly fixed the SAME day via always_boost: a narrow, per-relationship, human-reviewed exception to the hub-table cap, set on leads.hc_user_id -> users.id (and leads.assigned_user_id -> users.id, the analogous telecaller case) in this profile's own relationships section - see services/schema_relationships.py's always_boost_pairs() for the full mechanism. Re-verified against the sanitized (no-real-values) snapshot: PASS without relying on any sampled value.",
+      "regression_checks": {
+        "plan_required_tables_include": [
+          "users",
+          "leads"
+        ],
+        "plan_no_invented_schema": true,
+        "plan_relationships_include": [
+          "leads.hc_user_id -> users.id"
+        ],
+        "plan_grain_mentions_any": [
+          "coach",
+          "user"
+        ]
+      }
+    },
+    {
+      "question": "How many leads are there in each status?",
+      "tables_must_include": [
+        "leads"
+      ],
+      "tables_must_exclude": [],
+      "known_status": "BLOCKED",
+      "notes": "Three conflicting CASE-expression definitions of 'status' exist in admin-backend (hc_status/payment_status/slot_status, or a derived label) - genuinely ambiguous which one 'status' means here."
+    },
+    {
+      "question": "which ad has the high CPL?",
+      "tables_must_include": [
+        "meta_ad_daily",
+        "leads",
+        "af_ads",
+        "af_spend_ads"
+      ],
+      "tables_must_exclude": [
+        "ad_scripts",
+        "meta_ads"
+      ],
+      "known_status": "PASS",
+      "notes": "2026-09-29 live validation found this question returned TWO different CPL values (2,136.70 vs 750.73) for the same ad - root-caused to a chasm-trap join fan-out (see schema_profiles/vsl_staging.json's meta_ad_daily_leads_chasm_trap_prevention rule), not genuine non-determinism. 4,111,018.94/55,554.31=74.0 (the real lead count) and 1,924/74=26.0 (the ad's daily row count) proved the inflated attempt was arithmetically wrong, not an alternative valid computation. CORRECTED 2026-09-30: the 750.73 this entry used to require was itself WRONG. It fixed the join's arithmetic fan-out but still divided the ad's spend by the CAMPAIGN's text-matched lead count (74). leads.utm_content carries per-ad attribution (see the ad_and_campaign_lead_attribution rule), and AD021's true per-ad CPL is 345.06 (spend 55,554.31 / 161 attributed leads). The 'ground truth' behind the old value used the same flawed text join, so it could not have caught this - which is why this entry now pins the METHOD (per-ad attribution via utm_content) and forbids the obsolete number, instead of pinning a headline figure.",
+      "regression_checks": {
+        "plan_required_tables_include": [
+          "meta_ad_daily",
+          "leads"
+        ],
+        "plan_applied_rules_include": [
+          "meta_ad_daily_leads_chasm_trap_prevention"
+        ],
+        "plan_no_invented_schema": true,
+        "sql_must_contain": [
+          "utm_content",
+          "af_ads"
+        ],
+        "sql_must_not_contain": [
+          "left join leads as l on m.campaign_name"
+        ],
+        "answer_must_not_mention": [
+          "750.73"
+        ],
+        "min_rows": 1,
+        "plan_metric_sources_include": [
+          "meta_ad_daily.spend"
+        ],
+        "plan_relationships_include": [
+          "leads.utm_content -> af_ads.utm_content"
+        ],
+        "plan_risks_include": [
+          "fan_out"
+        ],
+        "plan_grain_mentions_any": [
+          "ad"
+        ]
+      }
+    },
+    {
+      "question": "which campaign has the best ROAS?",
+      "tables_must_include": [
+        "meta_ad_daily",
+        "leads",
+        "payments",
+        "af_campaigns"
+      ],
+      "tables_must_exclude": [
+        "ad_scripts",
+        "meta_ads"
+      ],
+      "known_status": "PASS",
+      "notes": "2026-09-29 live validation found this returned ROAS=3.65 using leads.hc_data->>'paid_amount' (a package/deal price) instead of payments.amount (real collected revenue) - overstating the real campaign's ROAS (0.0219, from payments.amount) by ~167x. Root cause: `payments` was never retrieved at all for this question (leads is the only lexical anchor, but it's a hub table over the relationship-boosting neighbor cap) - fixed via the roas/roi 'amount' acronym expansion (services/schema_retrieval.py) and tagging the payment_collected business rule for meta_ad_daily too. CORRECTED 2026-09-30: the campaign this entry used to require (C002, ROAS 0.083) was WRONG. The campaign-level join matched meta_ad_daily.campaign_name to leads.utm_campaign as text, which connected only 18.7% of spend: Meta calls the biggest campaign 'C004 | 199 MAIN VSL FUNNEL | TAMILNADU | JULY 2026' and the funnel calls it 'C004_ABO_MHS_Jul30', so C004 and C005 were dropped entirely. With the campaign_map bridge (97.0% of spend matched) the leader is C005_ABO_Chennai_GeoLocation_Aug2026 (ROAS 0.284), then C004 (0.213); C002 is 0.083. The earlier 'ground truth' used the same flawed text join, so it confirmed the wrong answer instead of catching it.",
+      "regression_checks": {
+        "plan_required_tables_include": [
+          "meta_ad_daily",
+          "leads",
+          "payments"
+        ],
+        "plan_applied_rules_include": [
+          "meta_ad_daily_leads_chasm_trap_prevention"
+        ],
+        "plan_no_invented_schema": true,
+        "sql_must_contain": [
+          "payments",
+          "af_campaigns"
+        ],
+        "sql_must_not_contain": [
+          "paid_amount"
+        ],
+        "answer_must_mention": [
+          "c005"
+        ],
+        "min_rows": 1,
+        "plan_metric_sources_include": [
+          "payments.amount",
+          "meta_ad_daily.spend"
+        ],
+        "plan_relationships_include": [
+          "payments.phone -> leads.phone"
+        ],
+        "plan_risks_include": [
+          "fan_out"
+        ],
+        "plan_grain_mentions_any": [
+          "campaign"
+        ]
+      }
+    },
+    {
+      "question": "what is the total revenue and spend for each campaign?",
+      "tables_must_include": [
+        "meta_ad_daily",
+        "leads",
+        "payments"
+      ],
+      "tables_must_exclude": [
+        "ad_scripts",
+        "meta_ads"
+      ],
+      "known_status": "PASS",
+      "notes": "2026-09-29 live validation: this plain-wording revenue question (no literal 'ROAS'/'ROI') was declined outright - `payments` never retrieved because the ROAS/ROI acronym fix only fires on those literal words. A first attempt at a broader fix (expanding the bare word 'revenue' itself) was tried and reverted after it broke an unrelated e-commerce precision-guard test (see services/schema_retrieval.py's own comment history). Properly fixed via _boost_revenue_intent_neighbors: single real hop from an ORIGINAL lexical anchor, gated on both explicit revenue-intent wording and the candidate table itself having a genuine monetary column.",
+      "regression_checks": {
+        "plan_required_tables_include": [
+          "meta_ad_daily",
+          "leads",
+          "payments"
+        ],
+        "plan_applied_rules_include": [
+          "meta_ad_daily_leads_chasm_trap_prevention"
+        ],
+        "plan_no_invented_schema": true,
+        "sql_must_contain": [
+          "payments"
+        ],
+        "sql_must_not_contain": [
+          "paid_amount"
+        ],
+        "min_rows": 1,
+        "plan_metric_sources_include": [
+          "payments.amount",
+          "meta_ad_daily.spend"
+        ],
+        "plan_risks_include": [
+          "fan_out"
+        ],
+        "plan_grain_mentions_any": [
+          "campaign"
+        ]
+      }
+    },
+    {
+      "question": "which ad has the best hook rate and hold rate?",
+      "tables_must_include": [
+        "meta_ad_daily",
+        "af_spend_ads"
+      ],
+      "tables_must_exclude": [
+        "ad_scripts",
+        "meta_ads"
+      ],
+      "known_status": "PASS",
+      "notes": "2026-09-30 live validation: this question returned AD094|C004|AS008|Testimonial|V7|D79 (100% hook rate, 33.33% hold rate) as simply 'the best ad', with no mention that it has only 3 total impressions (statistically meaningless) or that its real af_spend_ads.status is 'PAUSED' (af_ads.status: 'Inactive') - correct arithmetic, actionable-misleading conclusion. Fixed via a new curated relationship (meta_ad_daily.ad_id -> af_spend_ads.meta_ad_id, verified: 159/208 distinct ad_ids join successfully) and the ad_performance_ranking_needs_status_and_sample_size_context business rule. FOLLOW-UP (same day): the first live harness run caught the status caveat being fetched in SQL but only INTERMITTENTLY stated in the answer text - the answer-writing prompt (ANSWER_PROMPT) never saw business rules at all, only raw JSON rows. Fixed via an opt-in answer_caveat flag on that one rule (business_rules.answer_caveats_text) feeding a new {answer_caveats} slot in ANSWER_PROMPT; verified 4/4 real Gemini runs state the status afterward (was inconsistent before).",
+      "regression_checks": {
+        "sql_must_contain": [
+          "af_spend_ads"
+        ],
+        "answer_must_mention": [
+          "pause",
+          "impressions"
+        ],
+        "min_rows": 1
+      }
+    },
+    {
+      "question": "which health coach has the most converted leads, and what is the total amount collected from payments linked to their leads?",
+      "tables_must_include": [
+        "leads",
+        "users",
+        "payments"
+      ],
+      "tables_must_exclude": [
+        "ad_scripts",
+        "meta_ads"
+      ],
+      "known_status": "PASS",
+      "notes": "2026-09-29 live validation found generated SQL correctly scoped the health-coach ranking to CONVERTED leads, then silently widened to EVERY lead that coach ever had (converted or not) for the second number - two figures that look aligned but describe two differently-sized populations. Fixed via the possessive_scope_stays_with_the_established_subset business rule requiring the second metric to reuse the exact same filter as the first - confirmed live and correct (2026-09-29). Briefly downgraded to FRAGILE on 2026-09-30 for the SAME reason as the plain 'which health coach' golden question above (`users` only reachable via an incidental lexical value match, not the documented relationship-boosting mechanism); properly fixed the SAME day via the always_boost relationship exception - see that question's own notes and services/schema_relationships.py's always_boost_pairs() for the full mechanism.",
+      "regression_checks": {
+        "sql_must_contain": [
+          "converted"
+        ],
+        "min_rows": 1,
+        "plan_required_tables_include": [
+          "users",
+          "leads",
+          "payments"
+        ],
+        "plan_metric_sources_include": [
+          "payments.amount"
+        ],
+        "plan_relationships_include": [
+          "payments.phone -> leads.phone"
+        ],
+        "plan_risks_include": [
+          "fan_out"
+        ],
+        "plan_no_invented_schema": true
+      }
+    },
+    {
+      "question": "what is the cost per lead by campaign?",
+      "tables_must_include": [
+        "meta_ad_daily",
+        "leads",
+        "af_ads",
+        "af_spend_ads",
+        "af_campaigns"
+      ],
+      "tables_must_exclude": [
+        "ad_scripts",
+        "meta_ads"
+      ],
+      "known_status": "PASS",
+      "notes": "2026-09-30: the campaign-level text join silently dropped C004 (about 71% of spend, 3,866 leads) and C005 - the two biggest campaigns - so earlier answers listed them only as 'spend but no leads' / 'leads but no spend'. Fixed via the campaign_map bridge through af_spend_ads/af_ads/af_campaigns. Ground truth (independent SQL, 97.0% of spend matched): C004 CPL 339.86, C005 271.55, C003 377.91 (203 leads, NOT 1,036.71/74), C001 400.05. Pins that C004 and C005 now appear WITH figures, and that the obsolete C003 figure is gone; exact live figures drift daily for the active campaigns, so they are not pinned.",
+      "regression_checks": {
+        "plan_required_tables_include": [
+          "meta_ad_daily",
+          "leads"
+        ],
+        "plan_applied_rules_include": [
+          "meta_ad_daily_leads_chasm_trap_prevention"
+        ],
+        "plan_no_invented_schema": true,
+        "sql_must_contain": [
+          "af_campaigns"
+        ],
+        "answer_must_mention": [
+          "c004",
+          "c005"
+        ],
+        "answer_must_not_mention": [
+          "1,036.71"
+        ],
+        "min_rows": 1,
+        "plan_metric_sources_include": [
+          "meta_ad_daily.spend"
+        ],
+        "plan_relationships_include": [
+          "af_ads.campaign_id -> af_campaigns.id"
+        ],
+        "plan_risks_include": [
+          "fan_out"
+        ],
+        "plan_grain_mentions_any": [
+          "campaign"
+        ]
+      }
+    },
+    {
+      "question": "compare CPL and ROAS across our top 5 campaigns",
+      "tables_must_include": [
+        "meta_ad_daily",
+        "leads",
+        "payments",
+        "af_campaigns"
+      ],
+      "tables_must_exclude": [
+        "ad_scripts",
+        "meta_ads"
+      ],
+      "known_status": "PASS",
+      "notes": "2026-09-30: previously showed C004 - the top campaign by spend - as 'CPL not available (0 leads), ROAS 0.0000' because its Meta name never text-matched the funnel's 'C004_ABO_MHS_Jul30'. It now has real CPL/ROAS (independent ground truth: CPL 339.86, ROAS 0.213).",
+      "regression_checks": {
+        "plan_required_tables_include": [
+          "meta_ad_daily",
+          "leads",
+          "payments"
+        ],
+        "plan_applied_rules_include": [
+          "meta_ad_daily_leads_chasm_trap_prevention"
+        ],
+        "plan_no_invented_schema": true,
+        "sql_must_contain": [
+          "af_campaigns",
+          "payments"
+        ],
+        "sql_must_not_contain": [
+          "paid_amount"
+        ],
+        "answer_must_mention": [
+          "c004"
+        ],
+        "min_rows": 1,
+        "plan_metric_sources_include": [
+          "payments.amount",
+          "meta_ad_daily.spend"
+        ],
+        "plan_risks_include": [
+          "fan_out"
+        ],
+        "plan_grain_mentions_any": [
+          "campaign"
+        ]
+      }
+    },
+    {
+      "question": "how many leads did ad AD021 generate?",
+      "tables_must_include": [
+        "meta_ad_daily",
+        "leads",
+        "af_ads",
+        "af_spend_ads"
+      ],
+      "tables_must_exclude": [
+        "ad_scripts",
+        "meta_ads"
+      ],
+      "known_status": "PASS",
+      "notes": "2026-09-30: direct per-ad attribution. AD021|C003|AS004|DirectPitch is ADSET_PAUSED, so its totals are frozen and safe to pin: 161 attributed leads (utm_content chain), NOT the 74 a campaign-level text match gave. Previously the bot could not answer per-ad lead questions at all, on the mistaken belief leads carry no ad attribution.",
+      "regression_checks": {
+        "sql_must_contain": [
+          "utm_content"
+        ],
+        "answer_must_mention": [
+          "161"
+        ],
+        "min_rows": 1
+      }
+    },
+    {
+      "question": "what was our total ad spend between 13 June 2026 and 28 June 2026?",
+      "tables_must_include": [
+        "af_spend_rows"
+      ],
+      "tables_must_exclude": [
+        "ad_scripts",
+        "meta_ads"
+      ],
+      "known_status": "PASS",
+      "notes": "2026-09-30: tests af_tables_canonical_source_guidance. meta_ad_daily only starts 2026-06-29, so this CLOSED, frozen window (spend 88,367.13) exists ONLY in af_spend_rows. A bot that treated meta_ad_daily as the sole spend table would answer 'no data' (or 0). Pins the figure because the window can no longer change.",
+      "regression_checks": {
+        "sql_must_contain": [
+          "af_spend_rows"
+        ],
+        "answer_must_mention": [
+          "88,367"
+        ],
+        "min_rows": 1
+      }
+    },
+    {
+      "question": "top 3 adds based on high roas and more sale count ?",
+      "tables_must_include": [
+        "meta_ad_daily",
+        "leads",
+        "payments",
+        "af_ads",
+        "af_spend_ads"
+      ],
+      "tables_must_exclude": [
+        "ad_scripts",
+        "meta_ads"
+      ],
+      "known_status": "PASS",
+      "notes": "2026-09-30, found by asking this exact question in the real chat UI (it originally answered 'I couldn't answer that from the database'). Once it answered, two weaknesses showed: (1) 'Sale Count: 0' printed beside revenue of 398 / 796 / 597 - 'sale' is ambiguous: the three ads have 2 / 4 / 3 PAID leads (payment_success) but 0 / 0 / 0 CONVERTED leads, because every row in payments is a small booking payment (1..199); fixed by sale_count_needs_a_stated_definition (both readings, labeled) plus a wording-gated answer caveat. (2) The ROAS ranking rested on spend of 245 / 844 / 659 and 2-4 paying leads with no warning, while AD149 (ROAS 0.57, spend 5,368, 15 paying leads) was the better-evidenced alternative; the small-sample caveat was worded around impressions and now also covers spend / lead-count denominators. Independent ground truth for the ranking (frozen - all three ads are paused): AD002 ROAS 1.625, AD012 0.9427, AD121 0.9061.",
+      "regression_checks": {
+        "plan_required_tables_include": [
+          "meta_ad_daily",
+          "leads",
+          "payments"
+        ],
+        "plan_applied_rules_include": [
+          "sale_count_needs_a_stated_definition"
+        ],
+        "plan_no_invented_schema": true,
+        "sql_must_contain": [
+          "payments",
+          "converted"
+        ],
+        "sql_must_not_contain": [
+          "paid_amount"
+        ],
+        "answer_must_mention": [
+          "paid leads",
+          "converted leads"
+        ],
+        "answer_must_mention_any": [
+          "small",
+          "sample",
+          "thin",
+          "tiny",
+          "paying leads",
+          "based on only",
+          "based on just",
+          "low volume"
+        ],
+        "answer_must_not_mention": [
+          "sale count: 0",
+          "sales count: 0"
+        ],
+        "min_rows": 3,
+        "plan_metric_sources_include": [
+          "payments.amount",
+          "meta_ad_daily.spend"
+        ],
+        "plan_risks_include": [
+          "fan_out"
+        ],
+        "plan_grain_mentions_any": [
+          "ad"
+        ]
+      }
+    }
+  ]
+}

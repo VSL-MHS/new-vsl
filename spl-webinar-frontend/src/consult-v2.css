@@ -1,0 +1,345 @@
+/* ============================================================================
+   VERSION 2 PAGE — ported 1:1 from the "My Health School · Version 2" design
+   (mhs-consultation-v2-prabha). Everything is scoped under `.v2` so the old
+   purple styles.css (still loaded for the payment modal + Thank You screen)
+   can't leak in. Class names that clash with styles.css are prefixed v2-.
+   Dropped from the design on purpose: demo bar, toolbar, sample availability,
+   countdown, sample bookings feed, settings modal, toast.
+   ============================================================================ */
+
+body.is-v2 {
+  margin: 0;
+  padding-bottom: 0; /* styles.css reserves 120px for the old sticky bar */
+  background: #fff;
+  color: #102c47;
+  font: 16px/1.55 Manrope, Arial, sans-serif;
+}
+
+.v2 {
+  --ink: #102c47;
+  --muted: #536a7b;
+  --blue: #174db8;
+  --teal: #087768;
+  --line: #dce6ec;
+  --soft: #f4f8fb;
+  color: var(--ink);
+  font: 16px/1.55 Manrope, Arial, sans-serif;
+}
+.v2 *, .v2-overlay * { box-sizing: border-box; }
+.v2 button, .v2 input, .v2-overlay button, .v2-overlay input { font: inherit; }
+.v2 button, .v2-overlay button { cursor: pointer; }
+.v2 button:focus-visible, .v2 summary:focus-visible,
+.v2-overlay button:focus-visible { outline: 3px solid #e6a835; outline-offset: 3px; }
+/* Text boxes: no yellow ring (user, 2026-11-21) — just a darker border. */
+.v2-overlay input:focus, .v2-overlay input:focus-visible { outline: none; border-color: #5d7488; }
+.v2 button:disabled, .v2-overlay button:disabled { opacity: .5; cursor: default; }
+/* reset the old global section / heading rules from styles.css */
+.v2 section { padding: 0; }
+.v2 h1, .v2 h2, .v2 h3, .v2-overlay h2 { color: var(--ink); text-align: left; font-weight: 800; }
+
+.v2 .page { max-width: 1260px; padding: 25px 32px 36px; margin: auto; }
+
+/* ---- brand row ---- */
+.v2 .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 29px; }
+.v2 .brand { display: flex; align-items: center; gap: 10px; }
+.v2 .logo { width: 39px; height: 39px; border-radius: 12px; background: var(--teal); display: grid; place-items: center; }
+.v2 .logo svg { width: 25px; height: 25px; }
+.v2 .brand-name { font-size: 19px; font-weight: 800; letter-spacing: -.6px; }
+.v2 .brand-tag { font-size: 10px; letter-spacing: .12em; color: var(--muted); }
+.v2 .session-label { font-size: 13px; color: var(--muted); }
+.v2 .session-label strong { color: var(--teal); font-weight: 700; margin-right: 8px; }
+
+/* ---- hero ---- */
+.v2 .hero-grid { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(360px, .84fr); align-items: start; gap: 52px; }
+.v2 .eyebrow { font-size: 12px; letter-spacing: .12em; color: var(--teal); font-weight: 800; margin: 0 0 13px; }
+.v2 h1 { font-size: clamp(39px, 4vw, 53px); line-height: 1.13; letter-spacing: -2px; margin: 0 0 17px; }
+.v2 .desktop-title { display: block; }
+.v2 .mobile-title { display: none; }
+.v2 h1 em { font-style: normal; color: var(--teal); }
+.v2 .intro { font-size: 18px; line-height: 1.65; color: var(--muted); max-width: 600px; margin: 0 0 24px; }
+.v2 .mobile-intro { display: none; }
+.v2 .hero-image { position: relative; overflow: hidden; border-radius: 18px; aspect-ratio: 1.7; background: #e9f2f0; }
+.v2 .hero-image img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.v2 .image-caption { position: absolute; left: 18px; bottom: 17px; background: #fffffff2; padding: 9px 12px; border-radius: 9px; font-size: 13px; color: var(--ink); box-shadow: 0 3px 12px #102c4710; }
+.v2 .image-caption strong { font-weight: 700; display: block; }
+.v2 .image-note { font-size: 11px; margin: 5px 0 0; color: var(--muted); }
+.v2 .hero-benefits { display: flex; gap: 15px; flex-wrap: wrap; margin: 18px 0 0; color: var(--muted); font-size: 13px; }
+.v2 .hero-benefits span { display: inline-flex; align-items: center; gap: 7px; }
+.v2 .hero-benefits span:before { content: '✓'; font-size: 12px; color: var(--teal); font-weight: 800; background: #e6f3ee; border-radius: 50%; display: grid; place-items: center; width: 19px; height: 19px; }
+
+/* ---- booking card ---- */
+.v2 .booking { border: 1px solid #d2e1e9; border-radius: 20px; box-shadow: 0 16px 40px #183b530a; overflow: hidden; display: flex; flex-direction: column; }
+.v2 .decision-panel { padding: 26px 27px; background: linear-gradient(150deg, #f4f9ff, #fff 70%); }
+.v2 .consult-tag { font-size: 11px; letter-spacing: .1em; font-weight: 800; color: var(--blue); margin: 0 0 7px; }
+.v2 .decision-title { font-size: 23px; line-height: 1.3; letter-spacing: -.5px; margin: 0 0 14px; }
+.v2 .fee-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 16px; }
+.v2 .fee-row span { font-size: 14px; line-height: 1.5; color: var(--muted); }
+.v2 .fee-row strong { font-size: 36px; letter-spacing: -1.3px; line-height: 1.1; color: var(--ink); }
+.v2 .book-btn, .v2-overlay .book-btn { display: block; width: 100%; padding: 17px 14px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; box-shadow: 0 6px 15px #174db825; font-size: 17px; font-weight: 800; line-height: 1.35; min-height: 56px; transition: background .15s; }
+.v2 .book-btn:hover, .v2-overlay .book-btn:hover { background: #103c96; }
+.v2 .fee-note { font-size: 12px; line-height: 1.6; color: var(--muted); text-align: center; margin: 10px 0 0; }
+
+/* ---- what will we discuss ---- */
+.v2 .support { margin-top: 43px; padding-top: 30px; border-top: 1px solid var(--line); }
+.v2 .support h2 { font-size: 28px; line-height: 1.3; letter-spacing: -.7px; margin: 0 0 8px; }
+.v2 .support-lead { color: var(--muted); font-size: 15px; margin: 0 0 22px; }
+.v2 .benefit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.v2 .benefit-card { padding: 21px; background: var(--soft); border-radius: 12px; border: 1px solid #e7eef3; }
+.v2 .benefit-icon { height: 34px; width: 34px; color: var(--teal); margin-bottom: 10px; }
+.v2 .benefit-icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.v2 .benefit-card h3 { font-size: 17px; margin: 0 0 8px; letter-spacing: -.2px; line-height: 1.3; }
+.v2 .benefit-card p { font-size: 14px; color: var(--muted); line-height: 1.7; margin: 0; }
+
+/* ---- steps + FAQ ---- */
+.v2 .lower-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 36px; }
+.v2 .lower-grid h2 { font-size: 23px; margin: 0 0 17px; letter-spacing: -.4px; line-height: 1.3; }
+.v2 .step-list { display: flex; flex-direction: column; gap: 15px; }
+.v2 .how-step { display: flex; align-items: flex-start; gap: 12px; }
+.v2 .step-no { width: 27px; height: 27px; flex: none; display: grid; place-items: center; border: 1px solid #b7d4e3; color: var(--blue); border-radius: 50%; font-size: 12px; font-weight: 800; }
+.v2 .how-step strong { font-size: 15px; display: block; }
+.v2 .how-step p { font-size: 13px; line-height: 1.6; color: var(--muted); margin: 3px 0 0; }
+.v2 .v2-faq details { border-bottom: 1px solid var(--line); padding: 13px 0; }
+.v2 .v2-faq details:first-of-type { border-top: 1px solid var(--line); }
+.v2 .v2-faq summary { font-size: 14px; font-weight: 700; cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.v2 .v2-faq summary::-webkit-details-marker { display: none; }
+.v2 .v2-faq summary:after { content: '+'; font-size: 22px; line-height: 1; color: var(--blue); }
+.v2 .v2-faq details[open] summary:after { content: '−'; }
+.v2 .v2-faq p { font-size: 13px; color: var(--muted); line-height: 1.7; margin: 10px 0 0; }
+
+.v2 .footer { margin: 28px 0 0; padding-top: 17px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; gap: 15px; }
+
+.v2 .v2-sticky { display: none; }
+
+/* ---- Name + Mobile pop-up (portaled-style overlay, design's modal look) ---- */
+.v2-overlay { position: fixed; inset: 0; background: #0d263e80; backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; font: 16px/1.55 Manrope, Arial, sans-serif; color: #102c47;
+  --ink: #102c47; --muted: #536a7b; --blue: #174db8; --teal: #087768; --line: #dce6ec; }
+.v2-modal { padding: 26px; background: #fff; width: 100%; max-width: 470px; max-height: calc(100dvh - 32px); overflow-y: auto; border-radius: 18px; box-shadow: 0 20px 80px #102c4730; }
+.v2-modal .close-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.v2-modal .tag { display: inline-block; border: 1px solid #d9e4e8; background: #f5f9fb; color: #566d7d; border-radius: 5px; padding: 3px 7px; font-size: 10px; letter-spacing: .05em; font-weight: 800; white-space: nowrap; }
+.v2-modal .icon-btn { font-size: 17px; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 5px 9px; border-radius: 7px; min-width: 34px; min-height: 34px; }
+.v2-modal h2 { font-size: 24px; letter-spacing: -.5px; line-height: 1.3; margin: 13px 0 12px; }
+.v2-modal p { font-size: 14px; line-height: 1.7; color: var(--muted); margin: 0 0 15px; }
+.v2-modal label { display: block; font-size: 12px; font-weight: 700; margin: 0 0 7px; }
+.v2-modal .field { margin-bottom: 14px; }
+.v2-modal input { width: 100%; border: 1px solid #bbcedb; border-radius: 7px; padding: 12px; color: var(--ink); background: #fff; font-size: 16px; }
+.v2-modal .phone-row { display: flex; gap: 8px; }
+.v2-modal .cc { flex: none; display: grid; place-items: center; padding: 0 12px; border: 1px solid #bbcedb; border-radius: 7px; background: #f5f9fb; font-size: 15px; font-weight: 700; }
+.v2-modal .err { color: #b42318; font-size: 13px; margin: -4px 0 12px; }
+.v2-modal .book-btn { margin-top: 6px; }
+.v2-modal .fine { font-size: 12px; text-align: center; margin: 10px 0 0; }
+
+@media (prefers-reduced-motion: reduce) { .v2 *, .v2-overlay * { animation: none !important; transition: none !important; } }
+
+/* ---- tablet ---- */
+@media (max-width: 1000px) and (min-width: 721px) {
+  .v2 .page { padding: 23px; }
+  .v2 .hero-grid { gap: 28px; grid-template-columns: minmax(0, 1fr) minmax(330px, .9fr); }
+  .v2 h1 { font-size: 39px; }
+  .v2 .intro { font-size: 16px; }
+  .v2 .decision-panel { padding-left: 22px; padding-right: 22px; }
+  .v2 .hero-image { aspect-ratio: 1.4; }
+  .v2 .benefit-card { padding: 17px; }
+}
+
+/* ---- phone ---- */
+@media (max-width: 720px) {
+  .v2 .page { padding: 14px 18px 100px; }
+  .v2 .brand-row { margin-bottom: 19px; gap: 10px; }
+  .v2 .logo { width: 30px; height: 30px; border-radius: 9px; }
+  .v2 .logo svg { width: 21px; height: 21px; }
+  .v2 .brand { gap: 8px; }
+  .v2 .brand-name { font-size: 16px; line-height: 1.3; }
+  .v2 .brand-tag { display: none; }
+  .v2 .session-label { font-size: 10px; max-width: 108px; text-align: right; line-height: 1.4; }
+  .v2 .session-label strong { display: block; margin-right: 0; }
+  .v2 .hero-grid { display: flex; flex-direction: column; gap: 0; }
+  .v2 .hero { width: 100%; }
+  .v2 .eyebrow, .v2 .desktop-title, .v2 .desktop-intro, .v2 .hero-benefits, .v2 .image-note { display: none; }
+  .v2 .mobile-title, .v2 .mobile-intro { display: block; }
+  .v2 h1 { font-size: 34px; line-height: 1.12; letter-spacing: -1.25px; margin: 0 0 10px; }
+  .v2 .intro { font-size: 15px; line-height: 1.55; margin: 0 0 15px; max-width: 100%; }
+  .v2 .hero-image { height: 142px; aspect-ratio: auto; border-radius: 12px; }
+  .v2 .hero-image img { object-position: center 48%; }
+  .v2 .image-caption { left: 10px; bottom: 10px; padding: 5px 8px; font-size: 10px; border-radius: 5px; }
+  .v2 .image-caption span { display: none; }
+  .v2 .booking { width: 100%; border: 0; border-radius: 0; box-shadow: none; background: transparent; margin-top: 15px; overflow: visible; }
+  .v2 .decision-panel { padding: 0; background: none; }
+  .v2 .consult-tag, .v2 .decision-title, .v2 .fee-row { display: none; }
+  .v2 .book-btn { font-size: 16px; min-height: 54px; padding: 16px 12px; border-radius: 9px; }
+  .v2 .fee-note { font-size: 11px; line-height: 1.5; margin: 8px 0 0; }
+  .v2 .fee-note br { display: none; }
+  .v2 .support { margin-top: 27px; padding-top: 24px; }
+  .v2 .support h2 { font-size: 24px; letter-spacing: -.6px; }
+  .v2 .support-lead { font-size: 14px; line-height: 1.7; margin-bottom: 17px; }
+  .v2 .benefit-grid { grid-template-columns: 1fr; gap: 11px; }
+  .v2 .benefit-card { padding: 17px 18px; }
+  .v2 .benefit-icon { float: left; width: 28px; height: 28px; margin: 0 12px 5px 0; }
+  .v2 .benefit-card h3 { font-size: 16px; padding-top: 2px; margin-bottom: 8px; }
+  .v2 .benefit-card p { font-size: 13px; clear: both; line-height: 1.75; }
+  .v2 .lower-grid { grid-template-columns: 1fr; gap: 26px; margin-top: 26px; }
+  .v2 .lower-grid h2 { font-size: 22px; }
+  .v2 .footer { display: block; line-height: 1.7; margin-top: 24px; }
+  .v2 .footer span { display: block; margin-bottom: 7px; }
+  .v2 .v2-sticky { display: flex; position: fixed; bottom: 0; left: 0; right: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fffffff5; backdrop-filter: blur(8px); border-top: 1px solid var(--line); z-index: 7; box-shadow: 0 -5px 20px #102c470b; transform: translateY(120%); visibility: hidden; transition: transform .2s ease, visibility .2s; }
+  .v2 .v2-sticky.visible { transform: translateY(0); visibility: visible; }
+  .v2 .v2-sticky .book-btn { min-height: 48px; font-size: 15px; padding: 13px 12px; }
+  .v2.modal-open .v2-sticky { display: none; }
+  .v2-overlay { padding: 18px; }
+  .v2-modal { padding: 22px; }
+  .v2-modal h2 { font-size: 22px; }
+}
+
+@media (max-width: 360px) {
+  .v2 .page { padding-left: 15px; padding-right: 15px; }
+  .v2 .brand-row { margin-bottom: 15px; }
+  .v2 .brand-name { font-size: 15px; }
+  .v2 .session-label { font-size: 9px; max-width: 95px; }
+  .v2 h1 { font-size: 31px; }
+  .v2 .intro { font-size: 14px; line-height: 1.5; margin-bottom: 12px; }
+  .v2 .hero-image { height: 124px; }
+  .v2 .booking { margin-top: 13px; }
+  .v2 .book-btn { font-size: 15px; }
+  .v2 .fee-note { font-size: 10px; }
+  .v2-modal { padding: 18px; }
+}
+
+/* ============================================================================
+   Availability box — REAL numbers from /api/spl/availability (set in /admin).
+   Same look as the design's "Sample intake availability" panel. Desktop: top
+   of the booking card; phone: soft card under the button (design order).
+   ============================================================================ */
+.v2 .decision-panel { order: 1; }
+.v2 .availability-panel { order: 0; padding: 23px 27px; background: #fff; border-bottom: 1px solid var(--line); }
+.v2 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.v2 .section-heading h2 { font-size: 14px; margin: 0; line-height: 1.4; letter-spacing: 0; }
+.v2 .tag { display: inline-block; border: 1px solid #d9e4e8; background: #f5f9fb; color: #566d7d; border-radius: 5px; padding: 3px 7px; font-size: 10px; letter-spacing: .05em; font-weight: 800; white-space: nowrap; }
+.v2 .tag.warn { background: #fff6e6; border-color: #f3e2bf; color: #7e5417; }
+.v2 .slot-line { display: flex; gap: 11px; align-items: center; }
+.v2 .slot-count { font-size: 53px; letter-spacing: -2.5px; line-height: 1.05; font-weight: 800; color: var(--teal); }
+.v2 .status-full .slot-count { color: #9a641c; }
+.v2 .slot-desc { font-size: 16px; line-height: 1.35; font-weight: 700; }
+.v2 .capacity-label { font-size: 12px; color: var(--muted); margin: 8px 0 12px; }
+.v2 .progress { height: 7px; background: #e5edef; border-radius: 10px; overflow: hidden; }
+.v2 .progress > div { height: 100%; background: var(--teal); border-radius: 10px; transition: width .6s; }
+.v2 .booked-line { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); margin: 7px 0 0; }
+.v2 .deadline { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; background: #fff6e6; border-radius: 7px; color: #7e5417; font-size: 12px; margin-top: 14px; }
+.v2 .deadline strong { font-size: 19px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.v2 .urgency-copy { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+@media (max-width: 1000px) and (min-width: 721px) {
+  .v2 .availability-panel { padding-left: 22px; padding-right: 22px; }
+}
+@media (max-width: 720px) {
+  .v2 .decision-panel { order: 0; }
+  .v2 .availability-panel { order: 1; margin-top: 24px; padding: 18px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; }
+  .v2 .slot-count { font-size: 44px; }
+  .v2 .slot-desc { font-size: 15px; }
+  .v2 .capacity-label, .v2 .booked-line { font-size: 11px; }
+  .v2 .deadline { margin-top: 13px; }
+}
+
+/* ============================================================================
+   /admin page
+   ============================================================================ */
+.v2.adm-wrap { min-height: 100vh; background: var(--soft); padding: 28px 20px 48px; }
+.v2 .adm-head { max-width: 760px; margin: 0 auto 18px; }
+.v2 .adm-card { max-width: 760px; margin: 0 auto 16px; background: #fff; border: 1px solid #d2e1e9; border-radius: 16px; padding: 22px 24px; box-shadow: 0 16px 40px #183b530a; }
+.v2 .adm-card h2 { font-size: 18px; margin: 0 0 14px; letter-spacing: -.3px; line-height: 1.3; }
+.v2 .adm-login { max-width: 380px; margin-top: 12vh; }
+.v2 .adm-login .brand { margin-bottom: 20px; }
+.v2 .adm-card label { display: block; font-size: 12px; font-weight: 700; margin: 0 0 7px; }
+.v2 .adm-card input[type=password], .v2 .adm-card input[type=text], .v2 .adm-card input[type=number], .v2 .adm-card input[type=datetime-local] {
+  width: 100%; border: 1px solid #bbcedb; border-radius: 7px; padding: 11px 12px; color: var(--ink); background: #fff; font-size: 15px; }
+.v2 .adm-login input { margin-bottom: 14px; }
+.v2 .adm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.v2 .adm-hint { font-size: 11px; color: var(--muted); margin: 6px 0 0; line-height: 1.5; }
+.v2 .adm-switch { display: flex !important; align-items: center; gap: 10px; font-size: 14px !important; font-weight: 600 !important; cursor: pointer; }
+.v2 .adm-switch input { width: 18px; height: 18px; accent-color: var(--teal); }
+.v2 .adm-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.v2 .adm-stats > div { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }
+.v2 .adm-num { font-size: 34px; font-weight: 800; letter-spacing: -1.2px; color: var(--ink); line-height: 1.1; }
+.v2 .adm-num.teal { color: var(--teal); }
+.v2 .adm-num.small { font-size: 16px; letter-spacing: 0; padding-top: 10px; }
+.v2 .adm-status { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.v2 .adm-note { font-size: 12px; color: var(--muted); background: var(--soft); border-radius: 8px; padding: 10px 12px; margin: 18px 0 14px; line-height: 1.6; }
+.v2 .adm-err { color: #b42318; font-size: 13px; margin: 0 0 12px; }
+.v2 .adm-ok { color: var(--teal); font-size: 13px; font-weight: 700; margin: 0 0 12px; }
+.v2 .adm-muted { color: var(--muted); margin: 0; }
+.v2 .adm-ghost { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 9px 14px; font-size: 13px; font-weight: 700; }
+.v2 .adm-save { max-width: 220px; }
+@media (max-width: 720px) {
+  .v2 .adm-grid, .v2 .adm-stats { grid-template-columns: 1fr; }
+  .v2 .adm-save { max-width: none; }
+}
+/* /admin password field — eye button to show / hide */
+.v2 .adm-pw { position: relative; margin-bottom: 14px; }
+.v2 .adm-login .adm-pw input { margin-bottom: 0; padding-right: 48px; }
+.v2 .adm-eye { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 7px; background: transparent; color: var(--muted); }
+.v2 .adm-eye:hover { background: var(--soft); color: var(--ink); }
+.v2 .adm-eye svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Logo = green MHS wings image (replaces the teal square + pulse icon) */
+.v2 .logo { background: none; border-radius: 0; width: 44px; height: 44px; }
+.v2 .logo img { width: 100%; height: 100%; display: block; object-fit: contain; }
+@media (max-width: 720px) { .v2 .logo { width: 36px; height: 36px; } }
+
+/* /admin — Manual / Automatic switch, live card preview */
+.v2 .adm-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.v2 .adm-card-head h2 { margin: 0; }
+.v2 .adm-seg { display: inline-flex; padding: 3px; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; gap: 2px; }
+.v2 .adm-seg button { border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; padding: 7px 14px; border-radius: 7px; }
+.v2 .adm-seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px #102c4714, 0 0 0 1px var(--line); }
+.v2 .adm-preview { margin: 16px 0 4px; }
+.v2 .adm-preview-label { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.v2 .adm-preview .availability-panel { padding: 18px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; }
+.v2 .adm-preview-empty { padding: 18px; border: 1px dashed var(--line); border-radius: 12px; font-size: 13px; }
+.v2 .adm-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.v2 .adm-more { margin: 4px 0 16px; font-size: 13px; }
+.v2 .adm-more summary { cursor: pointer; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
+.v2 .adm-more input { max-width: 320px; }
+@media (max-width: 720px) {
+  .v2 .adm-grid.two { grid-template-columns: 1fr; }
+  .v2 .adm-card-head { flex-wrap: wrap; }
+}
+
+/* ---- admin Start / Stop / Reset row (2026-11-21) ---- */
+.v2 .adm-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 14px; }
+.v2 .adm-pill { font-size: 13px; font-weight: 700; color: var(--muted); background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; margin-right: auto; }
+.v2 .adm-pill.on { color: var(--teal); background: #e6f3ee; border-color: #bfe0d4; }
+.v2 .adm-start { border: 0; border-radius: 10px; background: var(--teal); color: #fff; font-weight: 800; font-size: 14px; padding: 10px 22px; }
+.v2 .adm-start:disabled, .v2 .adm-actions .adm-ghost:disabled { opacity: .5; cursor: not-allowed; }
+.v2 .adm-btns { display: inline-flex; gap: 8px; }
+
+/* ---- admin Live / Paid / Not paid cards (2026-11-21) ---- */
+.v2 .adm-stat-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 16px; }
+.v2 .adm-stat { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.v2 .adm-stat strong { font-size: 30px; line-height: 1.1; color: var(--ink); letter-spacing: -.5px; }
+.v2 .adm-stat-label { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.v2 .adm-stat-sub { font-size: 12px; color: var(--muted); }
+.v2 .adm-stat.live strong { color: var(--teal); }
+.v2 .adm-stat.paid strong { color: var(--blue); }
+.v2 .adm-dot { width: 8px; height: 8px; border-radius: 50%; background: #1fae6a; box-shadow: 0 0 0 0 #1fae6a66; animation: admPulse 1.6s infinite; }
+@keyframes admPulse { 70% { box-shadow: 0 0 0 7px #1fae6a00; } 100% { box-shadow: 0 0 0 0 #1fae6a00; } }
+@media (max-width: 480px) { .v2 .adm-stat { padding: 12px; } .v2 .adm-stat strong { font-size: 24px; } .v2 .adm-stat-label { font-size: 10px; } }
+
+/* ---- admin: Dates (left) + Appointments box (right) (2026-11-21) ---- */
+.v2.adm-wide { max-width: 1240px; }
+.v2 .adm-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; align-items: start; }
+.v2 .adm-layout > .adm-card { margin: 0; }
+@media (max-width: 880px) { .v2 .adm-layout { grid-template-columns: 1fr; } }
+.v2 .adm-dates h2 { margin: 0 0 12px; font-size: 20px; }
+.v2 .adm-new { display: grid; gap: 6px; padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.v2 .adm-new label { font-size: 13px; font-weight: 700; }
+.v2 .adm-new input { width: 100%; padding: 10px 12px; border: 1px solid #cfdbe3; border-radius: 9px; font: inherit; font-size: 15px; background: #fff; color: var(--ink); }
+.v2 .adm-new .adm-start { margin-top: 6px; }
+.v2 .adm-date-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.v2 .adm-date { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; }
+.v2 .adm-date.picked { border-color: var(--teal); box-shadow: 0 0 0 2px #08776822; }
+.v2 .adm-date.running { background: #f3faf7; }
+.v2 .adm-date-main { all: unset; cursor: pointer; display: grid; gap: 2px; width: 100%; }
+.v2 .adm-date-main strong { font-size: 15px; color: var(--ink); }
+.v2 .adm-date-main span { font-size: 12px; color: var(--muted); }
+.v2 .adm-date-btns { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.v2 .adm-date-btns .adm-pill { margin-right: auto; font-size: 12px; padding: 4px 10px; }
+.v2 .adm-date-btns .adm-start, .v2 .adm-date-btns .adm-ghost { padding: 7px 14px; font-size: 13px; }
+.v2 .adm-del { color: #b42318; }
+.v2 .adm-for { font-weight: 600; color: var(--muted); font-size: .8em; }
+.v2 .adm-single { max-width: 860px; margin: 0 auto; }

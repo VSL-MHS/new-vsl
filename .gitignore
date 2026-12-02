@@ -1,0 +1,65 @@
+# ---- dependencies ----
+node_modules/
+**/node_modules/
+
+# ---- secrets / env (NEVER commit) ----
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+**/service-account*.json
+**/credentials*.json
+
+# ---- build output ----
+dist/
+**/dist/
+build/
+**/build/
+
+# ---- logs ----
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# stray root copies of trophy art (kept in admin-frontend/public/)
+/t1.png
+/t2.png
+/t3.png
+
+# ---- data dumps / backups / import payloads (contain lead PII — never commit) ----
+sheet-import/*.json
+**/*-backup-*.json
+**/_*_sheet.json
+admin-backend/_*.json
+admin-backend/mhs-run-*.json
+admin-backend/mhs-fix-*.json
+**/*_payload.json
+gsheet_phones.json
+
+# bot runtime secrets (bare-name env file, no dot)
+Ai_Chat_bot--main/backend/env
+**/backend/env
+
+# AI Assistant backend (Python)
+aibot-backend/.venv/
+aibot-backend/**/__pycache__/
+
+# staging credentials (never commit)
+deploy/staging/.secrets/
+
+# ---- excluded before push to VSL-MHS/old-vsl (2026-11-12) ----
+admin-backend/adfarmer-data/.secret
+**/.secret
+docs/hc-conversions-*.csv
+test-results/

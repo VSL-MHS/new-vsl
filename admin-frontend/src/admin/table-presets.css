@@ -1,0 +1,86 @@
+/* Table views bar (TablePresets.jsx) — the Marketing Board's row in the admin app's neutral
+   --vx look: the tabs reuse the date-range pills (.trp-seg); colour only on the primary action
+   and on Delete (red). */
+.tpr-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
+.tpr-tabs { flex-wrap: wrap; }
+.tpr-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tpr-btn {
+  display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--vx-line, #ececf3); background: var(--vx-panel, #fff); color: var(--vx-ink, #1b1530);
+  font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.tpr-btn:hover:not(:disabled) { background: var(--vx-soft, #f6f5fa); }
+.tpr-btn:disabled { opacity: .5; cursor: default; }
+.tpr-btn--danger { color: #dc2626; }
+.tpr-btn--danger:hover { background: rgba(220, 38, 38, .06) !important; }
+.tpr-btn--primary { background: var(--vx-grad, #6d28f0); color: #fff; border-color: transparent; }
+.tpr-btn--primary:hover { background: var(--vx-grad, #6d28f0) !important; filter: brightness(1.05); }
+.tpr-btn--dangerfill { background: #dc2626; color: #fff; border-color: transparent; }
+.tpr-btn--dangerfill:hover { background: #b91c1c !important; }
+
+
+.tpr-overlay { z-index: 9000; }
+.tpr-dialog {
+  width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); display: flex; flex-direction: column;
+  background: var(--vx-panel, #fff); border: 1px solid var(--vx-line, #ececf3); border-radius: 16px;
+  box-shadow: var(--vx-pop-shadow, 0 20px 50px rgba(20, 16, 40, .18)); color: var(--vx-ink, #1b1530);
+}
+.tpr-dialog__head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 10px; }
+.tpr-dialog__head h3 { margin: 0; font-size: 16px; font-weight: 700; }
+.tpr-x { border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: var(--vx-muted, #6b6684); }
+.tpr-dialog__body { padding: 4px 20px 12px; overflow-y: auto; }
+.tpr-dialog__foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 12px 20px 16px; border-top: 1px solid var(--vx-line, #ececf3);
+}
+.tpr-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.tpr-hint { margin: 0 0 12px; font-size: 13px; color: var(--vx-muted, #6b6684); }
+.tpr-name { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; font-size: 13px; font-weight: 600; }
+.tpr-name input {
+  height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--vx-input, #e4e2ee);
+  background: var(--vx-panel, #fff); color: inherit; font: inherit;
+}
+/* Edit columns: one row per column, drag (or ↑ ↓) to order (2026-11-30). */
+.tpr-count { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--vx-muted, #6b6684); }
+.tpr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.tpr-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px;
+  border: 1px solid var(--vx-line, #ececf3); background: var(--vx-panel, #fff); font-size: 13px;
+  cursor: grab; user-select: none;
+}
+.tpr-item.is-on { border-color: var(--vx-ink, #1b1530); }
+.tpr-item:not(.is-on) .tpr-item__name { color: var(--vx-muted, #6b6684); }
+.tpr-item.is-drag { opacity: .45; border-style: dashed; }
+.tpr-item.is-fixed { cursor: default; background: var(--vx-soft, #f6f5fa); }
+.tpr-num { width: 18px; text-align: right; font-size: 12px; font-weight: 700; color: var(--vx-muted, #6b6684); flex: none; }
+.tpr-grip { display: inline-grid; place-items: center; width: 16px; color: var(--vx-muted, #6b6684); flex: none; }
+.tpr-grip--off { visibility: hidden; }
+.tpr-item input { accent-color: var(--vx-ink, #1b1530); flex: none; margin: 0; }
+.tpr-item__name { flex: 1 1 auto; font-weight: 600; cursor: pointer; }
+.tpr-item__tag { font-size: 11.5px; color: var(--vx-muted, #6b6684); white-space: nowrap; }
+.tpr-arrows { display: inline-flex; gap: 4px; flex: none; }
+.tpr-arrows button {
+  width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--vx-line, #ececf3);
+  background: var(--vx-panel, #fff); color: var(--vx-ink, #1b1530); cursor: pointer; font-size: 13px; line-height: 1;
+}
+.tpr-arrows button:hover:not(:disabled) { background: var(--vx-soft, #f6f5fa); }
+.tpr-arrows button:disabled { opacity: .35; cursor: default; }
+.tpr-err { margin: 6px 0 0; color: #dc2626; font-size: 13px; }
+@media (max-width: 720px) {
+  .tpr-item__tag { display: none; }
+  .tpr-tools { width: 100%; }
+}
+/* Fixed Appointments: a long HC remark stays one line (full text on hover). */
+.af-remarks { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Split layout (Fixed Appointments, 2026-11-30): tabs in the top row, tools in the Filter card. */
+.tpr-bar__tabs { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tpr-meta { align-self: flex-start; flex-wrap: wrap; }
+.tpr-notice { font-size: 12.5px; color: var(--vx-muted, #6b6684); }
+/* Fixed Appointments top row: the view tabs sit beside the one date filter. */
+.af-views { display: inline-flex; align-items: center; gap: 8px; }
+.af-fcard .tpr-tools { flex-wrap: wrap; }
+/* Fixed Appointments: the view tabs in their own second row under the toolbar (2026-11-30). */
+.af-views-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; margin: 0 0 12px; }
+/* …and, on its right, what happened in the picked dates — each event on its own date (2026-11-30). Neutral. */
+.af-evcounts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-left: auto; color: var(--vx-muted, #6b6785); font-size: 13px; }
+.af-evcounts b { color: var(--vx-ink, #1b1530); font-weight: 700; }

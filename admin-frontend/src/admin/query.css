@@ -1,0 +1,357 @@
+/* Query — the user's chat page + Developer → Query desk.
+   Everything is under .qry-page / .qry-desk so nothing leaks into other pages. */
+.qry-page, .qry-desk {
+  --qry-ink: #2a1650; --qry-muted: #7b6f99; --qry-line: #ece6f8; --qry-card: #fff;
+  --qry-accent: #7c3aed;
+  /* Chat colours follow the app (white cards, violet accent) — not WhatsApp. */
+  --wa-head: #fff; --wa-head-ink: #2a1650; --wa-wall: #faf8ff; --wa-mine: linear-gradient(135deg, #7c3aed, #6d28d9); --wa-theirs: #fff;
+  --wa-mine-ink: #fff; --wa-mine-meta: rgba(255, 255, 255, .78);
+  --wa-text: #2a1650; --wa-meta: #8a7fa8; --wa-foot: #fff; --wa-input: #f6f3fd; --wa-send: #7c3aed;
+  --wa-sys: #f1ebff; --wa-sys-ink: #6d28d9; --wa-chip: #fff; --wa-tick: #ddd6fe;
+  color: var(--qry-ink);
+}
+html[data-theme="dark"] .qry-page, html[data-theme="dark"] .qry-desk {
+  --qry-ink: #ece8fa; --qry-muted: #a99ccc; --qry-line: rgba(167, 139, 250, 0.16); --qry-card: rgba(255, 255, 255, 0.04);
+  --qry-accent: #a78bfa;
+  --wa-head: #1a1530; --wa-head-ink: #f3f0ff; --wa-wall: #14112a; --wa-mine: linear-gradient(135deg, #7c3aed, #6d28d9); --wa-theirs: #221c3d;
+  --wa-mine-ink: #fff; --wa-mine-meta: rgba(255, 255, 255, .7);
+  --wa-text: #ece8fa; --wa-meta: #a99ccc; --wa-foot: #1a1530; --wa-input: rgba(255, 255, 255, .06); --wa-send: #8b5cf6;
+  --wa-sys: rgba(167, 139, 250, .14); --wa-sys-ink: #c4b5fd; --wa-chip: #221c3d; --wa-tick: #ddd6fe;
+}
+
+/* ---------- shared bits ---------- */
+.qry-eyebrow { font-size: 12px !important; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--qry-accent); }
+.qry-page, .qry-desk { text-align: left; }
+.qry-title { text-align: left; margin: 2px 0 6px; font-size: 30px !important; font-weight: 900; line-height: 1.1; color: var(--qry-ink); }
+.qry-sub { margin: 0 0 14px; font-size: 14px !important; line-height: 1.5; color: var(--qry-muted); max-width: 560px; }
+.qry-h2 { text-align: left; margin: 18px 0 8px; font-size: 15px !important; font-weight: 800; color: var(--qry-ink); }
+.qry-muted { padding: 14px 4px; color: var(--qry-muted); font-size: 14px !important; }
+.qry-err { margin: 6px 0 10px; padding: 9px 12px; border-radius: 10px; background: #fde8ec; color: #be123c; font-weight: 700; font-size: 13px !important; }
+.qry-pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 11.5px !important; font-weight: 800; white-space: nowrap; }
+.qry-pill--open { background: #fff1d6; color: #b45309; }
+.qry-pill--resolved { background: #dcfce7; color: #15803d; }
+.qry-pill--closed { background: #ebe7f3; color: #6b5f86; }
+html[data-theme="dark"] .qry-pill--open { background: rgba(245, 158, 11, .16); color: #fbbf24; }
+html[data-theme="dark"] .qry-pill--resolved { background: rgba(34, 197, 94, .16); color: #4ade80; }
+html[data-theme="dark"] .qry-pill--closed { background: rgba(255, 255, 255, .08); color: #b9b0d6; }
+.qry-btn { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid transparent;
+  font: inherit; font-size: 13.5px !important; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.qry-btn:disabled { opacity: .55; cursor: default; }
+.qry-btn--ghost { background: var(--qry-card); border-color: var(--qry-line); color: var(--qry-accent); }
+.qry-btn--resolve { background: #16a34a; color: #fff; }
+.qry-btn--close { background: #4c1d95; color: #fff; }
+html[data-theme="dark"] .qry-btn--close { background: #6d28d9; }
+
+/* ---------- the user's page: info on the left, phone on the right ---------- */
+.qry-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); gap: 24px; align-items: stretch; padding: 6px 0 0; }
+.qry-side { min-width: 0; }
+.qry-mylist { list-style: none; margin: 0; padding: 0; border: 1px solid var(--qry-line); border-radius: 16px; overflow: hidden; background: var(--qry-card); max-width: 620px; }
+.qry-mylist li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 11px 14px; border-top: 1px solid var(--qry-line); font-size: 13.5px !important; }
+.qry-mylist li:first-child { border-top: 0; }
+.qry-mylist-id { font-weight: 800; color: var(--qry-accent); }
+.qry-mylist-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.qry-mylist-when { color: var(--qry-muted); font-size: 12.5px !important; min-width: 54px; text-align: right; }
+
+/* The phone card */
+.qry-phone { position: sticky; top: 0; display: flex; flex-direction: column; height: calc(100vh - 132px); min-height: 520px;
+  border-radius: 20px; overflow: hidden; border: 1px solid var(--qry-line); background: var(--wa-wall);
+  box-shadow: 0 14px 34px -22px rgba(46, 16, 101, .35); }
+
+/* ---------- WhatsApp chat pieces (used by both pages) ---------- */
+.qry-wa-head { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--wa-head); color: var(--wa-head-ink); border-bottom: 1px solid var(--qry-line); }
+.qry-wa-avatar { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; font-weight: 800; font-size: 14px !important; box-shadow: 0 6px 14px -6px rgba(109, 40, 217, .6); }
+.qry-wa-avatar--user { background: #ede7fb; color: #5b21b6; box-shadow: none; }
+html[data-theme="dark"] .qry-wa-avatar--user { background: rgba(167, 139, 250, .18); color: #ddd6fe; }
+.qry-wa-who { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.qry-wa-who b { font-size: 15.5px !important; font-weight: 700; color: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qry-wa-who span { font-size: 12.5px !important; color: var(--wa-meta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qry-wa-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 6px;
+  background: var(--wa-wall); }
+.qry-wa-empty { margin: auto; max-width: 260px; display: flex; flex-direction: column; gap: 6px; text-align: center; padding: 14px 16px; border-radius: 12px;
+  background: var(--wa-sys); color: var(--wa-sys-ink); font-size: 13px !important; line-height: 1.45; }
+.qry-wa-empty b { font-size: 14px !important; color: var(--wa-text); }
+.qry-chip { align-self: center; margin: 8px 0 4px; padding: 5px 12px; border-radius: 8px; font-size: 12px !important; font-weight: 600;
+  background: var(--wa-chip); color: var(--wa-meta); border: 1px solid var(--qry-line); text-align: center; max-width: 90%; border-radius: 999px; }
+.qry-chip--query { font-weight: 800; color: var(--wa-text); display: inline-flex; align-items: center; gap: 4px; }
+.qry-chip--sys { background: var(--wa-sys); color: var(--wa-sys-ink); }
+.qry-row { display: flex; }
+.qry-row.is-mine { justify-content: flex-end; }
+.qry-bubble { position: relative; max-width: 82%; padding: 9px 13px 6px; border-radius: 16px; background: var(--wa-theirs); color: var(--wa-text); border: 1px solid var(--qry-line);
+  box-shadow: 0 4px 12px -8px rgba(46, 16, 101, .3); font-size: 14.2px !important; line-height: 1.42; }
+.qry-row.is-mine .qry-bubble { background: var(--wa-mine); border-color: transparent; border-bottom-right-radius: 4px; }
+.qry-row.is-mine .qry-bubble-text { color: var(--wa-mine-ink); }
+.qry-row.is-mine .qry-bubble-meta { color: var(--wa-mine-meta); }
+.qry-row.is-theirs .qry-bubble { border-bottom-left-radius: 4px; }
+.qry-bubble-name { font-size: 12.5px !important; font-weight: 800; color: #7c3aed; margin-bottom: 2px; }
+.qry-row.is-theirs .qry-bubble-name { color: #7c3aed; }
+html[data-theme="dark"] .qry-row.is-theirs .qry-bubble-name { color: #c4b5fd; }
+.qry-bubble-text { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--wa-text); }
+.qry-bubble-meta { display: flex; justify-content: flex-end; align-items: center; gap: 3px; margin-top: 1px; font-size: 11px !important; color: var(--wa-meta); }
+.qry-ticks { color: var(--wa-tick); }
+.qry-wa-foot { flex: 0 0 auto; padding: 12px 14px 14px; background: var(--wa-foot); border-top: 1px solid var(--qry-line); }
+.qry-wa-err { margin: 0 4px 6px; font-size: 12.5px !important; font-weight: 700; color: #e11d48; }
+.qry-wa-inputrow { display: flex; align-items: flex-end; gap: 8px; }
+.qry-wa-input { flex: 1 1 auto; min-height: 46px; max-height: 120px; resize: none; border: 1px solid var(--qry-line) !important; outline: none; border-radius: 14px !important;
+  padding: 12px 16px !important; font: inherit; font-size: 14.5px !important; line-height: 1.35; background: var(--wa-input) !important; color: var(--wa-text) !important;
+  box-shadow: none !important; }
+.qry-wa-input::placeholder { color: var(--wa-meta); }
+.qry-wa-input:disabled { opacity: .7; }
+.qry-wa-send { flex: 0 0 46px; width: 46px; height: 46px; border-radius: 14px !important; box-shadow: 0 8px 18px -8px rgba(109, 40, 217, .7); border: 0; display: grid; place-items: center; cursor: pointer;
+  background: var(--wa-send) !important; color: #fff !important; padding: 0 !important; transition: transform .12s ease, opacity .12s ease; }
+.qry-wa-send:disabled { opacity: .5; cursor: default; }
+.qry-wa-send:not(:disabled):active { transform: scale(.94); }
+
+/* ---------- Developer → Query desk ---------- */
+.qry-desk { padding: 6px 0 20px; }
+.qry-desk-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.qry-desk-grid { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 18px; align-items: stretch;
+  height: min(760px, calc(100vh - 250px)); min-height: 520px; }
+.qry-desk-list { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--qry-line); border-radius: 18px; background: var(--qry-card); overflow: hidden; }
+.qry-desk-tabs { display: flex; gap: 4px; padding: 10px 10px 0; flex-wrap: wrap; }
+.qry-desk-tab { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 0; background: transparent; cursor: pointer;
+  font: inherit; font-size: 13px !important; font-weight: 800; color: var(--qry-muted); }
+.qry-desk-tab span { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: rgba(124, 58, 237, .1); color: var(--qry-accent); font-size: 11.5px !important; }
+.qry-desk-tab.is-on { background: var(--qry-accent); color: #fff; }
+.qry-desk-tab.is-on span { background: rgba(255, 255, 255, .25); color: #fff; }
+.qry-desk-search { margin: 10px; height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--qry-line); background: transparent; color: var(--qry-ink); font: inherit; font-size: 13.5px !important; }
+.qry-desk-rows { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.qry-desk-row { display: flex; gap: 10px; width: 100%; padding: 11px 12px; border: 0; border-top: 1px solid var(--qry-line); background: transparent; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.qry-desk-row:hover { background: rgba(124, 58, 237, .05); }
+.qry-desk-row.is-sel { background: rgba(124, 58, 237, .1); }
+.qry-desk-av { flex: 0 0 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #ede7fb; color: #5b21b6; font-weight: 800; font-size: 13.5px !important; }
+html[data-theme="dark"] .qry-desk-av { background: rgba(167, 139, 250, .18); color: #ddd6fe; }
+.qry-desk-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; }
+.qry-desk-top { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.qry-desk-top b { font-size: 14px !important; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qry-desk-top em { font-style: normal; font-size: 11.5px !important; font-weight: 700; color: var(--qry-muted); white-space: nowrap; }
+.qry-desk-top time { margin-left: auto; font-size: 11.5px !important; color: var(--qry-muted); white-space: nowrap; }
+.qry-desk-bottom { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.qry-desk-id { font-size: 12px !important; font-weight: 800; color: var(--qry-accent); }
+.qry-desk-last { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px !important; color: var(--qry-muted); }
+.qry-desk-unread { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; background: #25d366; color: #fff; font-size: 11.5px !important; font-weight: 800; }
+.qry-desk-thread { display: flex; flex-direction: column; min-height: 0; border-radius: 18px; overflow: hidden; border: 1px solid var(--qry-line); background: var(--wa-wall); }
+.qry-desk-pick { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--wa-meta); font-size: 13.5px !important; }
+.qry-desk-pick svg { width: 40px; height: 40px; opacity: .6; }
+.qry-desk-pick b { color: var(--wa-text); font-size: 15px !important; }
+.qry-desk-back { display: none; border: 0; background: transparent; color: inherit; font-size: 28px !important; line-height: 1; padding: 0 4px; cursor: pointer; }
+.qry-pill--head { margin-left: auto; }
+.qry-desk-actions { flex: 0 0 auto; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 9px 12px; background: var(--wa-foot); border-bottom: 1px solid rgba(0, 0, 0, .06); }
+.qry-desk-note { font-size: 12.5px !important; color: var(--wa-meta); font-weight: 600; }
+
+/* ---------- narrow screens ---------- */
+@media (max-width: 980px) {
+  .qry-page { grid-template-columns: 1fr; }
+  .qry-phone { position: static; order: -1; height: min(680px, calc(100vh - 140px)); }
+}
+@media (max-width: 760px) {
+  .qry-title { font-size: 24px !important; }
+  .qry-phone { border-radius: 16px; min-height: 460px; }
+  .qry-desk-grid { grid-template-columns: 1fr; height: auto; min-height: 0; }
+  .qry-desk-list { max-height: none; }
+  .qry-desk-grid.has-sel .qry-desk-list { display: none; }
+  .qry-desk-grid:not(.has-sel) .qry-desk-thread { display: none; }
+  .qry-desk-thread { height: calc(100vh - 180px); min-height: 460px; }
+  .qry-desk-back { display: block; }
+  .qry-mylist li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .qry-mylist-when { display: none; }
+}
+/* The typing box: a soft violet focus ring, like the app's other fields. */
+html body .qry-page .qry-wa-input:focus, html body .qry-desk .qry-wa-input:focus {
+  outline: none !important; border-color: #a78bfa !important; box-shadow: 0 0 0 3px rgba(124, 58, 237, .15) !important; }
+
+/* The three count cards reuse the dashboard KPI cards (.sdc); three across. */
+.qry-page .sdc-grid.qry-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); flex: none; max-width: 620px; }
+.qry-page .qry-cards + .qry-h2 { margin-top: 22px; }
+
+/* ==========================================================================
+   Query page v2 — the list on the left; the chat opens (only after a query is
+   picked) as a full-height panel filling the right side, edge to edge: flush to
+   the header above, the screen's right edge and the bottom — square corners.
+   ========================================================================== */
+.qry-page { grid-template-columns: minmax(0, 1fr); padding: 6px 0 0; }
+.qry-page.has-sel {
+  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 0; padding: 0;
+  margin: -18px -20px -50px 0; align-items: start;
+}
+.qry-page.has-sel .qry-side { padding: 18px 20px 24px 0; }
+.qry-page.has-sel .sdc-grid.qry-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.qry-panel {
+  position: sticky; top: 0; display: flex; flex-direction: column; min-width: 0;
+  height: calc(100vh - 57px); background: var(--wa-wall);
+  border-left: 1px solid var(--qry-line); border-radius: 0;
+}
+.qry-panel .qry-wa-head { padding: 12px 20px; }
+.qry-panel .qry-wa-body { padding: 18px 24px 10px; }
+.qry-panel .qry-wa-foot { padding: 12px 20px 14px; }
+.qry-panel .qry-bubble { max-width: min(72%, 620px); }
+.qry-panel-back { display: none; border: 0; background: transparent; color: inherit; font-size: 28px !important; line-height: 1; padding: 0 4px; cursor: pointer; }
+.qry-panel-x { margin-left: 6px; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--qry-line); background: transparent;
+  color: var(--qry-muted); font-size: 20px !important; line-height: 1; cursor: pointer; }
+.qry-panel-x:hover { color: var(--qry-accent); border-color: #c9bdf7; }
+.qry-side-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 620px; margin: 22px 0 8px; }
+.qry-side-head .qry-h2 { margin: 0; }
+.qry-btn--new { height: 34px; padding: 0 14px; border-radius: 10px; background: linear-gradient(90deg, #5b21f5, #9b1ff2); color: #fff; border: 0; font-size: 13px !important; }
+/* list rows are buttons now: pick one to open it */
+.qry-mylist li { display: block; padding: 0; }
+.qry-mylist-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 10px; width: 100%;
+  padding: 11px 14px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 13.5px !important; text-align: left; cursor: pointer; }
+.qry-mylist-row:hover { background: rgba(124, 58, 237, .05); }
+.qry-mylist-row.is-sel { background: rgba(124, 58, 237, .1); box-shadow: inset 3px 0 0 #7c3aed; }
+.qry-mylist-row .qry-desk-unread { justify-self: end; }
+.qry-closed { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--wa-meta); font-weight: 600; font-size: 13.5px !important; }
+
+/* ---- the typing bar's tools: ＋ files, 🎤 voice ---- */
+.qry-wa-tool { flex: 0 0 46px; width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--qry-line); background: var(--wa-input);
+  color: var(--qry-accent); display: grid; place-items: center; cursor: pointer; padding: 0; transition: background .15s ease, color .15s ease; }
+.qry-wa-tool:hover:not(:disabled) { background: rgba(124, 58, 237, .1); }
+.qry-wa-tool:disabled { opacity: .5; cursor: default; }
+.qry-wa-foot.is-drag { box-shadow: inset 0 0 0 2px #a78bfa; background: rgba(124, 58, 237, .06); }
+/* voice recording strip */
+.qry-rec { align-items: center; }
+.qry-rec-live { flex: 1 1 auto; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; border-radius: 14px;
+  background: var(--wa-input); color: var(--wa-text); font-size: 14px !important; font-weight: 600; }
+.qry-rec-live b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.qry-rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #e11d48; animation: qry-pulse 1s ease-in-out infinite; }
+@keyframes qry-pulse { 50% { opacity: .3; } }
+.qry-rec-bin { color: #e11d48; }
+
+/* ---- attachments inside a bubble (voice notes, documents, the send preview
+   and the full-size viewer are in chatmedia.css) ---- */
+.qry-atts { display: grid; gap: 4px; margin: 2px -6px 4px; }
+.qry-atts.is-many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.qry-att-img { display: block; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: zoom-in; background: rgba(0, 0, 0, .06); }
+.qry-att-img img { display: block; width: 100%; max-width: 300px; max-height: 300px; object-fit: cover; }
+.qry-atts.is-many .qry-att-img img { height: 140px; }
+.qry-att-video video { display: block; width: 100%; max-width: 320px; max-height: 260px; border-radius: 10px; background: #000; }
+.qry-att-loading { display: block; width: 220px; height: 150px; border-radius: 10px; background: linear-gradient(90deg, rgba(124, 58, 237, .08), rgba(124, 58, 237, .16), rgba(124, 58, 237, .08));
+  background-size: 200% 100%; animation: qry-shimmer 1.2s linear infinite; }
+.qry-att-loading--bar { height: 40px; }
+@keyframes qry-shimmer { to { background-position: -200% 0; } }
+
+/* ---- phones: list OR chat, the chat full screen with a back arrow ---- */
+@media (max-width: 760px) {
+  .qry-page.has-sel { grid-template-columns: 1fr; margin: 0; }
+  .qry-page.has-sel .qry-side { display: none; }
+  .qry-panel { position: static; height: calc(100vh - 80px); min-height: 460px; border-left: 0; }
+  .qry-panel-back { display: block; }
+  .qry-panel-x { display: none; }
+  .qry-panel .qry-wa-head { padding: 10px 12px; }
+  .qry-panel .qry-wa-body { padding: 12px; }
+  .qry-panel .qry-wa-foot { padding: 10px 10px 12px; }
+  .qry-panel .qry-bubble { max-width: 86%; }
+  .qry-wa-tool { flex-basis: 42px; width: 42px; height: 42px; }
+  .qry-mylist-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .qry-mylist-row .qry-mylist-when { display: none; }
+}
+
+/* Query page v3 (2026-11-15): the chat panel is always open on the right (an
+   empty "Select any query" panel until one is picked), and the three cards
+   filter the list. */
+.qry-page.is-split {
+  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 0; padding: 0;
+  margin: -18px -20px -50px 0; align-items: start;
+}
+.qry-page.is-split .qry-side { padding: 18px 20px 24px 0; }
+.qry-page.is-split .sdc-grid.qry-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.qry-page .qry-card { font: inherit; text-align: left; cursor: pointer; border-style: solid;
+  transition: transform .15s ease, opacity .15s ease, box-shadow .15s ease; }
+.qry-page .qry-card:hover { transform: translateY(-2px); }
+.qry-page .qry-card.is-on { box-shadow: 0 0 0 3px var(--qry-accent, #7c3aed), 0 10px 22px -12px rgba(91, 33, 182, .55); }
+.qry-page .qry-card.is-dim { opacity: .55; }
+.qry-h2-filter { color: var(--qry-accent, #7c3aed); }
+.qry-panel--idle { background: #fff; align-items: center; justify-content: center; }
+html[data-theme="dark"] .qry-panel--idle { background: #15102a; }
+.qry-idle { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 360px; padding: 24px; text-align: center; }
+/* Embossed: the text is nearly the panel colour, lifted by a light edge and a soft shadow. */
+.qry-idle b { font-size: 30px !important; font-weight: 800; letter-spacing: .01em; color: #eceaf3;
+  text-shadow: -1px -1px 0 #fff, 1px 1px 1px rgba(60, 40, 110, .22), 2px 3px 6px rgba(60, 40, 110, .10); }
+.qry-idle > span:last-child { font-size: 14px !important; color: #b9b3cc; text-shadow: 0 1px 0 #fff; }
+.qry-idle-ico { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; color: #d9d4ea; background: #f6f4fb;
+  box-shadow: inset 2px 2px 5px rgba(60, 40, 110, .10), inset -2px -2px 5px #fff; }
+.qry-idle-ico svg { width: 30px; height: 30px; }
+html[data-theme="dark"] .qry-idle b { color: #1d1636; text-shadow: -1px -1px 0 rgba(255, 255, 255, .06), 1px 1px 2px rgba(0, 0, 0, .6); }
+html[data-theme="dark"] .qry-idle > span:last-child { color: #4b4368; text-shadow: none; }
+html[data-theme="dark"] .qry-idle-ico { background: #1a1431; color: #3b3260; box-shadow: inset 2px 2px 5px rgba(0, 0, 0, .5), inset -2px -2px 5px rgba(255, 255, 255, .04); }
+@media (max-width: 760px) {
+  .qry-page.is-split { grid-template-columns: 1fr; margin: 0; }
+  .qry-page.is-split:not(.has-sel) .qry-panel { display: none; }
+  .qry-page.is-split:not(.has-sel) .qry-side { padding: 0; }
+}
+
+/* Developer → Query, same layout as the user's Query page (2026-11-15). */
+.qry-page.qry-desk-v3.is-split { grid-template-columns: minmax(360px, 480px) minmax(0, 1fr); }
+.qry-desk-v3 .sdc-grid.qry-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: none; gap: 10px; }
+.qry-desk-v3 .qry-card .sdc-title { font-size: 14px !important; }
+.qry-desk-v3 .qry-side-head { margin: 20px 0 8px; }
+.qry-desk-v3 .qry-desk-search--v3 { display: block; width: 100%; box-sizing: border-box; margin: 0 0 12px; background: var(--qry-card, #fff); }
+.qry-desk-v3 .qry-desk-rows--v3 { border: 1px solid var(--qry-line); border-radius: 18px; background: var(--qry-card, #fff); overflow: hidden;
+  max-height: calc(100vh - 360px); overflow-y: auto; }
+.qry-desk-v3 .qry-desk-rows--v3 .qry-desk-row:first-child { border-top: 0; }
+.qry-desk-v3 .qry-desk-rows--v3 .qry-muted { padding: 18px; }
+.qry-desk-v3 .qry-panel .qry-desk-actions { padding: 10px 20px; border-bottom: 1px solid var(--qry-line); }
+@media (max-width: 760px) { .qry-desk-v3 .sdc-grid.qry-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.qry-page.qry-desk-v3.is-split { margin-top: 0; }   /* sits under the Developer tab row, not the header */
+/* One row of four, compact (the 3-column rule above out-ranked the first try). */
+.qry-page.qry-desk-v3.is-split .sdc-grid.qry-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.qry-page.qry-desk-v3 .qry-card.sdc { min-height: 0; height: auto; padding: 10px 12px; border-radius: 14px;
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 6px; row-gap: 2px; align-items: center; }
+.qry-page.qry-desk-v3 .qry-card .sdc-icon { grid-row: 1; grid-column: 1; margin: 0; width: 18px; height: 18px; }
+.qry-page.qry-desk-v3 .qry-card .sdc-icon svg { width: 18px; height: 18px; }
+.qry-page.qry-desk-v3 .qry-card .sdc-title { grid-row: 1; grid-column: 2; margin: 0; font-size: 13px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qry-page.qry-desk-v3 .qry-card .sdc-num { grid-row: 2; grid-column: 1 / -1; margin: 0; font-size: 24px !important; line-height: 1.1; }
+@media (max-width: 760px) { .qry-page.qry-desk-v3.is-split .sdc-grid.qry-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Developer → Query desk count cards: the theme's 16px card title won over the
+   13px above, so "Resolved" was cut off. Smaller label + tighter icon gap so
+   every word shows. */
+html body .adm-shell .qry-page.qry-desk-v3 .sdc.qry-card .sdc-title { font-size: 12px !important; letter-spacing: 0; text-overflow: clip; }
+html body .adm-shell .qry-page.qry-desk-v3 .sdc.qry-card { column-gap: 6px; }
+
+
+/* ==========================================================================
+   Query page — fits the window (2026-11-16). The page fills exactly the
+   space below where it starts, so nothing scrolls the window: the cards stay
+   put, only the query list (left) and the messages (right) scroll, and the
+   typing bar stays pinned at the bottom. The chat is a little narrower and has
+   no title bar — only the ticket's status.
+   ========================================================================== */
+@media (min-width: 761px) {
+  .qry-page.qry-page--fit.is-split { grid-template-columns: minmax(320px, 470px) minmax(0, 1fr);
+    height: calc(100dvh - var(--qry-top, 75px)); align-items: stretch; overflow: hidden; }
+  .qry-page--fit .qry-side { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding-bottom: 16px; }
+  .qry-page--fit .qry-side > * { flex-shrink: 0; }
+  .qry-page--fit .qry-side > .qry-mylist { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .qry-page--fit .qry-panel { position: relative; top: auto; height: auto; min-height: 0; overflow: hidden; }
+  .qry-page--fit .qry-panel .qry-wa-body { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .qry-page--fit .qry-panel .qry-wa-foot, .qry-page--fit .qry-panel .qry-closed { flex: 0 0 auto; }
+}
+.qry-stagebar { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 16px;
+  border-bottom: 1px solid var(--qry-line); background: var(--qry-card, #fff); position: relative; }
+.qry-stagebar .qry-panel-back { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); }
+.qry-stage { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 14px; border-radius: 999px;
+  font-size: 12.5px !important; font-weight: 800; letter-spacing: .01em; white-space: nowrap; }
+.qry-stage::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.qry-stage--new { background: #efe7ff; color: #6d28d9; }
+.qry-stage--raised { background: #fff1d6; color: #b45309; }
+.qry-stage--process { background: #e0efff; color: #1d4ed8; }
+.qry-stage--resolved { background: #dcfce7; color: #15803d; }
+.qry-stage--closed { background: #ebe7f3; color: #6b5f86; }
+html[data-theme="dark"] .qry-stagebar { background: #15102a; }
+html[data-theme="dark"] .qry-stage--new { background: rgba(139, 92, 246, .2); color: #c4b5fd; }
+html[data-theme="dark"] .qry-stage--raised { background: rgba(245, 158, 11, .16); color: #fbbf24; }
+html[data-theme="dark"] .qry-stage--process { background: rgba(59, 130, 246, .18); color: #93c5fd; }
+html[data-theme="dark"] .qry-stage--resolved { background: rgba(34, 197, 94, .16); color: #86efac; }
+html[data-theme="dark"] .qry-stage--closed { background: rgba(255, 255, 255, .08); color: #b9b0d6; }
+
+/* Phones: the Developer desk's open chat fits the screen above the bottom bar (the
+   user's call, 2026-11-17) — header, Mark resolved / Close and the typing bar (+ button)
+   stay fixed; only the messages scroll. --qry-top is measured in QueryDesk. */
+@media (max-width: 760px) {
+  .qry-desk-v3.has-sel .qry-panel {
+    position: relative; height: calc(100dvh - var(--qry-top, 175px) - 84px - env(safe-area-inset-bottom, 0px));
+    min-height: 320px; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .qry-desk-v3.has-sel .qry-panel > * { flex: 0 0 auto; }
+  .qry-desk-v3.has-sel .qry-panel .qry-wa-body { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+}

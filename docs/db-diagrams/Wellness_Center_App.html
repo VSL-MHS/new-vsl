@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wellness_Center_App Schema</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<style>
+:root{
+  --bg:#f2f4f8; --surface:#ffffff; --surface-2:#f7f8fb; --ink:#18202e; --muted:#5b6578; --faint:#8a93a5;
+  --line:#d6dce6; --grid:#e3e8f0; --accent:#2f5bd3; --focus:#2f5bd3;
+  --wire:#7d879a; --wire-fk:#18202e;
+  --d-booking:#c2416b; --d-capture:#4f55c9; --d-core:#6d3fd1; --d-team:#3c6e7a; --d-calling:#0f8a7e;
+  --d-pay:#b0680a; --d-wa:#2e8b3e; --d-ads:#2f6fd6; --d-spend:#1a8bb8;
+  --mark:#fff2b8;
+  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#11151d; --surface:#1a202b; --surface-2:#202736; --ink:#e7ebf3; --muted:#a3adbf; --faint:#7a8497;
+    --line:#2f3848; --grid:#1d2430; --accent:#7f9cff; --focus:#7f9cff;
+    --wire:#7f8aa0; --wire-fk:#e7ebf3;
+    --d-booking:#f0779c; --d-capture:#8f94ff; --d-core:#a98bff; --d-team:#6fb3c2; --d-calling:#3fc2b3;
+    --d-pay:#f0a440; --d-wa:#5fcf72; --d-ads:#6fa3ff; --d-spend:#4fc3ef;
+    --mark:#5a4a12;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#11151d; --surface:#1a202b; --surface-2:#202736; --ink:#e7ebf3; --muted:#a3adbf; --faint:#7a8497;
+  --line:#2f3848; --grid:#1d2430; --accent:#7f9cff; --focus:#7f9cff;
+  --wire:#7f8aa0; --wire-fk:#e7ebf3;
+  --d-booking:#f0779c; --d-capture:#8f94ff; --d-core:#a98bff; --d-team:#6fb3c2; --d-calling:#3fc2b3;
+  --d-pay:#f0a440; --d-wa:#5fcf72; --d-ads:#6fa3ff; --d-spend:#4fc3ef;
+  --mark:#5a4a12;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+.wrap{max-width:1500px;margin:0 auto;padding-inline:20px;padding-block:28px 56px;display:flex;flex-direction:column;gap:22px}
+h1,h2{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;text-wrap:balance;margin:0}
+h1{font-size:2rem;font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.25rem;font-weight:600}
+.lede{color:var(--muted);max-width:68ch;margin:6px 0 0}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0;padding:0;list-style:none}
+.stats li{display:flex;flex-direction:column}
+.stats b{font-family:"IBM Plex Sans Condensed",sans-serif;font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.stats span{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;
+  background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
+.search{flex:1 1 240px;max-width:360px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.search input{border:0;outline:0;background:none;color:var(--ink);font:inherit;width:100%}
+.search:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 20%,transparent)}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:.85rem;font-weight:500}
+.btn:hover{border-color:var(--faint)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:focus-visible,.chip:focus-visible,.card:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.zoom{display:flex;gap:4px;margin-left:auto}
+.zoom output{min-width:48px;text-align:center;align-self:center;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px 4px 8px;font-size:.8rem;font-weight:500}
+.chip i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.chip[aria-pressed="false"]{opacity:.45}
+.chip[aria-pressed="false"] i{background:transparent;border:1.5px solid var(--c)}
+.keys{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:.8rem;align-items:center}
+.keys svg{vertical-align:middle;margin-right:6px}
+.badge{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.62rem;font-weight:600;letter-spacing:.03em;border-radius:3px;padding:0 4px;line-height:15px;border:1px solid currentColor}
+.b-pk{color:var(--d-pay)} .b-fk{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)} .b-ln{color:var(--muted)}
+
+.stage{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;overflow:auto;height:min(78vh,1100px);position:relative;
+  background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:18px 18px}
+.sizer{position:relative}
+.canvas{position:absolute;left:0;top:0;transform-origin:0 0}
+svg.wires{position:absolute;left:0;top:0;overflow:visible}
+.wire{fill:none;stroke:var(--wire);stroke-width:1.4;stroke-dasharray:5 4;transition:opacity .15s}
+.wire.fk{stroke:var(--wire-fk);stroke-dasharray:none;stroke-width:1.8}
+.wire-hit{fill:none;stroke:transparent;stroke-width:10;cursor:help}
+.end{fill:var(--wire)} .end.fk{fill:var(--wire-fk)}
+.lanehead{position:absolute;font-family:"IBM Plex Sans Condensed",sans-serif;font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+
+.card{position:absolute;width:260px;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(20,28,45,.06);transition:opacity .15s,box-shadow .15s;cursor:pointer}
+.card header{display:flex;align-items:baseline;gap:8px;padding:7px 10px 6px;border-top:4px solid var(--c);border-bottom:1px solid var(--line)}
+.card header b{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.86rem;overflow-wrap:anywhere}
+.card header small{margin-left:auto;color:var(--faint);font-size:.72rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.card ul{list-style:none;margin:0;padding:3px 0}
+.card li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:4px;height:21px;padding:0 10px 0 6px;font-family:"IBM Plex Mono",monospace;font-size:.74rem}
+.card li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card li .t{color:var(--faint);font-size:.68rem}
+.card li.key .n{font-weight:600}
+.card li.hit{background:var(--mark)}
+.card .more{color:var(--faint);font-size:.72rem;padding:2px 10px 6px;font-family:"IBM Plex Sans",sans-serif}
+.card.sel{box-shadow:0 0 0 2px var(--c),0 6px 18px rgba(20,28,45,.14)}
+.dim{opacity:.18}
+.canvas .wire.dim,.canvas .end.dim{opacity:.08}
+.wire.hot{stroke-width:2.4;stroke:var(--accent);stroke-dasharray:none} .end.hot{fill:var(--accent)}
+
+.hint{color:var(--muted);font-size:.82rem;margin:0}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:.84rem}
+th,td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td.mono{white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c);margin-right:6px}
+@media (max-width:640px){ h1{font-size:1.6rem} .zoom{margin-left:0} .stage{height:70vh} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+.wire.guess{stroke-dasharray:1.5 3.5}
+.eyebrow{margin:0 0 4px;color:var(--muted);font-size:.8rem} .eyebrow a{color:var(--accent);text-decoration:none} .eyebrow a:hover{text-decoration:underline}
+.sec{display:flex;flex-direction:column;gap:10px}
+h1.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;font-size:1.9rem;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow mono"><a href="index.html">All databases</a> / Wellness_Center_App</p>
+    <h1 class="mono">Wellness_Center_App</h1>
+    <p class="lede" id="lede"></p>
+  </header>
+  <ul class="stats" id="stats"></ul>
+
+  <div class="toolbar">
+    <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Find a table or column" autocomplete="off"></label>
+    <button class="btn" id="keysOnly" aria-pressed="false" type="button">Key columns only</button>
+    <button class="btn" id="clear" type="button">Clear selection</button>
+    <div class="zoom"><button class="btn" id="zo" type="button" aria-label="Zoom out">−</button><output id="zv">100%</output><button class="btn" id="zi" type="button" aria-label="Zoom in">+</button><button class="btn" id="zf" type="button">Fit</button></div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+  <div class="keys">
+    <span><svg width="38" height="8"><line x1="0" y1="4" x2="32" y2="4" stroke="var(--wire-fk)" stroke-width="1.8"/><circle cx="33" cy="4" r="3" fill="var(--wire-fk)"/></svg>Foreign key (enforced)</span>
+    <span id="keyLogical"><svg width="38" height="8"><line x1="0" y1="4" x2="32" y2="4" stroke="var(--wire)" stroke-width="1.4" stroke-dasharray="5 4"/><circle cx="33" cy="4" r="3" fill="var(--wire)"/></svg>Join in app code</span>
+    <span id="keyGuess"><svg width="38" height="8"><line x1="0" y1="4" x2="32" y2="4" stroke="var(--wire)" stroke-width="1.4" stroke-dasharray="1.5 3.5"/><circle cx="33" cy="4" r="3" fill="var(--wire)"/></svg>Guessed from column name</span>
+    <span>The dot marks the column being referenced.</span>
+    <span><span class="badge b-pk">PK</span> primary key</span>
+    <span><span class="badge b-fk">FK</span> references another table</span>
+    <span><span class="badge b-ln">JN</span> join column</span>
+  </div>
+
+  <div class="stage" id="stage"><div class="sizer" id="sizer"><div class="canvas" id="canvas"><svg class="wires" id="wires"></svg></div></div></div>
+  <p class="hint">Hover a line to see what the link means. Click a table to show only its links.</p>
+
+  <section class="sec" id="relSec">
+    <h2>All links</h2>
+    <div class="tblwrap"><table><thead><tr><th>From</th><th>To</th><th>Type</th><th>What it means</th></tr></thead><tbody id="rels"></tbody></table></div>
+  </section>
+  <section class="sec" id="notesSec" hidden>
+    <h2>Notes</h2>
+    <p class="lede" style="margin:0" id="notes"></p>
+  </section>
+</div>
+
+<script>
+const DATA = {"db":"Wellness_Center_App","built":"6 Oct 2026","tables":[{"schema":"public","name":"appointments","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"lead_id","t":"text","null":true,"pk":false},{"n":"client_name","t":"text","null":true,"pk":false},{"n":"phone","t":"text","null":true,"pk":false},{"n":"service","t":"text","null":true,"pk":false},{"n":"hc_pt","t":"text","null":true,"pk":false},{"n":"appt_date","t":"date","null":true,"pk":false},{"n":"appt_time","t":"text","null":true,"pk":false},{"n":"status","t":"text","null":true,"pk":false},{"n":"visited_at","t":"text","null":true,"pk":false},{"n":"stage","t":"text","null":true,"pk":false},{"n":"session","t":"text","null":true,"pk":false},{"n":"source","t":"text","null":true,"pk":false},{"n":"language","t":"text","null":true,"pk":false},{"n":"notes","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":true,"pk":false},{"n":"blood_test_data","t":"jsonb","null":true,"pk":false},{"n":"screening_vitals_data","t":"jsonb","null":true,"pk":false},{"n":"physio_data","t":"jsonb","null":true,"pk":false},{"n":"meeting_type","t":"text","null":true,"pk":false},{"n":"meeting_link","t":"text","null":true,"pk":false},{"n":"client_id","t":"text","null":true,"pk":false},{"n":"consultation_type","t":"text","null":true,"pk":false},{"n":"payment_status","t":"text","null":true,"pk":false},{"n":"payment_mode","t":"text","null":true,"pk":false},{"n":"payment_at","t":"timestamptz","null":true,"pk":false},{"n":"consultation_fee","t":"numeric","null":true,"pk":false}],"rows":760,"key":"public.appointments","group":"public","lane":0,"label":"appointments"},{"schema":"public","name":"bt_orders","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"lead_id","t":"text","null":true,"pk":false},{"n":"appointment_id","t":"bigint","null":true,"pk":false},{"n":"client_name","t":"text","null":true,"pk":false},{"n":"phone","t":"text","null":true,"pk":false},{"n":"email","t":"text","null":true,"pk":false},{"n":"whatsapp","t":"text","null":true,"pk":false},{"n":"visit_no","t":"int","null":false,"pk":false},{"n":"tests","t":"jsonb","null":false,"pk":false},{"n":"lab_partner","t":"text","null":true,"pk":false},{"n":"calc_price","t":"int","null":false,"pk":false},{"n":"coupon_code","t":"text","null":true,"pk":false},{"n":"discount","t":"int","null":false,"pk":false},{"n":"amount_collected","t":"int","null":false,"pk":false},{"n":"payment_mode","t":"text","null":true,"pk":false},{"n":"payment_verified","t":"bool","null":false,"pk":false},{"n":"sample_id","t":"text","null":true,"pk":false},{"n":"sample_status","t":"text","null":false,"pk":false},{"n":"report_status","t":"text","null":false,"pk":false},{"n":"report_url","t":"text","null":true,"pk":false},{"n":"shared_status","t":"text","null":false,"pk":false},{"n":"feedback_status","t":"text","null":false,"pk":false},{"n":"feedback_notes","t":"text","null":true,"pk":false},{"n":"next_feedback_at","t":"timestamptz","null":true,"pk":false},{"n":"client_type","t":"text","null":false,"pk":false},{"n":"next_due_date","t":"date","null":true,"pk":false},{"n":"reminder_stage","t":"int","null":false,"pk":false},{"n":"deviation","t":"bool","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"created_by","t":"text","null":true,"pk":false}],"rows":0,"key":"public.bt_orders","group":"public","lane":0,"label":"bt_orders"},{"schema":"public","name":"payments","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"appointment_id","t":"bigint","null":true,"pk":false},{"n":"lead_id","t":"text","null":true,"pk":false},{"n":"amount","t":"int","null":true,"pk":false},{"n":"status","t":"text","null":true,"pk":false},{"n":"method","t":"text","null":true,"pk":false},{"n":"paid_at","t":"timestamptz","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":true,"pk":false},{"n":"verified","t":"bool","null":true,"pk":false},{"n":"verified_at","t":"timestamptz","null":true,"pk":false},{"n":"verified_by","t":"text","null":true,"pk":false},{"n":"refund_status","t":"text","null":true,"pk":false},{"n":"refund_amount","t":"int","null":true,"pk":false},{"n":"refund_reason","t":"text","null":true,"pk":false},{"n":"refund_requested_at","t":"timestamptz","null":true,"pk":false},{"n":"refund_processed_at","t":"timestamptz","null":true,"pk":false},{"n":"payment_type","t":"text","null":true,"pk":false},{"n":"installment_number","t":"int","null":true,"pk":false},{"n":"total_installments","t":"int","null":true,"pk":false},{"n":"emi_provider","t":"text","null":true,"pk":false},{"n":"emi_subvention","t":"int","null":true,"pk":false},{"n":"service","t":"text","null":true,"pk":false},{"n":"txn_ref","t":"text","null":true,"pk":false},{"n":"proof_url","t":"text","null":true,"pk":false},{"n":"proof_name","t":"text","null":true,"pk":false},{"n":"collected_by","t":"text","null":true,"pk":false},{"n":"due_date","t":"date","null":true,"pk":false},{"n":"program","t":"text","null":true,"pk":false},{"n":"refund_paid_at","t":"timestamptz","null":true,"pk":false}],"rows":89,"key":"public.payments","group":"public","lane":1,"label":"payments"},{"schema":"public","name":"org_role_services","cols":[{"n":"role_id","t":"bigint","null":false,"pk":true},{"n":"service_id","t":"bigint","null":false,"pk":true}],"rows":19,"key":"public.org_role_services","group":"public","lane":1,"label":"org_role_services"},{"schema":"public","name":"org_roles","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"name","t":"text","null":false,"pk":false},{"n":"is_assignable","t":"bool","null":false,"pk":false},{"n":"modules","t":"jsonb","null":false,"pk":false},{"n":"is_protected","t":"bool","null":false,"pk":false},{"n":"is_active","t":"bool","null":false,"pk":false},{"n":"sort","t":"int","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":17,"key":"public.org_roles","group":"public","lane":1,"label":"org_roles"},{"schema":"public","name":"org_services","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"label","t":"text","null":false,"pk":false},{"n":"sort","t":"int","null":false,"pk":false},{"n":"is_active","t":"bool","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"match_terms","t":"jsonb","null":false,"pk":false}],"rows":7,"key":"public.org_services","group":"public","lane":1,"label":"org_services"},{"schema":"public","name":"csv_import_batches","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"file_name","t":"text","null":true,"pk":false},{"n":"batch_name","t":"text","null":true,"pk":false},{"n":"source","t":"text","null":true,"pk":false},{"n":"branch","t":"text","null":true,"pk":false},{"n":"service","t":"text","null":true,"pk":false},{"n":"imported_by","t":"text","null":true,"pk":false},{"n":"total_records","t":"int","null":false,"pk":false},{"n":"valid_records","t":"int","null":false,"pk":false},{"n":"duplicate_records","t":"int","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":37,"key":"public.csv_import_batches","group":"public","lane":1,"label":"csv_import_batches"},{"schema":"public","name":"csv_leads","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"batch_id","t":"bigint","null":true,"pk":false},{"n":"date_time","t":"text","null":true,"pk":false},{"n":"campaign","t":"text","null":true,"pk":false},{"n":"ad_name","t":"text","null":true,"pk":false},{"n":"lead_name","t":"text","null":true,"pk":false},{"n":"phone","t":"text","null":true,"pk":false},{"n":"sugar_poll","t":"text","null":true,"pk":false},{"n":"city","t":"text","null":true,"pk":false},{"n":"street","t":"text","null":true,"pk":false},{"n":"source","t":"text","null":true,"pk":false},{"n":"service","t":"text","null":true,"pk":false},{"n":"name","t":"text","null":true,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":90,"key":"public.csv_leads","group":"public","lane":2,"label":"csv_leads"},{"schema":"public","name":"advisor_alloc","cols":[{"n":"service","t":"text","null":false,"pk":true},{"n":"advisor","t":"text","null":false,"pk":true},{"n":"pct","t":"numeric","null":false,"pk":false},{"n":"updated_at","t":"timestamptz","null":false,"pk":false},{"n":"updated_by","t":"text","null":true,"pk":false}],"rows":4,"key":"public.advisor_alloc","group":"public","lane":2,"label":"advisor_alloc"},{"schema":"public","name":"advisor_lead_targets","cols":[{"n":"advisor","t":"text","null":false,"pk":true},{"n":"daily_target","t":"int","null":false,"pk":false},{"n":"updated_at","t":"timestamptz","null":false,"pk":false},{"n":"updated_by","t":"text","null":true,"pk":false}],"rows":10,"key":"public.advisor_lead_targets","group":"public","lane":2,"label":"advisor_lead_targets"},{"schema":"public","name":"advisor_targets","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"advisor","t":"text","null":false,"pk":false},{"n":"period","t":"text","null":false,"pk":false},{"n":"revenue_target","t":"numeric","null":false,"pk":false},{"n":"enrollment_target","t":"int","null":false,"pk":false},{"n":"expected_appt_direct","t":"int","null":true,"pk":false},{"n":"expected_appt_zoom","t":"int","null":true,"pk":false},{"n":"expected_confirmed","t":"int","null":true,"pk":false},{"n":"expected_visited","t":"int","null":true,"pk":false},{"n":"expected_enrolled","t":"int","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"updated_at","t":"timestamptz","null":false,"pk":false},{"n":"crm_usage_target_hours","t":"numeric","null":true,"pk":false}],"rows":0,"key":"public.advisor_targets","group":"public","lane":2,"label":"advisor_targets"},{"schema":"public","name":"app_settings","cols":[{"n":"key","t":"text","null":false,"pk":true},{"n":"value","t":"jsonb","null":true,"pk":false},{"n":"updated_at","t":"timestamptz","null":true,"pk":false}],"rows":5,"key":"public.app_settings","group":"public","lane":2,"label":"app_settings"},{"schema":"public","name":"app_users","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"email","t":"text","null":false,"pk":false},{"n":"name","t":"text","null":true,"pk":false},{"n":"role","t":"text","null":false,"pk":false},{"n":"active","t":"bool","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":true,"pk":false},{"n":"password_hash","t":"text","null":true,"pk":false},{"n":"tata_did","t":"text","null":true,"pk":false},{"n":"tata_extension","t":"text","null":true,"pk":false},{"n":"service","t":"text","null":true,"pk":false},{"n":"roles","t":"jsonb","null":true,"pk":false}],"rows":20,"key":"public.app_users","group":"public","lane":2,"label":"app_users"},{"schema":"public","name":"appointment_setup","cols":[{"n":"appointment_id","t":"bigint","null":false,"pk":true},{"n":"consultation_type","t":"text","null":true,"pk":false},{"n":"payment_status","t":"text","null":true,"pk":false},{"n":"payment_mode","t":"text","null":true,"pk":false},{"n":"payment_at","t":"timestamptz","null":true,"pk":false},{"n":"consultation_fee","t":"numeric","null":true,"pk":false},{"n":"updated_at","t":"timestamptz","null":false,"pk":false}],"rows":0,"key":"public.appointment_setup","group":"public","lane":2,"label":"appointment_setup"},{"schema":"public","name":"assigned_from_sheet_backup","cols":[{"n":"meta_lead_id","t":"text","null":true,"pk":false},{"n":"name","t":"text","null":true,"pk":false},{"n":"old_assigned_to","t":"text","null":true,"pk":false},{"n":"new_assigned_to","t":"text","null":true,"pk":false},{"n":"at","t":"timestamptz","null":true,"pk":false}],"rows":32,"key":"public.assigned_from_sheet_backup","group":"public","lane":3,"label":"assigned_from_sheet_backup"},{"schema":"public","name":"assignees","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"name","t":"text","null":false,"pk":false},{"n":"role","t":"text","null":false,"pk":false},{"n":"branch","t":"text","null":false,"pk":false},{"n":"phone","t":"text","null":true,"pk":false},{"n":"email","t":"text","null":true,"pk":false},{"n":"is_active","t":"bool","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":16,"key":"public.assignees","group":"public","lane":3,"label":"assignees"},{"schema":"public","name":"auto_assign_control","cols":[{"n":"day","t":"date","null":false,"pk":true},{"n":"enabled","t":"bool","null":false,"pk":false},{"n":"updated_by","t":"text","null":true,"pk":false},{"n":"updated_at","t":"timestamptz","null":false,"pk":false}],"rows":8,"key":"public.auto_assign_control","group":"public","lane":3,"label":"auto_assign_control"},{"schema":"public","name":"bdm_requests","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"lead_id","t":"text","null":false,"pk":false},{"n":"client_name","t":"text","null":true,"pk":false},{"n":"program","t":"text","null":true,"pk":false},{"n":"snapshot","t":"jsonb","null":true,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"requested_by","t":"text","null":true,"pk":false},{"n":"requested_at","t":"timestamptz","null":false,"pk":false},{"n":"decided_by","t":"text","null":true,"pk":false},{"n":"decided_at","t":"timestamptz","null":true,"pk":false},{"n":"return_reason","t":"text","null":true,"pk":false},{"n":"kind","t":"text","null":false,"pk":false}],"rows":67,"key":"public.bdm_requests","group":"public","lane":3,"label":"bdm_requests"},{"schema":"public","name":"bt_coupons","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"code","t":"text","null":false,"pk":false},{"n":"discount_type","t":"text","null":false,"pk":false},{"n":"discount_value","t":"int","null":false,"pk":false},{"n":"valid_from","t":"date","null":true,"pk":false},{"n":"valid_to","t":"date","null":true,"pk":false},{"n":"max_uses","t":"int","null":true,"pk":false},{"n":"used_count","t":"int","null":false,"pk":false},{"n":"active","t":"bool","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":0,"key":"public.bt_coupons","group":"public","lane":3,"label":"bt_coupons"},{"schema":"public","name":"bt_lab_partners","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"name","t":"text","null":false,"pk":false},{"n":"is_default","t":"bool","null":false,"pk":false},{"n":"sla_hours","t":"int","null":true,"pk":false},{"n":"active","t":"bool","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":3,"key":"public.bt_lab_partners","group":"public","lane":3,"label":"bt_lab_partners"},{"schema":"public","name":"bt_package_panels","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"package_id","t":"bigint","null":false,"pk":false},{"n":"name","t":"text","null":false,"pk":false},{"n":"test_count","t":"int","null":true,"pk":false},{"n":"active","t":"bool","null":false,"pk":false},{"n":"sort_order","t":"int","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":7,"key":"public.bt_package_panels","group":"public","lane":3,"label":"bt_package_panels"},{"schema":"public","name":"bt_package_params","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"panel_id","t":"bigint","null":false,"pk":false},{"n":"name","t":"text","null":false,"pk":false},{"n":"mrp","t":"int","null":true,"pk":false},{"n":"active","t":"bool","null":false,"pk":false},{"n":"sort_order","t":"int","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":55,"key":"public.bt_package_params","group":"public","lane":3,"label":"bt_package_params"},{"schema":"public","name":"bt_packages","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"code","t":"text","null":true,"pk":false},{"n":"name","t":"text","null":false,"pk":false},{"n":"subtitle","t":"text","null":true,"pk":false},{"n":"client_charge","t":"int","null":false,"pk":false},{"n":"accounts_charge","t":"int","null":false,"pk":false},{"n":"total_tests","t":"int","null":true,"pk":false},{"n":"badge","t":"text","null":true,"pk":false},{"n":"active","t":"bool","null":false,"pk":false},{"n":"sort_order","t":"int","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":1,"key":"public.bt_packages","group":"public","lane":4,"label":"bt_packages"},{"schema":"public","name":"bt_panels","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"code","t":"text","null":true,"pk":false},{"n":"name","t":"text","null":false,"pk":false},{"n":"package_price","t":"int","null":true,"pk":false},{"n":"active","t":"bool","null":false,"pk":false},{"n":"sort_order","t":"int","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":11,"key":"public.bt_panels","group":"public","lane":4,"label":"bt_panels"},{"schema":"public","name":"bt_tests","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"code","t":"text","null":true,"pk":false},{"n":"name","t":"text","null":false,"pk":false},{"n":"price","t":"int","null":false,"pk":false},{"n":"lab_cost","t":"int","null":false,"pk":false},{"n":"retest_months","t":"int","null":true,"pk":false},{"n":"active","t":"bool","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"panel_id","t":"bigint","null":true,"pk":false},{"n":"in_package","t":"bool","null":false,"pk":false},{"n":"sort_order","t":"int","null":false,"pk":false},{"n":"components","t":"text","null":true,"pk":false}],"rows":79,"key":"public.bt_tests","group":"public","lane":4,"label":"bt_tests"},{"schema":"public","name":"call_audits","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"call_id","t":"bigint","null":false,"pk":false},{"n":"audit_status","t":"text","null":false,"pk":false},{"n":"manager_remarks","t":"text","null":true,"pk":false},{"n":"audited_by","t":"text","null":true,"pk":false},{"n":"audited_at","t":"timestamptz","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"source","t":"text","null":false,"pk":false}],"rows":0,"key":"public.call_audits","group":"public","lane":4,"label":"call_audits"},{"schema":"public","name":"call_recordings","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"contact_id","t":"text","null":true,"pk":false},{"n":"call_id","t":"varchar","null":true,"pk":false},{"n":"call_type","t":"varchar","null":true,"pk":false},{"n":"recording_url","t":"varchar","null":true,"pk":false},{"n":"recording_path","t":"varchar","null":true,"pk":false},{"n":"duration_seconds","t":"int","null":true,"pk":false},{"n":"from_number","t":"varchar","null":true,"pk":false},{"n":"to_number","t":"varchar","null":true,"pk":false},{"n":"direction","t":"varchar","null":true,"pk":false},{"n":"call_status","t":"varchar","null":true,"pk":false},{"n":"agent_number","t":"varchar","null":true,"pk":false},{"n":"raw_payload","t":"jsonb","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":true,"pk":false},{"n":"initiated_by_email","t":"text","null":true,"pk":false},{"n":"initiated_by_name","t":"text","null":true,"pk":false},{"n":"provider_ref_id","t":"text","null":true,"pk":false}],"rows":12061,"key":"public.call_recordings","group":"public","lane":4,"label":"call_recordings"},{"schema":"public","name":"crm_activity_logs","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"user_email","t":"text","null":false,"pk":false},{"n":"user_name","t":"text","null":true,"pk":false},{"n":"user_role","t":"text","null":true,"pk":false},{"n":"session_id","t":"bigint","null":true,"pk":false},{"n":"activity_type","t":"text","null":false,"pk":false},{"n":"lead_id","t":"text","null":true,"pk":false},{"n":"summary","t":"text","null":true,"pk":false},{"n":"metadata","t":"jsonb","null":true,"pk":false},{"n":"occurred_at","t":"timestamptz","null":false,"pk":false},{"n":"dedupe_key","t":"text","null":true,"pk":false}],"rows":5600,"key":"public.crm_activity_logs","group":"public","lane":4,"label":"crm_activity_logs"},{"schema":"public","name":"deleted_appointments_backup","cols":[{"n":"id","t":"bigint","null":false,"pk":false},{"n":"lead_id","t":"text","null":true,"pk":false},{"n":"client_name","t":"text","null":true,"pk":false},{"n":"phone","t":"text","null":true,"pk":false},{"n":"service","t":"text","null":true,"pk":false},{"n":"hc_pt","t":"text","null":true,"pk":false},{"n":"appt_date","t":"date","null":true,"pk":false},{"n":"appt_time","t":"text","null":true,"pk":false},{"n":"status","t":"text","null":true,"pk":false},{"n":"visited_at","t":"text","null":true,"pk":false},{"n":"stage","t":"text","null":true,"pk":false},{"n":"session","t":"text","null":true,"pk":false},{"n":"source","t":"text","null":true,"pk":false},{"n":"language","t":"text","null":true,"pk":false},{"n":"notes","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":true,"pk":false},{"n":"blood_test_data","t":"jsonb","null":true,"pk":false},{"n":"screening_vitals_data","t":"jsonb","null":true,"pk":false},{"n":"physio_data","t":"jsonb","null":true,"pk":false},{"n":"meeting_type","t":"text","null":true,"pk":false},{"n":"meeting_link","t":"text","null":true,"pk":false},{"n":"client_id","t":"text","null":true,"pk":false},{"n":"consultation_type","t":"text","null":true,"pk":false},{"n":"payment_status","t":"text","null":true,"pk":false},{"n":"payment_mode","t":"text","null":true,"pk":false},{"n":"payment_at","t":"timestamptz","null":true,"pk":false},{"n":"consultation_fee","t":"numeric","null":true,"pk":false}],"rows":25,"key":"public.deleted_appointments_backup","group":"public","lane":5,"label":"deleted_appointments_backup"},{"schema":"public","name":"deleted_appointments_log","cols":[{"n":"id","t":"int","null":true,"pk":false},{"n":"deleted_at","t":"timestamptz","null":true,"pk":false},{"n":"reason","t":"text","null":true,"pk":false},{"n":"kept_id","t":"int","null":true,"pk":false},{"n":"kept_status_before","t":"text","null":true,"pk":false}],"rows":25,"key":"public.deleted_appointments_log","group":"public","lane":5,"label":"deleted_appointments_log"},{"schema":"public","name":"landing_lead_status","cols":[{"n":"lead_id","t":"text","null":false,"pk":true},{"n":"paid_state","t":"text","null":true,"pk":false},{"n":"payment_id","t":"text","null":true,"pk":false},{"n":"payment_value","t":"text","null":true,"pk":false},{"n":"order_ref","t":"text","null":true,"pk":false},{"n":"sheet_status","t":"text","null":true,"pk":false},{"n":"updated_at","t":"timestamptz","null":false,"pk":false}],"rows":188,"key":"public.landing_lead_status","group":"public","lane":5,"label":"landing_lead_status"},{"schema":"public","name":"lead_activity","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"lead_id","t":"text","null":false,"pk":false},{"n":"action","t":"text","null":false,"pk":false},{"n":"field","t":"text","null":true,"pk":false},{"n":"old_value","t":"text","null":true,"pk":false},{"n":"new_value","t":"text","null":true,"pk":false},{"n":"actor","t":"text","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":210351,"key":"public.lead_activity","group":"public","lane":5,"label":"lead_activity"},{"schema":"public","name":"lead_assignments","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"lead_id","t":"text","null":true,"pk":false},{"n":"lead_name","t":"text","null":true,"pk":false},{"n":"lead_phone","t":"text","null":true,"pk":false},{"n":"source","t":"text","null":true,"pk":false},{"n":"service","t":"text","null":true,"pk":false},{"n":"advisor","t":"text","null":true,"pk":false},{"n":"assigned_by","t":"text","null":true,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":4635,"key":"public.lead_assignments","group":"public","lane":5,"label":"lead_assignments"},{"schema":"public","name":"lead_escalations","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"lead_id","t":"text","null":false,"pk":false},{"n":"lead_name","t":"text","null":true,"pk":false},{"n":"lead_phone","t":"text","null":true,"pk":false},{"n":"lead_created_at","t":"timestamptz","null":true,"pk":false},{"n":"assigned_at","t":"timestamptz","null":false,"pk":false},{"n":"coach_name","t":"text","null":true,"pk":false},{"n":"call_status","t":"text","null":true,"pk":false},{"n":"escalated_at","t":"timestamptz","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":661,"key":"public.lead_escalations","group":"public","lane":5,"label":"lead_escalations"},{"schema":"public","name":"lead_followups","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"lead_id","t":"text","null":false,"pk":false},{"n":"planned_at","t":"timestamptz","null":false,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"outcome","t":"text","null":true,"pk":false},{"n":"note","t":"text","null":true,"pk":false},{"n":"completed_at","t":"timestamptz","null":true,"pk":false},{"n":"completed_by","t":"text","null":true,"pk":false},{"n":"superseded_by","t":"bigint","null":true,"pk":false},{"n":"assigned_to","t":"text","null":true,"pk":false},{"n":"created_by","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"updated_at","t":"timestamptz","null":false,"pk":false},{"n":"armed_at","t":"timestamptz","null":true,"pk":false},{"n":"armed_status","t":"text","null":true,"pk":false},{"n":"completed_call_id","t":"text","null":true,"pk":false}],"rows":1886,"key":"public.lead_followups","group":"public","lane":6,"label":"lead_followups"},{"schema":"public","name":"lead_import_batches","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"file_name","t":"text","null":true,"pk":false},{"n":"uploaded_by","t":"text","null":true,"pk":false},{"n":"uploaded_at","t":"timestamptz","null":false,"pk":false},{"n":"lead_date_mode","t":"text","null":true,"pk":false},{"n":"total_rows","t":"int","null":true,"pk":false},{"n":"matched","t":"int","null":true,"pk":false},{"n":"updated_rows","t":"int","null":true,"pk":false},{"n":"not_found","t":"int","null":true,"pk":false},{"n":"ambiguous","t":"int","null":true,"pk":false},{"n":"duplicate_rows","t":"int","null":true,"pk":false},{"n":"invalid_rows","t":"int","null":true,"pk":false},{"n":"summary","t":"jsonb","null":true,"pk":false}],"rows":5,"key":"public.lead_import_batches","group":"public","lane":6,"label":"lead_import_batches"},{"schema":"public","name":"lead_import_changes","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"batch_id","t":"bigint","null":true,"pk":false},{"n":"lead_id","t":"text","null":true,"pk":false},{"n":"lead_name","t":"text","null":true,"pk":false},{"n":"field","t":"text","null":true,"pk":false},{"n":"old_value","t":"text","null":true,"pk":false},{"n":"new_value","t":"text","null":true,"pk":false}],"rows":2187,"key":"public.lead_import_changes","group":"public","lane":6,"label":"lead_import_changes"},{"schema":"public","name":"leads","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"name","t":"text","null":false,"pk":false},{"n":"phone","t":"text","null":true,"pk":false},{"n":"email","t":"text","null":true,"pk":false},{"n":"source","t":"text","null":false,"pk":false},{"n":"lead_date","t":"date","null":false,"pk":false},{"n":"is_valid","t":"bool","null":false,"pk":false},{"n":"is_duplicate","t":"bool","null":false,"pk":false},{"n":"is_assigned","t":"bool","null":false,"pk":false},{"n":"assigned_to","t":"text","null":true,"pk":false},{"n":"campaign","t":"text","null":true,"pk":false},{"n":"service","t":"text","null":true,"pk":false},{"n":"language","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"ad_name","t":"text","null":true,"pk":false},{"n":"sugar_poll","t":"text","null":true,"pk":false},{"n":"city","t":"text","null":true,"pk":false},{"n":"street","t":"text","null":true,"pk":false},{"n":"call_status","t":"text","null":true,"pk":false},{"n":"next_followup","t":"timestamptz","null":true,"pk":false},{"n":"in_pool","t":"bool","null":false,"pk":false},{"n":"pool_added_at","t":"timestamptz","null":true,"pk":false},{"n":"assigned_at","t":"timestamptz","null":true,"pk":false},{"n":"meta_lead_id","t":"text","null":true,"pk":false},{"n":"campaign_id","t":"text","null":true,"pk":false},{"n":"ad_account_id","t":"text","null":true,"pk":false},{"n":"ad_account_name","t":"text","null":true,"pk":false},{"n":"form_name","t":"text","null":true,"pk":false},{"n":"coach_profile","t":"jsonb","null":true,"pk":false},{"n":"advisor_profile","t":"jsonb","null":true,"pk":false},{"n":"screening_vitals","t":"jsonb","null":true,"pk":false},{"n":"visited_at","t":"timestamptz","null":true,"pk":false},{"n":"client_id","t":"text","null":true,"pk":false},{"n":"enrolled_at","t":"timestamptz","null":true,"pk":false},{"n":"confirmed_at","t":"timestamptz","null":true,"pk":false},{"n":"adset_name","t":"text","null":true,"pk":false},{"n":"hc_assigned","t":"text","null":true,"pk":false},{"n":"diabetes_duration","t":"text","null":true,"pk":false},{"n":"program_suggested","t":"text","null":true,"pk":false},{"n":"l1_price","t":"text","null":true,"pk":false},{"n":"l2_price","t":"text","null":true,"pk":false},{"n":"payment_method","t":"text","null":true,"pk":false}],"rows":7593,"key":"public.leads","group":"public","lane":7,"label":"leads"},{"schema":"public","name":"member_targets","cols":[{"n":"period","t":"text","null":false,"pk":true},{"n":"team","t":"text","null":false,"pk":true},{"n":"person","t":"text","null":false,"pk":true},{"n":"pcts","t":"jsonb","null":false,"pk":false},{"n":"updated_at","t":"timestamptz","null":false,"pk":false},{"n":"updated_by","t":"text","null":true,"pk":false}],"rows":0,"key":"public.member_targets","group":"public","lane":7,"label":"member_targets"},{"schema":"public","name":"meta_sync_state","cols":[{"n":"id","t":"int","null":false,"pk":true},{"n":"started_at","t":"timestamptz","null":false,"pk":false},{"n":"finished_at","t":"timestamptz","null":true,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"leads_synced","t":"int","null":true,"pk":false},{"n":"forms_scanned","t":"int","null":true,"pk":false},{"n":"campaigns_matched","t":"int","null":true,"pk":false},{"n":"accounts_accessible","t":"text","null":true,"pk":false},{"n":"error","t":"text","null":true,"pk":false}],"rows":19580,"key":"public.meta_sync_state","group":"public","lane":7,"label":"meta_sync_state"},{"schema":"public","name":"meta_tokens","cols":[{"n":"id","t":"int","null":false,"pk":true},{"n":"token_type","t":"text","null":false,"pk":false},{"n":"access_token","t":"text","null":false,"pk":false},{"n":"expires_at","t":"timestamptz","null":true,"pk":false},{"n":"is_active","t":"bool","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":0,"key":"public.meta_tokens","group":"public","lane":7,"label":"meta_tokens"},{"schema":"public","name":"office_recordings","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"lead_id","t":"text","null":false,"pk":false},{"n":"file_url","t":"text","null":true,"pk":false},{"n":"file_path","t":"text","null":true,"pk":false},{"n":"file_name","t":"text","null":true,"pk":false},{"n":"duration_seconds","t":"int","null":true,"pk":false},{"n":"recorded_by","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"kind","t":"text","null":true,"pk":false},{"n":"appointment_id","t":"text","null":true,"pk":false}],"rows":484,"key":"public.office_recordings","group":"public","lane":7,"label":"office_recordings"},{"schema":"public","name":"physio_payouts","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"amount","t":"int","null":false,"pk":false},{"n":"paid_at","t":"date","null":false,"pk":false},{"n":"method","t":"text","null":true,"pk":false},{"n":"txn_ref","t":"text","null":true,"pk":false},{"n":"notes","t":"text","null":true,"pk":false},{"n":"covers_days","t":"text","null":true,"pk":false},{"n":"status","t":"text","null":true,"pk":false},{"n":"settled_at","t":"timestamptz","null":true,"pk":false},{"n":"created_by","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":0,"key":"public.physio_payouts","group":"public","lane":7,"label":"physio_payouts"},{"schema":"public","name":"physio_pricing","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"label","t":"text","null":false,"pk":false},{"n":"sessions","t":"int","null":false,"pk":false},{"n":"price","t":"int","null":false,"pk":false},{"n":"is_active","t":"bool","null":false,"pk":false},{"n":"sort","t":"int","null":false,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":4,"key":"public.physio_pricing","group":"public","lane":7,"label":"physio_pricing"},{"schema":"public","name":"pipeline_targets","cols":[{"n":"period","t":"text","null":false,"pk":true},{"n":"metric","t":"text","null":false,"pk":true},{"n":"bucket","t":"text","null":false,"pk":true},{"n":"target","t":"numeric","null":true,"pk":false},{"n":"updated_at","t":"timestamptz","null":false,"pk":false},{"n":"updated_by","t":"text","null":true,"pk":false}],"rows":40,"key":"public.pipeline_targets","group":"public","lane":7,"label":"pipeline_targets"},{"schema":"public","name":"source_connections","cols":[{"n":"id","t":"int","null":false,"pk":true},{"n":"name","t":"text","null":false,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"status_color","t":"text","null":false,"pk":false},{"n":"mode","t":"text","null":false,"pk":false},{"n":"last_lead","t":"text","null":true,"pk":false}],"rows":5,"key":"public.source_connections","group":"public","lane":7,"label":"source_connections"},{"schema":"public","name":"team_targets","cols":[{"n":"period","t":"text","null":false,"pk":true},{"n":"revenue","t":"numeric","null":false,"pk":false},{"n":"enrollment","t":"numeric","null":false,"pk":false},{"n":"leads","t":"numeric","null":false,"pk":false},{"n":"spent","t":"numeric","null":false,"pk":false},{"n":"lead_to_app","t":"numeric","null":false,"pk":false},{"n":"lead_to_conv","t":"numeric","null":false,"pk":false},{"n":"lead_to_visit","t":"numeric","null":false,"pk":false},{"n":"app_to_visit","t":"numeric","null":false,"pk":false},{"n":"updated_at","t":"timestamptz","null":false,"pk":false},{"n":"updated_by","t":"text","null":true,"pk":false}],"rows":1,"key":"public.team_targets","group":"public","lane":7,"label":"team_targets"},{"schema":"public","name":"thyrocare_payouts","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"amount","t":"int","null":false,"pk":false},{"n":"paid_at","t":"date","null":false,"pk":false},{"n":"method","t":"text","null":true,"pk":false},{"n":"txn_ref","t":"text","null":true,"pk":false},{"n":"notes","t":"text","null":true,"pk":false},{"n":"created_by","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"covers_days","t":"text","null":true,"pk":false},{"n":"status","t":"text","null":true,"pk":false},{"n":"settled_at","t":"timestamptz","null":true,"pk":false}],"rows":0,"key":"public.thyrocare_payouts","group":"public","lane":7,"label":"thyrocare_payouts"},{"schema":"public","name":"user_idle_periods","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"session_id","t":"bigint","null":false,"pk":false},{"n":"user_email","t":"text","null":false,"pk":false},{"n":"started_at","t":"timestamptz","null":false,"pk":false},{"n":"ended_at","t":"timestamptz","null":true,"pk":false},{"n":"end_reason","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":4879,"key":"public.user_idle_periods","group":"public","lane":7,"label":"user_idle_periods"},{"schema":"public","name":"user_sessions","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"user_email","t":"text","null":false,"pk":false},{"n":"user_name","t":"text","null":true,"pk":false},{"n":"user_role","t":"text","null":true,"pk":false},{"n":"login_at","t":"timestamptz","null":false,"pk":false},{"n":"logout_at","t":"timestamptz","null":true,"pk":false},{"n":"last_activity_at","t":"timestamptz","null":false,"pk":false},{"n":"status","t":"text","null":false,"pk":false},{"n":"device","t":"text","null":true,"pk":false},{"n":"browser","t":"text","null":true,"pk":false},{"n":"ip_address","t":"text","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false},{"n":"updated_at","t":"timestamptz","null":false,"pk":false}],"rows":2158,"key":"public.user_sessions","group":"public","lane":7,"label":"user_sessions"},{"schema":"public","name":"zoom_recordings","cols":[{"n":"id","t":"bigint","null":false,"pk":true},{"n":"lead_id","t":"text","null":false,"pk":false},{"n":"customer_name","t":"text","null":true,"pk":false},{"n":"meeting_url","t":"text","null":true,"pk":false},{"n":"duration_seconds","t":"int","null":true,"pk":false},{"n":"status","t":"text","null":true,"pk":false},{"n":"recorded_by","t":"text","null":true,"pk":false},{"n":"meeting_at","t":"timestamptz","null":true,"pk":false},{"n":"created_at","t":"timestamptz","null":false,"pk":false}],"rows":260,"key":"public.zoom_recordings","group":"public","lane":7,"label":"zoom_recordings"}],"rels":[{"a":"public.csv_leads","ac":"batch_id","b":"public.csv_import_batches","bc":"id","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.org_role_services","ac":"role_id","b":"public.org_roles","bc":"id","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.org_role_services","ac":"service_id","b":"public.org_services","bc":"id","k":"fk","note":"Foreign key (on delete cascade)"},{"a":"public.bt_orders","ac":"appointment_id","b":"public.appointments","bc":"id","k":"guess","note":"Guessed from the column name (not enforced)"},{"a":"public.payments","ac":"appointment_id","b":"public.appointments","bc":"id","k":"guess","note":"Guessed from the column name (not enforced)"}],"views":[],"notes":"","groupOrder":[],"source":"live"};
+const PALETTE = ['--d-core','--d-ads','--d-calling','--d-pay','--d-booking','--d-capture','--d-wa','--d-spend','--d-team'];
+const CARD_W = 260, LANE_GAP = 120, V_GAP = 30, TOP = 10;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const canvas = $('#canvas'), wires = $('#wires'), sizer = $('#sizer'), stage = $('#stage');
+const byKey = Object.fromEntries(DATA.tables.map(t => [t.key, t]));
+
+// groups (schema or hand-mapped area) → colour
+const groupNames = [...new Set([...(DATA.groupOrder||[]), ...DATA.tables.map(t => t.group)])].filter(g => DATA.tables.some(t => t.group === g));
+const GROUPS = Object.fromEntries(groupNames.map((g,i) => [g, { label: g, v: PALETTE[i % PALETTE.length] }]));
+
+const role = {};
+for (const r of DATA.rels) {
+  const cur = (role[r.a] ||= {})[r.ac];
+  (role[r.a])[r.ac] = r.k === 'fk' ? 'fk' : (cur || 'ln');
+  (role[r.b] ||= {})[r.bc] ||= 'ln';
+}
+const isKey = (t, c) => c.pk || !!(role[t.key] || {})[c.n];
+
+const state = { sel:null, q:'', keysOnly:false, off:new Set(), zoom:1 };
+const ZKEY = 'erd-zoom-' + DATA.db;
+let savedZoom = null; try { savedZoom = parseFloat(localStorage.getItem(ZKEY)) || null } catch {}
+if (savedZoom) state.zoom = savedZoom;
+
+const nCols = DATA.tables.reduce((s,t) => s + t.cols.length, 0);
+const cnt = (k) => DATA.rels.filter(r => r.k === k).length;
+const schemas = [...new Set(DATA.tables.map(t => t.schema))];
+$('#lede').textContent = DATA.tables.length
+  ? `Every table in this database with all its columns, ${DATA.source === 'migrations' ? `rebuilt on ${DATA.built} from the project\u2019s SQL migration files, because the database itself could not be read. It may differ from the live database. ` : DATA.source === 'live' ? `read from the live database on ${DATA.built}. ` : `built from a schema-only dump on ${DATA.built}. `}` +
+    (schemas.length > 1 ? `Tables outside the public schema are shown as schema.table. ` : '') +
+    `Solid lines are foreign keys enforced by Postgres.` +
+    (cnt('logical') ? ' Dashed lines are joins the app makes in code.' : '') +
+    (cnt('guess') ? ' Dotted lines are guesses from column names such as user_id, so treat them as likely, not certain.' : '')
+  : `This database has no tables of its own.`;
+$('#stats').innerHTML = [
+  [DATA.tables.length,'tables'],[nCols,'columns'],[schemas.length, schemas.length === 1 ? 'schema' : 'schemas'],[cnt('fk'),'foreign keys'],
+  ...(cnt('logical') ? [[cnt('logical'),'app joins']] : []), ...(cnt('guess') ? [[cnt('guess'),'guessed links']] : []),
+  ...(DATA.views.length ? [[DATA.views.length,'views']] : []),
+].map(([v,l]) => `<li><b>${v}</b><span>${l}</span></li>`).join('');
+if (!cnt('logical')) $('#keyLogical').hidden = true;
+if (!cnt('guess')) $('#keyGuess').hidden = true;
+if (DATA.notes || DATA.views.length) {
+  $('#notesSec').hidden = false;
+  $('#notes').innerHTML = (DATA.notes ? esc(DATA.notes) + ' ' : '') + (DATA.views.length ? `Views (not drawn): <span class="mono">${DATA.views.map(esc).join(', ')}</span>.` : '');
+}
+
+$('#legend').innerHTML = groupNames.length > 1 ? Object.entries(GROUPS).map(([k,d]) =>
+  `<button class="chip" type="button" data-g="${esc(k)}" aria-pressed="true" style="--c:var(${d.v})"><i></i>${esc(d.label)} <span style="color:var(--faint)">${DATA.tables.filter(t=>t.group===k).length}</span></button>`).join('') : '';
+$('#legend').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const k = b.dataset.g; state.off.has(k) ? state.off.delete(k) : state.off.add(k);
+  b.setAttribute('aria-pressed', String(!state.off.has(k))); paint();
+});
+
+const cards = {};
+for (const t of DATA.tables) {
+  const el = document.createElement('div');
+  el.className = 'card'; el.tabIndex = 0;
+  el.style.setProperty('--c', `var(${GROUPS[t.group].v})`);
+  el.setAttribute('aria-label', `${t.label} table, ${t.cols.length} columns`);
+  const rows = t.cols.map(c => {
+    const r = (role[t.key]||{})[c.n];
+    const badge = c.pk ? '<span class="badge b-pk">PK</span>' : r==='fk' ? '<span class="badge b-fk">FK</span>' : r ? '<span class="badge b-ln">JN</span>' : '';
+    return `<li data-c="${esc(c.n)}" class="${isKey(t,c)?'key':''}" title="${esc(c.n)} · ${esc(c.t)}${c.null?'':' · not null'}"><span>${badge}</span><span class="n">${esc(c.n)}</span><span class="t">${esc(c.t)}${c.null?'':'!'}</span></li>`;
+  }).join('');
+  el.innerHTML = `<header><b>${esc(t.label)}</b><small>${t.rows != null ? '≈' + Number(t.rows).toLocaleString('en-IN') + ' rows' : t.cols.length + ' cols'}</small></header><ul>${rows}</ul><div class="more" hidden></div>`;
+  el.addEventListener('click', ev => { ev.stopPropagation(); state.sel = state.sel === t.key ? null : t.key; paint(); });
+  el.addEventListener('keydown', ev => { if (ev.key==='Enter'||ev.key===' ') { ev.preventDefault(); el.click(); } });
+  canvas.appendChild(el); cards[t.key] = el;
+}
+stage.addEventListener('click', () => { if (state.sel) { state.sel = null; paint(); } });
+
+function layout() {
+  for (const t of DATA.tables) {
+    const el = cards[t.key]; let hidden = 0;
+    el.querySelectorAll('li').forEach((li, i) => { const h = state.keysOnly && !isKey(t, t.cols[i]); li.hidden = h; if (h) hidden++; });
+    const more = el.querySelector('.more'); more.hidden = !hidden; more.textContent = `+ ${hidden} more columns`;
+  }
+  const y = []; let W = 0, H = 0;
+  for (const t of DATA.tables) {
+    const el = cards[t.key], x = t.lane * (CARD_W + LANE_GAP);
+    y[t.lane] ??= TOP;
+    el.style.left = x + 'px'; el.style.top = y[t.lane] + 'px';
+    y[t.lane] += el.offsetHeight + V_GAP;
+    W = Math.max(W, x + CARD_W); H = Math.max(H, y[t.lane]);
+  }
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  wires.setAttribute('width', W); wires.setAttribute('height', H);
+  drawWires(); applyZoom();
+}
+function anchor(k, c) {
+  const el = cards[k], li = [...el.querySelectorAll('li')].find(l => l.dataset.c === c) || el.querySelector('header');
+  return { x: el.offsetLeft, y: el.offsetTop + li.offsetTop + li.offsetHeight / 2, lane: byKey[k].lane };
+}
+function drawWires() {
+  let out = '';
+  DATA.rels.forEach((r, i) => {
+    const a = anchor(r.a, r.ac), b = anchor(r.b, r.bc);
+    let x1, x2, c1, c2;
+    if (a.lane === b.lane) { x1 = a.x + CARD_W; x2 = b.x + CARD_W; const o = 40 + Math.min(60, Math.abs(a.y - b.y) / 8); c1 = x1 + o; c2 = x2 + o; }
+    else if (a.lane < b.lane) { x1 = a.x + CARD_W; x2 = b.x; const o = Math.max(50, (x2 - x1) / 2); c1 = x1 + o; c2 = x2 - o; }
+    else { x1 = a.x; x2 = b.x + CARD_W; const o = Math.max(50, (x1 - x2) / 2); c1 = x1 - o; c2 = x2 + o; }
+    if (r.a === r.b && a.y === b.y) { c1 += 30; c2 += 30; }
+    const d = `M${x1},${a.y} C${c1},${a.y} ${c2},${b.y} ${x2},${b.y}`;
+    const cls = r.k === 'fk' ? ' fk' : r.k === 'guess' ? ' guess' : '';
+    const tip = esc(`${byKey[r.a].label}.${r.ac} → ${byKey[r.b].label}.${r.bc}: ${r.note || ''}`);
+    out += `<g data-i="${i}"><path class="wire${cls}" d="${d}"/><circle class="end${cls}" cx="${x2}" cy="${b.y}" r="3.4"/><path class="wire-hit" d="${d}"><title>${tip}</title></path></g>`;
+  });
+  wires.innerHTML = out; paint();
+}
+function paint() {
+  const q = state.q.trim().toLowerCase();
+  const rel = new Set();
+  if (state.sel) { rel.add(state.sel); DATA.rels.forEach(r => { if (r.a === state.sel) rel.add(r.b); if (r.b === state.sel) rel.add(r.a); }); }
+  for (const t of DATA.tables) {
+    const el = cards[t.key];
+    let match = !q || t.label.toLowerCase().includes(q);
+    el.querySelectorAll('li').forEach(li => { const h = !!q && li.dataset.c.toLowerCase().includes(q); li.classList.toggle('hit', h); if (h) match = true; });
+    el.classList.toggle('dim', !!(state.off.has(t.group) || (q && !match) || (state.sel && !rel.has(t.key))));
+    el.classList.toggle('sel', state.sel === t.key);
+  }
+  wires.querySelectorAll('g').forEach(g => {
+    const r = DATA.rels[g.dataset.i];
+    const hot = state.sel && (r.a === state.sel || r.b === state.sel);
+    const dim = cards[r.a].classList.contains('dim') || cards[r.b].classList.contains('dim') || (state.sel && !hot);
+    g.querySelectorAll('.wire,.end').forEach(p => { p.classList.toggle('dim', !!dim); p.classList.toggle('hot', !!hot); });
+  });
+}
+function applyZoom() {
+  const z = state.zoom;
+  canvas.style.transform = `scale(${z})`; canvas.style.left = '20px'; canvas.style.top = '14px';
+  sizer.style.width = (canvas.offsetWidth * z + 40) + 'px'; sizer.style.height = (canvas.offsetHeight * z + 40) + 'px';
+  $('#zv').textContent = Math.round(z * 100) + '%';
+  try { localStorage.setItem(ZKEY, String(z)) } catch {}
+}
+const setZoom = (z) => { state.zoom = Math.min(1.6, Math.max(0.25, Math.round(z * 20) / 20)); applyZoom(); };
+$('#zi').onclick = () => setZoom(state.zoom + .1);
+$('#zo').onclick = () => setZoom(state.zoom - .1);
+$('#zf').onclick = () => setZoom(Math.min(1, (stage.clientWidth - 40) / canvas.offsetWidth));
+$('#q').addEventListener('input', e => { state.q = e.target.value; paint(); });
+$('#keysOnly').onclick = (e) => { state.keysOnly = !state.keysOnly; e.currentTarget.setAttribute('aria-pressed', String(state.keysOnly)); layout(); };
+$('#clear').onclick = () => { state.sel = null; state.q = ''; $('#q').value = ''; paint(); };
+
+if (DATA.rels.length) {
+  $('#rels').innerHTML = DATA.rels.map(r =>
+    `<tr><td class="mono"><span class="dot" style="--c:var(${GROUPS[byKey[r.a].group].v})"></span>${esc(byKey[r.a].label)}.${esc(r.ac)}</td>
+     <td class="mono"><span class="dot" style="--c:var(${GROUPS[byKey[r.b].group].v})"></span>${esc(byKey[r.b].label)}.${esc(r.bc)}</td>
+     <td>${r.k === 'fk' ? 'Foreign key' : r.k === 'guess' ? 'Guessed' : 'App join'}</td><td>${esc(r.note || '')}</td></tr>`).join('');
+} else { $('#relSec').hidden = true; }
+if (!DATA.tables.length) { $('#stage').hidden = true; document.querySelector('.toolbar').hidden = true; document.querySelector('.keys').hidden = true; }
+
+const start = () => { layout(); if (!savedZoom && stage.clientWidth < canvas.offsetWidth) $('#zf').click(); };
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { try { start() } catch (e) { console.error(e); layout() } });
+</script>
+
+</body>
+</html>

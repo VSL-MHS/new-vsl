@@ -1,0 +1,100 @@
+/* Google Meet (MeetLink.jsx) — current UI: --vx-* neutral chrome, colour only on the
+   one primary action (var(--vx-grad)), green = ok, red = error. */
+
+.meet-sec { display: flex; flex-direction: column; gap: 10px; }
+.meet-note, .meet-hint { margin: 0; color: var(--vx-muted, #6b6684); font-size: 12.5px; line-height: 1.45; }
+.meet-err { margin: 0; color: #c62828; font-size: 12.5px; }
+
+.meet-btn {
+  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px;
+  border: 1px solid var(--vx-input, #e4e2ee); border-radius: 10px; background: var(--vx-panel, #fff);
+  color: var(--vx-ink, #1b1530); font-family: inherit; font-size: 13px; font-weight: 600;
+  text-decoration: none; cursor: pointer; white-space: nowrap; transition: background var(--vx-ease, .18s ease), border-color var(--vx-ease, .18s ease);
+}
+.meet-btn svg { width: 16px; height: 16px; flex: 0 0 auto; }
+.meet-btn:hover:not(:disabled) { background: var(--vx-soft, #f7f5fc); }
+.meet-btn:disabled { opacity: .55; cursor: default; }
+.meet-btn--primary { border-color: transparent; background: var(--vx-grad, #6d28f0); color: #fff; }
+.meet-btn--primary:hover:not(:disabled) { background: var(--vx-grad, #6d28f0); filter: brightness(1.06); }
+.meet-btn--sm { height: 30px; padding: 0 11px; font-size: 12.5px; }
+.meet-btn--sm svg { width: 13px; height: 13px; }
+
+.meet-make-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.meet-textbtn {
+  border: 0; background: none; padding: 0; font-family: inherit; font-size: 12.5px; font-weight: 600;
+  color: var(--vx-ink, #1b1530); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.meet-textbtn:hover { color: var(--vx-muted, #6b6684); }
+.meet-textbtn--end { margin-left: auto; }
+.meet-link-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.meet-own { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.meet-own .reg-input { flex: 1 1 260px; min-width: 0; }
+.meet-own .meet-btn { height: 44px; }
+.meet-own-hint { flex-basis: 100%; }
+
+.meet-card {
+  display: flex; flex-direction: column; gap: 10px; padding: 12px 14px;
+  border: 1px solid var(--vx-line, #ececf3); border-radius: 12px; background: var(--vx-soft, #f7f5fc);
+}
+.meet-link {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; font-weight: 600;
+  color: var(--vx-ink, #1b1530); text-decoration: none; word-break: break-all;
+}
+.meet-link:hover { text-decoration: underline; }
+.meet-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.meet-recs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.meet-rec { border: 1px solid var(--vx-line, #ececf3); border-radius: 10px; padding: 8px 10px; background: var(--vx-panel, #fff); }
+.meet-rec-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+.meet-rec-when { font-weight: 600; color: var(--vx-ink, #1b1530); }
+.meet-rec-who { color: var(--vx-muted, #6b6684); }
+.meet-rec-end { margin-left: auto; }
+.meet-tag {
+  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: var(--vx-soft, #f7f5fc); color: var(--vx-muted, #6b6684); border: 1px solid var(--vx-line, #ececf3);
+}
+.meet-state { font-size: 12.5px; color: var(--vx-muted, #6b6684); }
+.meet-state--bad { color: #c62828; }
+.meet-player { display: block; width: 100%; max-height: 360px; margin-top: 8px; border-radius: 8px; background: #000; }
+
+/* All Users → Edit */
+.meet-acc-row { display: flex; gap: 8px; align-items: center; }
+.meet-acc-row .reg-input { flex: 1 1 auto; min-width: 0; }
+.meet-acc-row .meet-btn { height: 44px; }
+.meet-acc-msg { display: block; margin-top: 6px; font-size: 12.5px; color: var(--vx-muted, #6b6684); }
+.meet-acc-msg.is-ok { color: #2e7d32; }
+.meet-acc-msg.is-err { color: #c62828; }
+
+/* Sales → Appointment: unmatched recordings */
+.meet-unm-bar {
+  flex: 1 0 100%; display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 8px 10px;
+  border-radius: 14px; background: rgba(234, 88, 12, 0.06); border: 1px solid rgba(234, 88, 12, 0.18);
+  font-size: 13px; color: var(--vx-ink, #1b1530);
+}
+.meet-unm-bar > svg { width: 18px; height: 18px; color: #ea580c; flex: 0 0 auto; }
+.meet-unm-bar .meet-btn { margin-left: auto; }
+html body .adm-dialog.meet-unm { width: min(760px, calc(100vw - 32px)) !important; max-width: min(760px, calc(100vw - 32px)) !important;
+  max-height: calc(100vh - 64px); display: flex; flex-direction: column; padding: 20px 22px; gap: 12px; }
+.meet-unm-head { display: flex; justify-content: space-between; gap: 12px; }
+.meet-unm-head h3 { margin: 0 0 4px; font-size: 17px; text-align: left; color: var(--vx-ink, #1b1530); }
+.meet-unm-head p { margin: 0; text-align: left; font-size: 12.5px; color: var(--vx-muted, #6b6684); line-height: 1.45; }
+.meet-x { border: 0; background: none; color: var(--vx-muted, #6b6684); font-size: 16px; cursor: pointer; height: 32px; width: 32px; border-radius: 8px; }
+.meet-x:hover { background: var(--vx-soft, #f7f5fc); }
+.meet-unm-list { list-style: none; margin: 0; padding: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.meet-unm-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 12px; border: 1px solid var(--vx-line, #ececf3); border-radius: 12px;
+}
+.meet-unm-info { display: flex; flex-direction: column; gap: 2px; font-size: 13px; min-width: 0; }
+.meet-unm-info b { color: var(--vx-ink, #1b1530); }
+.meet-unm-info span { color: var(--vx-muted, #6b6684); }
+.meet-unm-acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.meet-unm-dd { width: 240px; }
+
+@media (max-width: 560px) {
+  .meet-actions .meet-btn { flex: 1 1 auto; justify-content: center; }
+  .meet-acc-row { flex-wrap: wrap; }
+  .meet-acc-row .reg-input { flex-basis: 100%; }
+  .meet-unm-dd { width: 100%; }
+  .meet-unm-acts { width: 100%; }
+}

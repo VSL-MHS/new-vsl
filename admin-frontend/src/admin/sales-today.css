@@ -1,0 +1,60 @@
+/* Sales Board → today cards (SalesTodayCards.jsx, 2026-11-22). The app's neutral
+   --vx look: white cards, light border; colour only on the icon chip and status
+   (green live, red / amber overdue). px + !important on sizes because admin.css
+   flattens every element's font-size. */
+.stc { --stc-green: #16a34a; position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px; margin: 4px 0 16px; }
+/* Dotted line joining the cards: one dashed rule behind the row, seen only in the
+   gaps (the cards are opaque). Only while all six sit in one row. */
+.stc::before { content: ''; position: absolute; left: 4%; right: 4%; top: calc(50% - 1px); height: 2px; z-index: 0;
+  background: repeating-linear-gradient(90deg, var(--vx-input, #cfc9e2) 0 6px, transparent 6px 12px); }
+html[data-theme="dark"] .stc::before { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .22) 0 6px, transparent 6px 12px); }
+.stc > * { position: relative; z-index: 1; }
+@media (max-width: 1100px) { .stc { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .stc::before { display: none; } }
+@media (max-width: 640px) { .stc { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+
+/* The HC insights card (.sdc tinted, from vsl-theme.css), compact: icon to the LEFT
+   of the title on the top line, the number below — all centred (2026-11-22). */
+html body .adm-shell .stc .sdc.sdc { display: flex !important; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; min-height: 0 !important; height: 100%; padding: 10px 10px !important; border-radius: 14px; margin: 0;
+  font: inherit; text-align: center; cursor: pointer; width: 100%; }
+html body .adm-shell .stc .sdc.sdc .sdc-title { margin: 0 !important; font-size: 13px !important; line-height: 1.25; text-align: left;
+  display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; min-width: 0; max-width: 100%;
+  word-break: normal; overflow-wrap: normal; hyphens: none; }
+html body .adm-shell .stc .sdc.sdc .sdc-title .sdc-icon { display: inline-flex; flex: none; margin: 0 !important; }
+html body .adm-shell .stc .sdc.sdc .sdc-title .sdc-icon svg { width: 16px; height: 16px; }
+html body .adm-shell .stc .sdc.sdc .sdc-num { margin: 0 !important; font-size: 24px !important; line-height: 1; text-align: center; white-space: nowrap; }
+
+/* Live now: a pulsing dot beside the title while anyone is live */
+.stc-dot { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--stc-green); }
+.stc-dot::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 1.5px solid var(--stc-green); animation: stc-pulse 1.6s ease-out infinite; }
+@keyframes stc-pulse { from { transform: scale(.6); opacity: .9 } to { transform: scale(1.4); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .stc-dot::after { animation: none; } }
+
+/* list pop-up */
+.stc-back { display: grid; place-items: center; padding: 20px; }
+html body .stc-modal { width: min(1000px, calc(100vw - 40px)); max-height: min(720px, calc(100vh - 40px)); display: flex; flex-direction: column;
+  background: var(--vx-panel, #fff); border: 1px solid var(--vx-line, #ececf3); border-radius: 22px; box-shadow: var(--vx-pop-shadow, 0 24px 60px rgba(20, 10, 50, .18)); overflow: hidden; }
+.stc-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 14px 24px; border-bottom: 1px solid var(--vx-line, #ececf3); }
+html body .stc-modal-head h3 { margin: 0; text-align: left; font-size: 18px !important; font-weight: 800; color: var(--vx-ink, #1b1530); }
+html body .stc-modal-head p { margin: 3px 0 0; text-align: left; font-size: 13px !important; color: var(--vx-muted, #6b6684); }
+html body .stc-x { width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--vx-muted, #6b6684); display: grid; place-items: center; cursor: pointer; }
+html body .stc-x:hover { background: var(--vx-soft, #f7f5fc); color: var(--vx-ink, #1b1530); }
+.stc-modal-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 14px 24px 22px; }
+html body .stc-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+html body .stc-table th { position: sticky; top: 0; background: var(--vx-soft, #f7f5fc); color: var(--vx-muted, #6b6684); font-size: 12px !important;
+  font-weight: 700; text-transform: uppercase; letter-spacing: .04em; text-align: left; padding: 10px 12px; white-space: nowrap; }
+html body .stc-table td { padding: 11px 12px; border-top: 1px solid var(--vx-line, #ececf3); color: var(--vx-ink, #1b1530); white-space: nowrap; font-size: 14px !important; }
+html body .stc-table td b { font-weight: 600; }
+html body .stc-table td.stc-n { color: var(--vx-muted, #6b6684); width: 40px; }
+html body .stc-table tbody tr:hover td { background: var(--vx-soft, #f7f5fc); }
+.stc-live-name::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--stc-green, #16a34a); vertical-align: 1px; }
+html body .stc-empty { margin: 0; padding: 36px 10px; text-align: center; color: var(--vx-muted, #6b6684); font-size: 14px !important; }
+/* the live dot sits in the card's top-right corner (the title stacks in a column) */
+html body .adm-shell .stc .sdc.sdc { position: relative; }
+html body .adm-shell .stc .sdc.sdc .stc-dot { position: absolute; top: 9px; right: 9px; }
+
+/* One card around the six today cards + the "date filter does not apply" note (2026-12-02) */
+.stc-box { margin: 4px 0 16px; padding: 12px 16px 16px; border-radius: 16px; background: var(--vx-panel, #fff);
+  border: 1px solid var(--vx-line, #ececf3); box-shadow: 0 1px 2px rgba(17, 12, 46, .04); }
+.stc-box > .stc { margin: 0; }
+.stc-note { margin: 0 0 12px; font-size: 12px; font-weight: 600; color: var(--vx-muted, #6b6684); text-align: left; }

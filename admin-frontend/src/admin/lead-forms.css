@@ -1,0 +1,190 @@
+/* Settings → Forms (2026-11-23) — the app's neutral --vx look (like All Users);
+   colour only on the one primary button. */
+.lfm { display: flex; flex-direction: column; gap: 16px; padding-bottom: 80px; color: var(--vx-ink, #1b1530); }
+.lfm-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.lfm-head h2 { margin: 0 0 4px; font-size: 20px !important; font-weight: 700; }
+.lfm-head p { margin: 0; max-width: 640px; color: var(--vx-muted, #6b6684); line-height: 1.45; }
+.lfm-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--vx-soft, #f4f3f8); border: 1px solid var(--vx-line, #ececf3); }
+.lfm-seg button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; color: var(--vx-muted, #6b6684); font-weight: 600; cursor: pointer; }
+.lfm-seg button.is-on { background: var(--vx-panel, #fff); color: var(--vx-ink, #1b1530); box-shadow: 0 1px 3px rgba(20, 16, 40, .1); }
+.lfm-seg b { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--vx-line, #ececf3); color: var(--vx-ink, #1b1530); font-size: 11px !important; line-height: 18px; text-align: center; }
+
+.lfm-card { background: var(--vx-panel, #fff); border: 1px solid var(--vx-line, #ececf3); border-radius: 16px; overflow: hidden; }
+.lfm-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--vx-line, #ececf3); }
+.lfm-card-head h3 { margin: 0; font-size: 14px !important; font-weight: 700; }
+.lfm-card-head span { color: var(--vx-muted, #6b6684); }
+.lfm-list { list-style: none; margin: 0; padding: 0; counter-reset: lfm; }
+.lfm-row { display: flex; flex-direction: column; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--vx-line, #f1f0f6); }
+.lfm-row:first-child { border-top: 0; }
+.lfm-row.is-off .lfm-q b, .lfm-row.is-off .lfm-chips { opacity: .5; }
+.lfm-q { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.lfm-q b { font-weight: 600; }
+.lfm-type { padding: 2px 8px; border-radius: 6px; background: var(--vx-soft, #f4f3f8); color: var(--vx-muted, #6b6684); font-size: 11px !important; font-weight: 600; }
+.lfm-when { font-style: normal; color: var(--vx-muted, #6b6684); }
+.lfm-actions { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.lfm-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lfm-chip { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--vx-soft, #f4f3f8); border: 1px solid var(--vx-line, #ececf3); color: var(--vx-ink, #1b1530); }
+.lfm-chip--added { background: var(--vx-panel, #fff); border-color: var(--vx-ink, #1b1530); font-weight: 600; }
+.lfm-chip button { width: 18px; height: 18px; margin-right: -4px; border: 0; border-radius: 50%; background: transparent; color: var(--vx-muted, #6b6684); cursor: pointer; line-height: 1; }
+.lfm-chip button:hover { background: rgba(225, 29, 72, .1); color: #be123c; }
+.lfm-more { height: 26px; padding: 0 8px; border: 0; background: none; color: var(--vx-muted, #6b6684); text-decoration: underline; cursor: pointer; }
+.lfm-addchip { display: inline-flex; align-items: center; height: 28px; border: 1px dashed var(--vx-input, #dcdae6); border-radius: 999px; overflow: hidden; background: var(--vx-panel, #fff); }
+.lfm-addchip input { width: 130px; height: 100%; padding: 0 4px 0 10px; border: 0; outline: none; background: transparent; color: var(--vx-ink, #1b1530); }
+.lfm-addchip button { width: 28px; height: 100%; border: 0; border-left: 1px dashed var(--vx-input, #dcdae6); background: transparent; color: var(--vx-ink, #1b1530); font-weight: 700; cursor: pointer; }
+.lfm-addchip button:disabled { opacity: .35; cursor: default; }
+.lfm-lock { color: var(--vx-muted, #6b6684); font-size: 11.5px !important; }
+.lfm-lock::before { content: '🔒︎ '; }
+.lfm-hint { color: var(--vx-muted, #6b6684); }
+.lfm-empty { padding: 16px 18px; color: var(--vx-muted, #6b6684); }
+.lfm-err { padding: 10px 14px; border-radius: 10px; background: rgba(225, 29, 72, .08); color: #be123c; }
+
+.lfm-btn { height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--vx-line, #ececf3); background: var(--vx-panel, #fff); color: var(--vx-ink, #1b1530); font-weight: 600; cursor: pointer; }
+.lfm-btn:hover:not(:disabled) { background: var(--vx-soft, #f4f3f8); }
+.lfm-btn:disabled { opacity: .5; cursor: default; }
+.lfm-btn--sm { height: 28px; padding: 0 10px; border-radius: 8px; }
+.lfm-btn--dark { background: var(--vx-ink, #1b1530); border-color: var(--vx-ink, #1b1530); color: var(--vx-panel, #fff); }
+.lfm-btn--dark:hover:not(:disabled) { background: var(--vx-ink, #1b1530); opacity: .9; }
+.lfm-btn--danger:hover:not(:disabled) { background: rgba(225, 29, 72, .08); color: #be123c; }
+.lfm-btn--primary { background: var(--vx-grad, linear-gradient(90deg, #5b21f5, #9b1ff2)); border: 0; color: #fff; }
+.lfm-btn--primary:hover:not(:disabled) { background: var(--vx-grad, linear-gradient(90deg, #5b21f5, #9b1ff2)); opacity: .92; }
+.lfm-icon { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--vx-line, #ececf3); background: var(--vx-panel, #fff); color: var(--vx-ink, #1b1530); cursor: pointer; }
+.lfm-icon:disabled { opacity: .35; cursor: default; }
+.lfm-add { margin: 0 18px 16px; align-self: flex-start; }
+
+.lfm-editor { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 12px; background: var(--vx-soft, #f7f6fb); border: 1px solid var(--vx-line, #ececf3); }
+.lfm-editor-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+.lfm-lab { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.lfm-lab em { font-style: normal; font-weight: 500; color: var(--vx-muted, #6b6684); }
+.lfm-input { height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--vx-input, #dcdae6); background: var(--vx-panel, #fff); color: var(--vx-ink, #1b1530); font-weight: 500; outline: none; }
+.lfm-input:focus { border-color: var(--vx-ink, #1b1530); }
+.lfm-editor-foot { display: flex; align-items: center; gap: 8px; }
+.lfm-check { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
+.lfm-grow { flex: 1; }
+
+.lfm-bar { position: sticky; bottom: 12px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; border-radius: 14px; background: var(--vx-panel, #fff); border: 1px solid var(--vx-line, #ececf3); box-shadow: 0 10px 30px rgba(20, 16, 40, .12); }
+.lfm-bar span { flex: 1; font-weight: 600; }
+.lfm-bar.is-done span { color: #15803d; }
+
+/* the added fields inside the forms */
+.pcf-extra { border: 0; margin: 0; padding: 0; min-width: 0; }
+.hcm .hcm-input { width: 100%; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--vx-input, #dcdae6); background: var(--vx-panel, #fff); color: var(--vx-ink, #1b1530); font-size: 13px !important; outline: none; }
+.hcm textarea.hcm-input { height: auto; min-height: 58px; padding: 8px 12px; }
+.hcm .hcm-input:focus { border-color: var(--vx-ink, #1b1530); }
+
+@media (max-width: 700px) {
+  .lfm-editor-row { grid-template-columns: 1fr; }
+  .lfm-actions { margin-left: 0; }
+  .lfm-seg { width: 100%; }
+  .lfm-seg button { flex: 1; justify-content: center; padding: 0 8px; }
+}
+
+/* coach 1:1 form — Paid → onboarding details (2026-11-23) */
+.hcm .hcm-ob-title { margin: 8px 0 0 !important; padding-top: 12px; border-top: 1px solid var(--vx-line, #ececf3); }
+.hcm .hcm-field.has-err .hcm-input { border-color: #e11d48; }
+
+/* coach 1:1 form — partial payment entries (2026-11-23) */
+.hcm .hcm-pays { gap: 8px; }
+.hcm .hcm-pays-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.hcm .hcm-pays-sum { font-size: 12px !important; font-weight: 600; color: var(--vx-muted, #6b6684); }
+.hcm .hcm-pays-sum.is-done { color: #15803d; }
+.hcm .hcm-pays-sum.is-over { color: #be123c; }
+.hcm .hcm-pay-row { display: grid; grid-template-columns: 22px minmax(0, .85fr) minmax(0, 1.1fr) minmax(0, 1.25fr) 104px; align-items: center; gap: 10px; }
+.hcm .hcm-pay-n { width: 22px; height: 22px; border-radius: 50%; background: var(--vx-soft, #f4f3f8); border: 1px solid var(--vx-line, #ececf3); font-size: 11px !important; font-weight: 700; line-height: 20px; text-align: center; }
+.hcm .hcm-pay-tag { font-size: 11px !important; font-weight: 600; color: var(--vx-muted, #6b6684); text-align: center; }
+.hcm .hcm-pay-x { justify-self: center; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--vx-line, #ececf3); background: var(--vx-panel, #fff); color: var(--vx-muted, #6b6684); cursor: pointer; }
+.hcm .hcm-pay-x:hover { color: #be123c; background: rgba(225, 29, 72, .06); }
+.hcm .hcm-pay-add { align-self: flex-start; height: 32px; padding: 0 14px; border-radius: 10px; border: 1px dashed var(--vx-input, #dcdae6); background: var(--vx-panel, #fff); color: var(--vx-ink, #1b1530); font-weight: 600; cursor: pointer; }
+.hcm .hcm-pay-add:disabled { opacity: .45; cursor: default; }
+.hcm .hcm-lab-note { font-weight: 500; color: var(--vx-muted, #6b6684); }
+@media (max-width: 700px) {
+  .hcm .hcm-pay-row { grid-template-columns: 22px minmax(0, 1fr) 36px; }
+  .hcm .hcm-pay-row > :nth-child(3) { grid-column: 2 / -1; grid-row: 2; }   /* Paid via */
+  .hcm .hcm-pay-row > :nth-child(4) { grid-column: 2 / -1; grid-row: 3; }   /* date */
+  .hcm .hcm-pay-tag { grid-column: 3; grid-row: 1; font-size: 0 !important; }
+}
+
+/* coach 1:1 form — approved sale is locked (2026-11-23) */
+.hcm .is-locked { pointer-events: none; opacity: .55; }
+.hcm .hcm-lockbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--vx-soft, #f4f3f8); border: 1px solid var(--vx-line, #ececf3); font-size: 12.5px !important; line-height: 1.45; color: var(--vx-ink, #1b1530); }
+.hcw-lock-tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--vx-panel, #fff); border: 1px solid var(--vx-line, #ececf3); color: var(--vx-muted, #6b6684); font-size: 11px !important; font-weight: 600; white-space: nowrap; }
+.hcm .hcm-pay-new { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.hcm .hcm-pay-tag.is-wait { color: #b45309; }
+.hcm-warn { color: #b45309; font-size: 12.5px !important; font-weight: 600; }
+
+/* Settings → Forms: course price per level (2026-11-23) */
+.lfm-prices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 14px 18px 16px; }
+.lfm-price { position: relative; display: block; }
+.lfm-price i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--vx-muted, #6b6684); }
+.lfm-price .lfm-input { width: 100%; padding-left: 26px; }
+@media (max-width: 700px) { .lfm-prices { grid-template-columns: 1fr; } }
+
+/* Converted Leads: Payment Helper said no (2026-11-23) */
+.cvl-emi-denied { background: rgba(225, 29, 72, .1) !important; color: #be123c !important; }
+
+/* Settings → Script (2026-11-23): one big text box per script */
+.scr-body { padding: 14px 18px; }
+.scr-text { display: block; width: 100%; min-height: 420px; height: auto; padding: 12px 14px; resize: vertical; font: inherit; line-height: 1.55; white-space: pre-wrap; box-sizing: border-box; }
+.scr-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--vx-line, #ececf3); }
+.scr-msg { margin-right: auto; color: var(--vx-muted, #6b6684); }
+
+/* Paid via dropdown (2026-11-25): fills its cell — the dropdown's 170px minimum
+   pushed it over the payment date in a partial-payment row */
+.hcm .hcm-via { min-width: 0; }
+.hcm .hcm-via > .dd { width: 100%; min-width: 0; }
+.hcm .hcm-via .dd-btn { width: 100%; min-width: 0 !important; box-sizing: border-box; }
+.hcm .hcm-via .dd-btn > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Settings → Funnel Forms (2026-11-26): one row per funnel — name, ON/OFF, target. */
+.lfm .ffm-list { display: flex; flex-direction: column; }
+.lfm .ffm-row { display: grid; grid-template-columns: minmax(160px, 1.3fr) 130px minmax(200px, 1.4fr) minmax(150px, 1fr); align-items: center; gap: 14px;
+  padding: 14px 18px; border-top: 1px solid var(--vx-line, #ece8f5); }
+.lfm .ffm-row:first-child { border-top: 0; }
+.lfm .ffm-row.is-off { background: var(--vx-soft, #f8f7fc); }
+.lfm .ffm-name { display: flex; flex-direction: column; min-width: 0; }
+.lfm .ffm-name strong { font-weight: 700; color: var(--vx-ink, #1b1530); }
+.lfm .ffm-name small { margin-top: 3px; color: var(--vx-muted, #6b6785); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lfm .ffm-state { display: flex; align-items: center; gap: 10px; }
+.lfm .ffm-pill { padding: 3px 10px; border-radius: 999px; font-weight: 700; }
+.lfm .ffm-pill.is-on { background: #e7f6ec; color: #15803d; }
+.lfm .ffm-pill.is-off { background: #fdecec; color: #b42318; }
+.lfm .ffm-target { display: flex; align-items: center; gap: 10px; }
+.lfm .ffm-target span { color: var(--vx-muted, #6b6785); white-space: nowrap; }
+.lfm .ffm-target select { min-height: 40px; max-width: 220px; }
+.lfm .ffm-muted { color: var(--vx-muted, #6b6785); }
+.lfm .ffm-meta { display: flex; flex-direction: column; gap: 3px; color: var(--vx-muted, #6b6785); }
+.lfm .ffm-warn { color: #b42318; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lfm .ffm-pill.is-on { background: #12301e; color: #6ee7a0; } :root:not([data-theme="light"]) .lfm .ffm-pill.is-off { background: #3a1515; color: #f6a3a3; } }
+:root[data-theme="dark"] .lfm .ffm-pill.is-on { background: #12301e; color: #6ee7a0; }
+:root[data-theme="dark"] .lfm .ffm-pill.is-off { background: #3a1515; color: #f6a3a3; }
+@media (max-width: 760px) {
+  .lfm .ffm-row { grid-template-columns: 1fr auto; }
+  .lfm .ffm-move, .lfm .ffm-meta { grid-column: 1 / -1; }
+  .lfm .ffm-target { flex-wrap: wrap; }
+  .lfm .ffm-target select { max-width: none; flex: 1 1 180px; }
+}
+.ffm .lfm-head h2, .ffm .lfm-head p { text-align: left !important; }
+
+/* Settings → Forms → Preview (2026-11-26): the button beside the form tabs, and
+   the note + added-question mark inside the preview card. */
+.lfm-head-acts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lfm-preview-btn { display: inline-flex; align-items: center; gap: 7px; height: 40px; }
+.lfm-preview-btn:disabled { opacity: .5; cursor: default; }
+.lfp-note { margin: 0 0 14px; padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 500;
+  background: var(--vx-soft, #f4f3f8); border: 1px dashed var(--vx-line, #dcdae6); color: var(--vx-muted, #6b6684); }
+.lfp-grid { grid-template-columns: 1fr 1fr; }
+.lfp-grid > .usr-field { min-width: 0; }
+@media (max-width: 720px) {
+  .lfm-head-acts { width: 100%; }
+  .lfp-grid { grid-template-columns: 1fr; }
+}
+
+/* Settings → Funnel Forms → Add funnel (2026-11-27): upload-only funnels. */
+.ffm .lfm-head { align-items: flex-start; }
+.ffm .ffm-add-btn { height: 40px; flex: none; }
+.lfm .ffm-new-body { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 6px; }
+.lfm .ffm-new-field { display: flex; flex-direction: column; gap: 6px; max-width: 420px; }
+.lfm .ffm-new-field span { font-weight: 600; color: var(--vx-ink, #1b1530); }
+.lfm .ffm-new-field .lfm-input { width: 100%; height: 40px; }
+.lfm .ffm-new-note { margin: 0; max-width: 620px; color: var(--vx-muted, #6b6785); line-height: 1.45; }
+.lfm .ffm-pill--upload { background: var(--vx-soft, #f1eff8); color: var(--vx-ink, #1b1530); font-weight: 600; }
+.lfm .ffm-meta .ffm-remove { align-self: flex-start; }

@@ -1,0 +1,6 @@
+concurrency,total_requests,successful_requests,failed_requests,error_percentage,timeout_count,connection_pool_exhaustion_count,rate_limited_count,avg_latency_ms,p50_latency_ms,p95_latency_ms,p99_latency_ms,verdict,verdict_reason,mode
+5,5,5,0,0.0,0,0,0,5837.9,5830.9,5864.9,5864.9,PASS,within thresholds,mock
+10,10,10,0,0.0,0,0,0,2279.0,2159.6,2677.9,2677.9,PASS,within thresholds,mock
+25,25,25,0,0.0,0,0,0,5191.3,5120.0,6331.4,6335.5,PASS,within thresholds,mock
+50,50,50,0,0.0,0,0,0,9618.6,9016.7,12412.3,12417.2,PASS,within thresholds,mock
+5,5,5,0,0.0,0,0,0,21192.7,20717.7,26314.1,26314.1,REVIEW,P95 latency 26314.1ms exceeds threshold 15000.0ms,real

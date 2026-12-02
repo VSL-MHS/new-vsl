@@ -1,0 +1,197 @@
+{
+  "role": "admin",
+  "intro": "This app is the control room for the VSL team. On the admin side you watch how leads, calls, appointments and ads are doing, and you look after the people who work in the app. Most of your day is reading numbers, setting targets, and adding or changing team members.",
+  "bigIdea": [
+    { "title": "Look first", "text": "Most screens are for reading numbers, so open them and look around before you change anything." },
+    { "title": "Targets set the colours", "text": "The targets you set under Settings > Management > Goals decide when a number shows as on track, low or very low." },
+    { "title": "People and access", "text": "Under Users you add team members, switch them on or off, and choose which pages each role can open." }
+  ],
+  "remember": "Looking around, searching and filtering are always safe; only the red Delete buttons (for example Delete account) and the Save buttons change real data, and a deleted account cannot be brought back.",
+  "screens": [
+    {
+      "id": "management-goals",
+      "label": "Goals",
+      "open": "Left menu > Settings > Management > Goals",
+      "purpose": "Shows how each team is doing against its targets. There is one card each for Senior Setter, Junior Setter, Senior Health Coach and Junior Health Coach.",
+      "who": "Super admin, and managers who were given the Settings (Management) page",
+      "caution": "This page only shows numbers. Targets are changed on the Set Targets page, not here.",
+      "steps": [
+        { "title": "Pick the dates", "text": "Use the date range at the top to choose the days you want to look at. It starts on this month.", "demo": { "label": "Date range", "kind": "select", "value": "This month" } },
+        { "title": "Read a team card", "text": "Each card shows the numbers for everyone of that level, such as the Senior Setter card.", "demo": { "label": "Senior Setter", "kind": "stat", "value": "42%" } },
+        { "title": "Pick people", "text": "Open the dropdown on a card and tick one or more people. Each person you tick gets their own small card below.", "demo": { "label": "All senior setters", "kind": "select", "value": "Asha (senior)" } },
+        { "title": "Close a person card", "text": "Press the cross on a person's card to hide it again.", "demo": { "label": "Close", "kind": "button", "value": "x" } },
+        { "title": "Open Set Targets", "text": "Press the Set Targets button to go to the page where targets are typed in.", "demo": { "label": "Set Targets", "kind": "button", "value": "Set Targets" } }
+      ]
+    },
+    {
+      "id": "goals-set-targets",
+      "label": "Set Targets",
+      "open": "Left menu > Settings > Management > Goals > Set Targets button",
+      "purpose": "Here you type the target numbers for each month. The Goals cards then show numbers in colour against these targets.",
+      "who": "Super admin, and managers who were given the Settings (Management) page with edit rights",
+      "caution": "Nothing is saved until you press Save. If you leave with unsaved numbers, the app asks Save changes? first.",
+      "steps": [
+        { "title": "Choose month and year", "text": "Use the two dropdowns at the top right to pick the month and the year you are setting.", "demo": { "label": "Month", "kind": "select", "value": "October" } },
+        { "title": "Find the right card", "text": "There are four cards: Senior Setter, Junior Setter, Senior Health Coach and Junior Health Coach. The Current column shows this month's real number.", "demo": { "label": "Current", "kind": "stat", "value": "31.5%" } },
+        { "title": "Type LPI, MPI and EPI", "text": "In each row type three numbers, LPI (the lowest target), MPI (the middle one) and EPI (the highest one).", "demo": { "label": "LPI", "kind": "input", "value": "25" } },
+        { "title": "Mark Key or Critical", "text": "Use the Key/Critical dropdown in the same row to mark how important that number is.", "demo": { "label": "Key/Critical", "kind": "select", "value": "Key" } },
+        { "title": "Save", "text": "Press Save. A tick with the word Saved appears when it worked.", "demo": { "label": "Save", "kind": "button", "value": "Save" } }
+      ]
+    },
+    {
+      "id": "marketing-lead-registry",
+      "label": "Lead registry",
+      "open": "Left menu > Marketing > Lead registry",
+      "purpose": "A table of everyone who registered or visited. The cards on top count visits, payments and conversions.",
+      "who": "Super admin, and managers who were given the Marketing page",
+      "caution": "Select and delete removes leads. Only use it when you are sure.",
+      "steps": [
+        { "title": "Search", "text": "Type a name or phone number in the Search name or phone box.", "demo": { "label": "Search name or phone", "kind": "input", "value": "Priya" } },
+        { "title": "Pick a funnel", "text": "Use the funnel dropdown next to the search box to see one funnel only.", "demo": { "label": "Funnel", "kind": "select", "value": "All funnels" } },
+        { "title": "Filter by card", "text": "Click a card such as Total Visits, Payment success, Payment failed, Order created, Re-registered leads or Conversion to filter the table. Click Total Visits to see all again.", "demo": { "label": "Payment success", "kind": "stat", "value": "128" } },
+        { "title": "Check double payments", "text": "Press Double Payments to open a card that lists people charged more than once.", "demo": { "label": "Double Payments", "kind": "button", "value": "Double Payments" } },
+        { "title": "Switch sub-tabs", "text": "The tabs above the table are Lead registry, Ad Script, Meta Campaigns, Comparing and Analytics.", "demo": { "label": "Analytics", "kind": "button", "value": "Analytics" } }
+      ]
+    },
+    {
+      "id": "sales-board",
+      "label": "Sales Board",
+      "open": "Left menu > Sales > Sales Board",
+      "purpose": "The main picture of how sales are going for the dates and funnel you choose.",
+      "who": "Super admin, and managers who were given the Sales page",
+      "caution": "This page only shows numbers. Changing a filter changes what you see, not the real data.",
+      "steps": [
+        { "title": "Choose the level", "text": "Use the first toggle to show All, L1 (Level 1) or L2 (Level 2).", "demo": { "label": "Level", "kind": "button", "value": "All" } },
+        { "title": "Choose the dates", "text": "Use the date range to pick the days. It starts on this month.", "demo": { "label": "Date range", "kind": "select", "value": "This month" } },
+        { "title": "Choose the funnel", "text": "Use the funnel dropdown to look at one funnel or all of them.", "demo": { "label": "Funnel", "kind": "select", "value": "All funnels" } },
+        { "title": "On a phone", "text": "On a phone these three filters sit behind one Filter button, with a Clear button to reset them.", "demo": { "label": "Filter", "kind": "button", "value": "Filter" } }
+      ]
+    },
+    {
+      "id": "sales-fixed-appointments",
+      "label": "Appointment",
+      "open": "Left menu > Sales > Appointment",
+      "purpose": "A table of appointments that setters have fixed. Each row shows who the person is, when the appointment is, and who is handling it.",
+      "who": "Super admin, and managers who were given the Sales page",
+      "caution": "Use the Edit button on a row only when you mean to change that appointment.",
+      "steps": [
+        { "title": "Pick a funnel", "text": "Use the funnel dropdown to show one funnel or all funnels.", "demo": { "label": "Funnel", "kind": "select", "value": "All funnels" } },
+        { "title": "Read the columns", "text": "The columns include Name, Phone, Funnel, Appoint Date, Appt Fixed, Converted and Status.", "demo": { "label": "Appoint Date", "kind": "stat", "value": "24 Oct" } },
+        { "title": "Filter on the page", "text": "Search is in the top bar. The row holds Funnel, Types, Coaches and the Appt Fixed and Converted calendars, then Move and Export icons. Appt Fixed is the day the setter fixed the appointment, so a month here matches the Sales Board's Appointment Fixed. Filter opens a card with Appointment limit, Appointment date, Consultation date and Setters. The round × clears every filter.", "demo": { "label": "Coach", "kind": "select", "value": "All coaches" } },
+        { "title": "See who owns it", "text": "The Setter and Health Coach columns show who fixed it and who will take the consultation.", "demo": { "label": "Health Coach", "kind": "stat", "value": "Meena" } },
+        { "title": "Edit a row", "text": "Press Edit at the end of a row to change that appointment.", "demo": { "label": "Edit", "kind": "button", "value": "Edit" } }
+      ]
+    },
+    {
+      "id": "sales-organic",
+      "label": "Organic",
+      "open": "Left menu > Sales > Organic (the last one)",
+      "purpose": "The ORGANIC dashboard: how many organic leads came in (form leads and incoming calls), and how many of them paid L1 and L2, with spend, revenue and RoAS. The numbers come from the ORGANIC Google Sheet.",
+      "who": "Super admin, and managers who were given the Sales page or its Organic page",
+      "caution": "This page only reads the ORGANIC Google Sheet. To correct a number, fix it in the sheet; the page picks up the change by itself within a few minutes.",
+      "steps": [
+        { "title": "Pick a dashboard", "text": "The two tabs at the top switch between Lead Generation and Conversion.", "demo": { "label": "Dashboard", "kind": "select", "value": "Lead Generation" } },
+        { "title": "Pick a month", "text": "Each block has its own month filter. It opens on the current month; All months shows everything.", "demo": { "label": "Month", "kind": "select", "value": "Nov 2026" } },
+        { "title": "Open the break up", "text": "Break up on the top cards shows what a number is made of.", "demo": { "label": "Break up", "kind": "button", "value": "Break up" } },
+        { "title": "Light or dark", "text": "In dark mode the dashboard keeps its own black look. In light mode it looks like the rest of the app: white panels, grey lines and the app's font.", "demo": { "label": "Theme", "kind": "select", "value": "Dark" } }
+      ]
+    },
+    {
+      "id": "rb-vsl-funnel",
+      "label": "VSL Funnel",
+      "open": "Left menu > RB Module > VSL Funnel",
+      "purpose": "Every step of the VSL funnel, from the first ad impression to an L2 enrollment: spend, total, free and paid leads, CPL, L2 sales, CAC and ROAS, then the funnel step by step, consultations by Free / Paid lead and each ad's results. The numbers are live: Meta spend and delivery, and the CRM's leads, bookings, consultations and approved L2 sales, grouped by the day each lead registered.",
+      "who": "Super admin, and managers who were given the RB Module page in All Controls",
+      "caution": "This page only reads data. VSL page visits and L2 refunds aren't tracked yet, so they show —. The monthly targets in Settings are saved only in your own browser.",
+      "steps": [
+        { "title": "Pick the dates", "text": "Everything is on one page. The row at the top (Overview, Funnel journey, Consultations, Ad performance) scrolls you to that part. On the same row, the date picker (1D, 7D, 15D, 30D, Custom) sets the dates; Custom opens the calendar with Yesterday, This month, Last month and Maximum. Settings sits beside it. Every card and table follows the dates.", "demo": { "label": "Dates", "kind": "button", "value": "This month" } },
+        { "title": "Read the headline cards", "text": "Overview shows 12 cards in a fixed order. Tap a card to see its formula and where the number comes from.", "demo": { "label": "Total CPL", "kind": "stat", "value": "₹200" } },
+        { "title": "Watch the monthly meters", "text": "Under the cards, the budget and L2 sales meters compare this month with its target. The line marks where you should be today. Settings sets the targets for each month; until you set one, the meter shows this month's total so far.", "demo": { "label": "Monthly ad budget", "kind": "stat", "value": "66.7% used" } },
+        { "title": "Follow the funnel", "text": "Funnel journey (below the meters) shows the six steps from impressions to paid leads. Tap a step to jump to it in the ad table.", "demo": { "label": "Funnel journey", "kind": "button", "value": "Funnel journey" } },
+        { "title": "Compare the routes", "text": "Consultations puts Free direct and Paid leads side by side, with refunds and cancellations on the right.", "demo": { "label": "Consultations", "kind": "button", "value": "Consultations" } },
+        { "title": "Study each ad", "text": "Ad performance lists every ad, plus a No ad code row for leads without one. One row holds search, the views, Columns, Save a preset and Export CSV; sort or drag a column handle to move it. Tap an ad for its own funnel and daily CAC.", "demo": { "label": "View", "kind": "select", "value": "Decisions" } }
+      ]
+    },
+    {
+      "id": "ad-farmer",
+      "label": "Ad Farmer",
+      "open": "Left menu > Ad Farmer",
+      "purpose": "A page for studying your ads. Its tabs are Dashboard, Results, Ads Data, Creative, Playbook, Insights, Budget, UTM Library and Sheet.",
+      "who": "Super admin, and managers who were given the Ad Farmer page. Some tabs may be hidden for you.",
+      "caution": "Some tabs let you add or change ads, so read each screen before you press Save.",
+      "steps": [
+        { "title": "Start at Dashboard", "text": "Open the Dashboard tab for the overall picture of your ads.", "demo": { "label": "Dashboard", "kind": "button", "value": "Dashboard" } },
+        { "title": "Check Results", "text": "Open Results to see how the ads performed.", "demo": { "label": "Results", "kind": "button", "value": "Results" } },
+        { "title": "Compare ads", "text": "Open Ads Data to compare your ads side by side.", "demo": { "label": "Ads Data", "kind": "button", "value": "Ads Data" } },
+        { "title": "Plan the money", "text": "Open Budget to see the budget plan.", "demo": { "label": "Budget", "kind": "button", "value": "Budget" } },
+        { "title": "Find your tab again", "text": "The app remembers the last Ad Farmer tab you used.", "demo": { "label": "UTM Library", "kind": "button", "value": "UTM Library" } }
+      ]
+    },
+    {
+      "id": "users-all-users",
+      "label": "All Users",
+      "open": "Left menu > Settings > All Users",
+      "purpose": "Lists every account. Here you create new team members, switch people on or off, edit them, or delete them.",
+      "who": "Super admin, and managers who were given Users in All Controls",
+      "caution": "Delete account? removes the account for good and cannot be undone. If someone has only left for a while, switch them off instead.",
+      "steps": [
+        { "title": "Find a person", "text": "Type in the Search box to find a name, email, phone, role or manager.", "demo": { "label": "Search", "kind": "input", "value": "Priya" } },
+        { "title": "Press Create", "text": "Press + Create to open the Create User form.", "demo": { "label": "+ Create", "kind": "button", "value": "+ Create" } },
+        { "title": "Fill the basics", "text": "Type First Name (needed), Second Name, Email and Phone. The Phone is the login ID, with 10 digits.", "demo": { "label": "First Name", "kind": "input", "value": "Priya" } },
+        { "title": "Choose the role", "text": "Pick the Role from the dropdown. Setters and Health Coaches come as Junior or Senior, for example Junior Setter or Senior Health Coach.", "demo": { "label": "Role", "kind": "select", "value": "Junior Setter" } },
+        { "title": "Set a password", "text": "Type a Password of at least 4 characters, type it again in Confirm Password, then press Create User.", "demo": { "label": "Confirm Password", "kind": "input", "value": "(same as above)" } },
+        { "title": "Switch off or delete", "text": "Use the on/off switch on a row to pause someone. The pencil edits and the bin icon deletes.", "demo": { "label": "On/off switch", "kind": "toggle", "value": "On" } }
+      ]
+    },
+    {
+      "id": "users-all-controls",
+      "label": "All Controls",
+      "open": "Left menu > Settings > All Controls",
+      "purpose": "A table that decides which pages each role can open. Each page has View and Edit ticks.",
+      "who": "Super admin. Managers see only the setter and health coach sections, not the Admin Panel section.",
+      "caution": "Role ticks apply to everyone in that role, so check the role name before you save.",
+      "steps": [
+        { "title": "Find the section", "text": "The cards are Admin Panel, Setter Pages, Payment Setter Pages and Health Coach Pages. Click the arrow on a card to fold it up.", "demo": { "label": "Setter Pages", "kind": "button", "value": "Setter Pages" } },
+        { "title": "Tick View", "text": "Tick View in a role's row to let that role open the page.", "demo": { "label": "View", "kind": "toggle", "value": "Ticked" } },
+        { "title": "Tick Edit", "text": "Tick Edit as well if they should be allowed to change things on that page.", "demo": { "label": "Edit", "kind": "toggle", "value": "Ticked" } },
+        { "title": "One person only", "text": "Open a role with the small arrow to see its people. A person's own row overrides the role.", "demo": { "label": "Junior Setter", "kind": "button", "value": "Open role" } },
+        { "title": "Save changes", "text": "Press Save changes at the top right. It reads All changes saved when you are done.", "demo": { "label": "Save changes", "kind": "button", "value": "Save changes" } }
+      ]
+    },
+    {
+      "id": "notifications",
+      "label": "Notifications",
+      "open": "Left menu > Notifications",
+      "purpose": "Shows things that need your decision, such as a leave request or a person who has been blocked. It refreshes by itself every 20 seconds.",
+      "who": "Super admin, and managers who were given this page",
+      "caution": "Reject and Accept answer the person right away. Check the dates before you press.",
+      "steps": [
+        { "title": "Read a leave request", "text": "A card reads, for example, that a health coach requested leave, with the dates and Half day, Full day or 2 hrs.", "demo": { "label": "Leave request", "kind": "stat", "value": "25 Oct - Half day" } },
+        { "title": "Accept or Reject", "text": "Press Accept to approve the leave or Reject to turn it down.", "demo": { "label": "Accept", "kind": "button", "value": "Accept" } },
+        { "title": "Resume a blocked person", "text": "A blocked card says the person is blocked. Press Resume to let them work again.", "demo": { "label": "Resume", "kind": "button", "value": "Resume" } },
+        { "title": "All clear", "text": "When there is nothing to do, the page says Nothing needs your attention right now.", "demo": { "label": "Pending", "kind": "stat", "value": "0" } }
+      ]
+    },
+    {
+      "id": "audit-logs",
+      "label": "Audit Logs",
+      "open": "Left menu > Developer > Audit Logs",
+      "purpose": "A record of who did what and when, such as sign-ins, changes, uploads and exports. You can only read it.",
+      "who": "Super admin, and anyone who was given this page",
+      "caution": "Nothing here can be edited or deleted. Export CSV saves a file, so keep it private.",
+      "steps": [
+        { "title": "Search", "text": "Type a name, action or word in the Search box.", "demo": { "label": "Search", "kind": "input", "value": "Priya" } },
+        { "title": "Filter", "text": "Use User, Action, Module and Date to narrow the list. On a phone, press Filter.", "demo": { "label": "User", "kind": "select", "value": "Everyone" } },
+        { "title": "Routine activity", "text": "Hide routine activity is ticked at first. It hides sign-ins and page opens. Untick it to see them.", "demo": { "label": "Hide routine activity", "kind": "toggle", "value": "Ticked" } },
+        { "title": "Open an entry", "text": "Click a row to see more detail, such as the result and the device used.", "demo": { "label": "Description", "kind": "stat", "value": "User created" } },
+        { "title": "Refresh or export", "text": "Press Refresh to reload, or Export CSV to save the list as a file.", "demo": { "label": "Export CSV", "kind": "button", "value": "Export CSV" } }
+      ]
+    }
+  ],
+  "needsConfirmation": [
+    "Create User form: the Email label says optional, but the code rejects a blank email as 'login ID'. Which is true, and is Phone or Email the real login?",
+    "All Controls: what the extra 'Page' tick (shown beside View and Edit on some pages) does.",
+    "Marketing sub-tabs Ad Script, Meta Campaigns, Comparing and Analytics, and Sales sub-tabs Leads, Attendance, Customer Care and Settings: not described in detail.",
+    "Ad Farmer tabs: only names were confirmed, not what each tab's buttons do."
+  ]
+}
