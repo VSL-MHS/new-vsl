@@ -22,6 +22,7 @@ import { publish, publishAdmin, issueTicket } from '../lib/realtime.js'
 import { placeCall } from '../lib/telephony/index.js'
 import { fetchSmartfloRecords, last10 } from '../lib/telephony/records.smartflo.js'
 import { tataCallsReady, tataRecordingSql } from '../lib/telephony/tata-calls.js'
+import { visitLeadIdSql } from '../lib/lead-ids.js'
 import { enrichFindings, webSearchEnabled } from '../lib/web-insights.js'
 import { createApiKey, listApiKeys, revokeApiKey } from './external.js'
 import { importLeadRows, parseLeadSheet, normalizePhone as normalizeSheetPhone, UPLOAD_FUNNELS } from '../lib/lead-sheet-import.js'
@@ -36,6 +37,7 @@ import { meetRouter } from './meet.js'
 import { pushRouter } from './push.js'
 import { sendPush, usersWithPage } from '../lib/push.js'
 import { organicRouter } from './organic.js'
+import { inactiveLeadsRouter } from './inactive-leads.js'
 import { paidLeadsRouter } from './paid-leads.js'
 import { metaAudienceSyncStatus } from '../lib/meta-audience-sync.js'
 import { callAuditRouter } from './call-audit.js'
@@ -43,6 +45,8 @@ import { waRetargetRouter } from './wa-retarget.js'
 import { onLeadStatus as waRetargetOnStatus } from '../lib/wa-retarget.js'
 import { registerRbVsl } from './rb-vsl.js'
 import { registerTmPages } from './tagmango-pages.js'
+// Converted Leads → SMS Status (2026-12-02): the same last-10-digits match as Operations.
+import { TAIL_SQL } from '../lib/tagmango.js'
 import { checkinsRouter } from './checkins.js'
 import { shareInRotation } from '../lib/lead-rotation.js'
 import { getSetterAgent, setSetterAgent, logSetterShares, setterAgentLog, setterAgentLogPage } from '../lib/setter-agent.js'
@@ -67,6 +71,8 @@ const funnelOf = (req) => parseFunnel(req.query?.funnel)
 // interpolated), so it is injection-safe.
 import { ORGANIC_LP, SQUEEZE199_LP, SQUEEZE199_RE, hostOfLp, pathOfLp, TEST_LP_RX, notTestLp, SPLWEB_LP, SPLWEB_RE, tierSql,
   convertedSql, LEAD_CONVERTED, PD_DATE_SQL } from '../lib/funnel-rules.js'
+// Fixed Appointments → G Meet + Recording columns (2026-12-02): reads only, never creates.
+import { meetTablesExist } from '../lib/meet-recordings.js'
 // Funnel / test / converted / payment-date rules live in lib/funnel-rules.js (shared with
 // Ad Farmer, 2026-11-26); re-exported for anything that imported them from here.
 export { SQUEEZE199_LP, TEST_LP_RX, notTestLp, SPLWEB_LP, tierSql }
@@ -272,6 +278,7 @@ const STAFF_ALLOW = [
   /^\/setter\/goals$/, // …a setter reads the appointment goal (GET; POST checks admin)
   /^\/setter\/appt-count$/, // …a setter reads their own appointments-fixed count
   /^\/setter\/response-time$/, // …and their own Response 9–6 / 6–9 cards (registration → first call)
+  /^\/team\/efficiency$/, // …and their OWN Efficiency row for the dashboard card (self-scoped inside)
   /^\/caller\/lead$/, // …create/claim a lead for an INCOMING call (assigns to self)
   /^\/caller\/claim\/[^/]+$/, // …Incoming call on someone else's / an unassigned lead → a claim for a manager
   /^\/caller\/claim-mine\/[^/]+$/, // …"It's mine" on a lead in any stage → a request for a manager
@@ -325,6 +332,7 @@ adminRouter.use('/pay-support', paySupportRouter)   // Sales → Pay Support ⇄
 adminRouter.use('/meet', meetRouter)   // Google Meet links + consult recordings → S3 (routes/meet.js)
 adminRouter.use('/paid-leads', paidLeadsRouter)   // Sales → Paid Leads: L1 / L2 paid sheets (routes/paid-leads.js, lib/paid-sheets.js)
 adminRouter.use('/organic', organicRouter)   // Sales → Organic: the ORGANIC dashboard's Google Sheet data (routes/organic.js)
+adminRouter.use('/inactive-leads', inactiveLeadsRouter)   // Marketing → Retargeting: uploaded INACTIVE leads, kept out of every lead count (routes/inactive-leads.js)
 adminRouter.use('/wa-retarget', waRetargetRouter)   // Marketing → WhatsApp Retargeting: flow boards + DoubleTick (routes/wa-retarget.js)
 adminRouter.use('/call-audit', callAuditRouter)   // Sales → Audit: setter call recordings + coach 1:1 videos (routes/call-audit.js)
 adminRouter.use('/checkins', checkinsRouter)
@@ -338,7 +346,7 @@ adminRouter.get('/cron-jobs', (req, res) => {
 // One job's run log, newest first (no lead lists), and one run with its leads.
 adminRouter.get('/cron-jobs/:id/runs', (req, res) => {
   if (!canViewAudit(req)) return res.status(403).json({ error: 'forbidden' })
-  const r = cronJobRuns(req.params.id, { limit: Math.min(300, Number(req.query.limit) || 100) })
+  const r = cronJobRuns(req.params.id, { limit: Math.min(2000, Number(req.query.limit) || 100), changed: req.query.changed === '1' })
   return r ? res.json(r) : res.status(404).json({ error: 'no such job' })
 })
 adminRouter.get('/cron-jobs/:id/runs/:n', (req, res) => {
@@ -1893,14 +1901,15 @@ async function computeMarketingDashboard(req) {
   const basis = basisOf(req)
   const inRangeEv = (e) => (hasRange ? `${e} >= $1::date AND ${e} <= $2::date` : `${e} IS NOT NULL`)
   const st = funnelStageSql({ p: '', basis, inRange: inRangeEv })
-  // Counts include uploaded / inbound-call leads (like the Sales Board). Revenue - and so ROAS, which divides it by ad spend - stays
-  // on the ad-acquired leads only, because those leads were not bought with that spend.
+  // Counts include uploaded / inbound-call leads (like the Sales Board). Revenue too (the user's call, 2026-12-02): every ROAS
+  // card except the RB Module = the ACTUAL revenue the coaches recorded for the converted leads (the funnel card's Revenue) ÷
+  // (spend − tripwire) — no longer ad-acquired leads only.
   const evP = early(query(
       `SELECT COUNT(*) FILTER (WHERE ${st.appt})::int AS "apptFixed",
               COUNT(*) FILTER (WHERE ${st.consult})::int AS "consultDone",
               COUNT(*) FILTER (WHERE ${st.consult} AND ${LEAD_CONVERTED})::int AS "consultConv",
               COUNT(*) FILTER (WHERE ${st.conv})::int AS "conversions",
-              COALESCE(SUM(${revenueSql()}) FILTER (WHERE ${st.conv} AND ${mktScopeHere()}), 0)::bigint AS "revenue"
+              COALESCE(SUM(${revenueSql()}) FILTER (WHERE ${st.conv}), 0)::bigint AS "revenue"
          FROM leads WHERE ${and(tier, notTestAny, payPred, codePred, levelW) || 'TRUE'}`, p)
   )
 
@@ -3727,6 +3736,110 @@ adminRouter.get('/caller/paid-sheet/:phone', ah(async (req, res) => {
   if (!phone) return res.status(400).json({ error: 'phone required' })
   const [r] = await addPaidSheet([{ phone }])
   res.json({ paid_sheet: r.paid_sheet, paid_sheet_on: r.paid_sheet_on, paid_sheet_level: r.paid_sheet_level })
+}))
+
+// ---- Caller insights: LIVE / RECORD (the user's call, 2026-12-03) ---------------------------
+// Every lead in EXACTLY ONE status, so a setter's columns always add up to their Total:
+//   Total = Untouched + Not Picked + Call Back + Not Booked + Booked (+ Moved, Record only)
+//   Booked = Upcoming + Rescheduled + Show Up + Not Show Up + Cancelled  (the one booking label)
+// Picked in this order: Booked (ever booked - the app's one rule) -> Not Booked -> Call Back ->
+// Not Picked -> Untouched. Leads whose calls were back-filled without a status (Aug 2026) count
+// by their latest saved call, the same "last call" rules the setter pages use.
+//   LIVE   - no dates: the leads each setter HAS now, in their status now.
+//   RECORD - the leads given to each setter in the dates (by the day it was ASSIGNED to THEM:
+//            lead_assignments, plus leads.assigned_at for leads assigned before that log began),
+//            in their status now. Each lead counts ONCE (the user's call, 2026-12-03): for the setter
+//            who has it NOW; if that is none of the picked setters (unassigned, someone else), for
+//            the picked setter it was given to last in the dates — never twice, never dropped.
+// TEST leads never count. Read only.
+const BREAKDOWN_STATUS = `CASE
+    WHEN leads.next_batch_parked IS TRUE THEN 'parked'
+    WHEN ${CALLER_BOOKED} THEN 'booked'
+    WHEN leads.completed_at IS NOT NULL OR ${CALLER_UNREC_NOTBOOKED} THEN 'not_booked'
+    WHEN leads.follow_up_at IS NOT NULL OR ${CALLER_UNREC_CALLBACK} THEN 'call_back'
+    WHEN leads.last_note_outcome IN ('not_picked', 'auto_paused') OR ${CALLER_UNREC_NOTPICKED} THEN 'not_picked'
+    WHEN leads.last_note_outcome IN ('not_interested', 'incomplete', 'completed') THEN 'not_booked'
+    WHEN ${CALLER_NEVER_CALLED} THEN 'untouched'
+    ELSE 'not_picked' END`
+// (sid, ph) pairs: which setter the lead counts for. Column names chosen so the shared rules'
+// bare column names (phone, completed_at ...) still resolve to leads.
+function breakdownPairs(req, args) {
+  const ids = String(req.query?.ids || '').split(',').map((x) => Number(x)).filter((n) => Number.isInteger(n) && n > 0).slice(0, 200)
+  args.push(ids)
+  const idp = `$${args.length}::int[]`
+  if (req.query?.mode !== 'record') {
+    return { record: false, sql: `SELECT l.assigned_user_id AS sid, l.phone AS ph FROM leads l WHERE l.assigned_user_id = ANY(${idp})` }
+  }
+  const from = _ymd(req.query?.from), to = _ymd(req.query?.to)
+  const day = (col) => `(${col} AT TIME ZONE 'Asia/Kolkata')::date`
+  const range = (col) => {
+    const c = []
+    if (from) { args.push(from); c.push(`${day(col)} >= $${args.length}::date`) }
+    if (to) { args.push(to); c.push(`${day(col)} <= $${args.length}::date`) }
+    return c.length ? ` AND ${c.join(' AND ')}` : ''
+  }
+  return {
+    record: true,
+    sql: `SELECT DISTINCT ON (g.ph)
+                 CASE WHEN cur.assigned_user_id = ANY(${idp}) THEN cur.assigned_user_id ELSE g.sid END AS sid, g.ph
+            FROM (SELECT la.caller_id AS sid, la.lead_phone AS ph, la.created_at AS at FROM lead_assignments la
+                   WHERE la.caller_id = ANY(${idp})${range('la.created_at')}
+                  UNION ALL
+                  SELECT l.assigned_user_id, l.phone, l.assigned_at FROM leads l
+                   WHERE l.assigned_user_id = ANY(${idp}) AND l.assigned_at IS NOT NULL${range('l.assigned_at')}) g
+            JOIN leads cur ON cur.phone = g.ph
+           ORDER BY g.ph, g.at DESC`,
+  }
+}
+const breakdownFrom = (pairs, record) => `FROM (${pairs}) pr
+    JOIN leads ON leads.phone = pr.ph
+   -- No separate Moved box (the user's call, 2026-12-03): a lead given to this setter in the dates
+   -- counts by its status, whoever has it now — so Untouched + Touched = Total in Record too.
+   CROSS JOIN LATERAL (SELECT ${BREAKDOWN_STATUS} AS st) s
+   CROSS JOIN LATERAL (SELECT CASE WHEN s.st = 'booked' THEN COALESCE(${CALLER_APPT_LABEL}, 'fixed') END AS lbl) b
+   -- a Cancelled 1:1 split by where it stood before (the old cards' Not Show Up / Rescheduled / Appt Fixed → Cancelled):
+   CROSS JOIN LATERAL (SELECT CASE WHEN b.lbl = 'cancelled' THEN CASE WHEN ${CALLER_WAS_NOSHOW} THEN 'noshow'
+        WHEN ${CALLER_WAS_RESCHED} THEN 'resched' ELSE 'fixed' END END AS cx) c
+  WHERE COALESCE(leads.batch_code, '') <> 'TEST' AND COALESCE(leads.source, '') <> 'test'`
+adminRouter.get('/caller/breakdown', ah(async (req, res) => {
+  if (req.role !== 'admin') return res.status(403).json({ error: 'admins only' })
+  const args = []
+  const { sql, record } = breakdownPairs(req, args)
+  const { rows } = await query(
+    `SELECT pr.sid AS id, count(*)::int AS total,
+            ${['untouched', 'not_picked', 'call_back', 'not_booked', 'booked', 'moved', 'parked'].map((k) => `count(*) FILTER (WHERE s.st = '${k}')::int AS ${k}`).join(', ')},
+            ${['fixed', 'rescheduled', 'showed', 'no_show', 'cancelled'].map((k) => `count(*) FILTER (WHERE b.lbl = '${k}')::int AS b_${k}`).join(', ')},
+            ${['noshow', 'resched', 'fixed'].map((k) => `count(*) FILTER (WHERE c.cx = '${k}')::int AS c_${k}`).join(', ')},
+            count(*) FILTER (WHERE s.st <> 'moved' AND ${LEAD_CONVERTED})::int AS converted
+       ${breakdownFrom(sql, record)}
+      GROUP BY pr.sid`, args)
+  res.json({ mode: record ? 'record' : 'live', setters: rows })
+}))
+// The leads behind one number: ?status = untouched | not_picked | call_back | not_booked | booked |
+// moved | parked | touched | all, or label:<fixed|rescheduled|showed|no_show|cancelled>, or converted.
+adminRouter.get('/caller/breakdown/leads', ah(async (req, res) => {
+  if (req.role !== 'admin') return res.status(403).json({ error: 'admins only' })
+  const args = []
+  const { sql, record } = breakdownPairs(req, args)
+  const { limit, offset } = pageArgs(req)
+  const st = String(req.query?.status || 'all')
+  const ST = ['untouched', 'not_picked', 'call_back', 'not_booked', 'booked', 'moved', 'parked']
+  let cond = 'TRUE'
+  if (ST.includes(st)) { args.push(st); cond = `s.st = $${args.length}` }
+  else if (st === 'touched') cond = `s.st NOT IN ('untouched', 'moved')`
+  else if (st === 'converted') cond = `s.st <> 'moved' AND ${LEAD_CONVERTED}`
+  else if (st.startsWith('label:')) { args.push(st.slice(6)); cond = `b.lbl = $${args.length}` }
+  else if (st.startsWith('cx:')) { args.push(st.slice(3)); cond = `c.cx = $${args.length}` }
+  args.push(limit, offset)
+  const { rows } = await query(
+    `SELECT leads.*, pr.sid AS counted_for, s.st AS breakdown_status,
+            (SELECT u.name FROM users u WHERE u.id = leads.assigned_user_id) AS setter_name,
+            (SELECT hu.name FROM users hu WHERE hu.id = leads.hc_user_id) AS coach_name,
+            COUNT(*) OVER() AS total_count
+       ${breakdownFrom(sql, record)} AND ${cond}
+      ORDER BY leads.registered_at DESC NULLS LAST, leads.phone
+      LIMIT $${args.length - 1} OFFSET $${args.length}`, args)
+  res.json(pageReply(rows, limit, offset))
 }))
 
 adminRouter.get(
@@ -7200,6 +7313,99 @@ async function buildLeadTimeline(phone, { forSetter = false } = {}) {
     push(l.appt_at, 'appt_pending', `1:1 scheduled${l.coach ? ` · ${l.coach}` : ''}`, 'Awaiting the consult', { tag: { text: 'Scheduled', tone: 'amber' } })
   }
 
+  // After the sale (the user's call, 2026-12-03): the timeline goes on AFTER "Consult — Paid", in
+  // this order, whatever the dates say (a payment can be dated before the coach saved the consult):
+  //   1 Accounts — every SMS CRM payment, who verified it, any refund, the Accounts team's check
+  //   2 SMS CRM coach — the health coach SMS CRM gave them
+  //   3 L1 course progress — % done in each L1 course (Detox), latest SMS CRM upload
+  //   4 L2 — moved to L2 or not (L2 payment / onboarding / stage), with the L2 courses' %
+  //   5 SMS CRM — now: batch, course, access, stage, coach, freeze / refund
+  // Read only, matched by the phone's last 10 digits like the Accounts / Operations pages; nothing
+  // shows for a lead SMS CRM doesn't have. Not on a setter's copy (it carries money).
+  const post = []
+  const postPush = (rank, at, kind, title, detail, extra) => {
+    if (!at) return
+    post.push({ rank, at: new Date(at).toISOString(), kind, title, detail: detail || null, ...(extra || {}) })
+  }
+  if (!forSetter) {
+    const tail = String(l.phone || '').replace(/\D/g, '').slice(-10)
+    const { rows: [has] } = await query(`SELECT to_regclass('public.sms_payments') IS NOT NULL AS pay,
+      to_regclass('public.sms_students') IS NOT NULL AS stu, to_regclass('public.tm_account_checks') IS NOT NULL AS chk,
+      to_regclass('public.sms_cc_history') IS NOT NULL AS cc`)
+    const [pays, stu, chk, cc] = await Promise.all([
+      has?.pay ? query(`SELECT kind, instalment_no, amount::float AS amount, mode, status, utr, payment_date, verified_by, verified_at, refund_status
+          FROM sms_payments WHERE phone_tail = $1 ORDER BY payment_date NULLS LAST, instalment_no NULLS LAST`, [tail]).then((r) => r.rows).catch(() => []) : [],
+      has?.stu ? query(`SELECT batch_name, batch_number, course, access_status, hc_stage, hc_name, hc_tl_name, track, hc_assigned_at,
+          frozen, freeze_date, freeze_reason, refund_reason, synced_at, sms_detail FROM sms_students WHERE phone_tail = $1`, [tail]).then((r) => r.rows[0] || null).catch(() => null) : null,
+      has?.chk ? query(`SELECT state, note, checked_by, checked_at FROM tm_account_checks WHERE phone_tail = $1`, [tail]).then((r) => r.rows[0] || null).catch(() => null) : null,
+      // each course's latest upload
+      has?.cc ? query(`SELECT DISTINCT ON (course) course, pct::float AS pct, snap_date FROM sms_cc_history
+          WHERE phone_tail = $1 AND course <> 'Course' ORDER BY course, snap_date DESC`, [tail]).then((r) => r.rows).catch(() => []) : [],
+    ])
+    const inr = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`
+    // 1 · Accounts
+    for (const p of pays) {
+      const verified = String(p.status || '').toLowerCase() === 'verified'
+      const what = `${p.instalment_no ? `Payment #${p.instalment_no}` : 'Payment'} · ${inr(p.amount)}${p.kind ? ` · ${p.kind}` : ''}`
+      postPush(1, p.payment_date || p.verified_at, 'acc_payment', `Accounts · ${what}`,
+        [p.mode, p.utr ? `UTR ${p.utr}` : null].filter(Boolean).join(' · ') || null,
+        { tag: { text: p.status || 'Recorded', tone: verified ? 'green' : 'amber' } })
+      if (verified && p.verified_at) {
+        postPush(1, p.verified_at, 'acc_verified', `Payment verified${p.verified_by ? ` · ${p.verified_by}` : ''}`, what, { tag: { text: 'Verified', tone: 'green' } })
+      }
+      if (p.refund_status) {
+        postPush(1, p.verified_at || p.payment_date, 'acc_refund', `Refund · ${p.refund_status}`, what, { tag: { text: 'Refund', tone: 'red' } })
+      }
+    }
+    if (chk?.checked_at && chk.state) {
+      const ok = chk.state === 'verified'
+      postPush(1, chk.checked_at, 'acc_check', `Accounts ${ok ? 'checked — all good' : 'flagged an issue'}${chk.checked_by ? ` · ${chk.checked_by}` : ''}`,
+        chk.note || null, { tag: { text: ok ? 'Accounts OK' : 'Issue', tone: ok ? 'green' : 'red' } })
+    }
+    if (stu) {
+      const det = stu.sms_detail && typeof stu.sms_detail === 'object' ? stu.sms_detail : {}
+      // 2 · SMS CRM coach
+      if (stu.hc_name) {
+        postPush(2, stu.hc_assigned_at || stu.synced_at, 'sms_hc', `Health coach in SMS CRM · ${stu.hc_name}`,
+          [stu.hc_tl_name && `Team lead ${stu.hc_tl_name}`, stu.hc_stage && `Stage ${stu.hc_stage}`].filter(Boolean).join(' · ') || null,
+          { tag: { text: 'SMS CRM', tone: 'violet' } })
+      }
+      // 3 · L1 course progress (the Detox courses) · 4 · L2 (the Mastery courses)
+      const isL1 = (c) => /detox/i.test(c)
+      const pctTxt = (r) => `${r.course.replace(/^\d+_/, '').replace(/\s*\(silver\)\s*/i, '')} ${Math.round(r.pct)}%`
+      const l1 = cc.filter((r) => isL1(r.course))
+      const l2c = cc.filter((r) => !isL1(r.course) && /mastery/i.test(r.course))
+      const latest = (rows) => rows.reduce((m, r) => (!m || r.snap_date > m ? r.snap_date : m), null)
+      if (l1.length) {
+        const avg = Math.round(l1.reduce((t, r) => t + (Number(r.pct) || 0), 0) / l1.length)
+        postPush(3, latest(l1), 'sms_l1', `L1 course progress · ${avg}% done`, l1.map(pctTxt).join(' · '),
+          { tag: { text: avg >= 100 ? 'L1 complete' : `${avg}%`, tone: avg >= 100 ? 'green' : avg > 0 ? 'amber' : 'red' } })
+      }
+      const l2Pays = pays.filter((p) => String(p.kind || '').toUpperCase() === 'L2')
+      const ob = det.l2_onboarding && typeof det.l2_onboarding === 'object' ? det.l2_onboarding : null
+      const movedL2 = l2Pays.length > 0 || Boolean(ob?.status) || Boolean(det.l2_stage)
+      const pkgL2 = /l2/i.test(String(stu.course || ''))
+      const l2Bits = [
+        l2Pays.length ? `L2 paid ${l2Pays.map((p) => inr(p.amount)).join(' + ')}` : null,
+        ob?.status && `L2 onboarding ${ob.status}`, ob?.l2_batch && `L2 batch ${ob.l2_batch}`, det.l2_stage && `L2 stage ${det.l2_stage}`,
+        l2c.length ? `L2 courses: ${l2c.map(pctTxt).join(' · ')}` : null,
+      ].filter(Boolean)
+      const l2At = l2Pays.map((p) => p.payment_date).filter(Boolean).sort().pop() || latest(l2c) || stu.synced_at
+      postPush(4, l2At, 'sms_l2', movedL2 ? 'Moved to L2' : pkgL2 ? 'L2 is in their package (L1 + L2)' : 'Not moved to L2 yet',
+        l2Bits.join(' · ') || null,
+        { tag: movedL2 ? { text: 'L2', tone: 'green' } : pkgL2 ? { text: 'L1 + L2', tone: 'violet' } : { text: 'L1 only', tone: 'amber' } })
+      // 5 · SMS CRM — now
+      const batch = stu.batch_name || (stu.batch_number ? String(stu.batch_number) : '')
+      const bits = [batch && `Batch ${batch.replace(/^Batch\s*/i, '')}`, stu.course, stu.track, stu.access_status && `Access ${stu.access_status}`,
+        det.onboarding_status && `Onboarding ${det.onboarding_status}`, stu.hc_name && `Coach ${stu.hc_name}`,
+        stu.frozen ? `Frozen${stu.freeze_date ? ` ${stu.freeze_date}` : ''}${stu.freeze_reason ? ` — ${stu.freeze_reason}` : ''}` : null,
+        stu.refund_reason ? `Refund — ${stu.refund_reason}` : null].filter(Boolean)
+      const tag = stu.refund_reason ? { text: 'Refund', tone: 'red' } : stu.frozen ? { text: 'Frozen', tone: 'amber' }
+        : { text: stu.access_status || 'In SMS CRM', tone: 'green' }
+      postPush(5, stu.synced_at || new Date(), 'sms_state', 'SMS CRM — now', bits.join(' · ') || null, { tag })
+    }
+  }
+
   // Order by save time, but when records were saved in the SAME minute — a
   // backfilled lead whose whole history is typed in one burst — fall back to
   // funnel-stage order (registered → setter → no-show → consult) instead of the
@@ -7223,6 +7429,10 @@ async function buildLeadTimeline(phone, { forSetter = false } = {}) {
   const minuteOf = (e) => Math.floor(new Date(e.at).getTime() / 60000)
   ev.sort((a, b) => (minuteOf(a) - minuteOf(b)) || (stageRank(a) - stageRank(b))
     || (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
+  // The after-sale block goes AFTER everything above, group by group (1 Accounts … 5 SMS CRM now),
+  // oldest first inside a group (the user's call, 2026-12-03).
+  post.sort((a, b) => (a.rank - b.rank) || (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
+  for (const { rank, ...e } of post) ev.push(e)
 
   // Counters the card shows as a summary line.
   const summary = {
@@ -7881,30 +8091,76 @@ adminRouter.get('/sales/unassigned-leads', ah(async (req, res) => {
 // saved call note (call_notes), each by caller_id = this setter. Leads not called
 // yet are reported as `waiting` and left out of the average. TEST leads skipped.
 // Admin may pass ?callerId= to read a setter's numbers.
+// ?from=&to= (YYYY-MM-DD, the page's date filter - the user's call, 2026-12-03): instead of today's
+// two windows, every lead REGISTERED in those days, split by the hour it registered (IST):
+//   day = 09:00-17:59 ("9 to 6"), night = 18:00-08:59 ("6 to 9"). Same first-call rule.
 adminRouter.get('/setter/response-time', ah(async (req, res) => {
   let uid = ownerIdsOf(req)
   if (req.role === 'admin') uid = [Number(req.query?.callerId) || 0].filter(Boolean)
   else if (req.role !== 'staff') return res.status(403).json({ error: 'setters only' })
   if (!uid.length) return res.status(400).json({ error: 'callerId required' })
+  const args = [uid]
+  const from = _ymd(req.query?.from), to = _ymd(req.query?.to)
+  const keep = `le.assigned_user_id = ANY($1::int[])
+            AND COALESCE(le.batch_code,'') <> 'TEST' AND COALESCE(le.source,'') <> 'test'`
+  let head
+  if (from || to) {
+    const c = []
+    const day = `(le.registered_at AT TIME ZONE 'Asia/Kolkata')::date`
+    if (from) { args.push(from); c.push(`${day} >= $${args.length}::date`) }
+    if (to) { args.push(to); c.push(`${day} <= $${args.length}::date`) }
+    head = `win AS (SELECT 'day' AS k UNION ALL SELECT 'night'),
+       base AS MATERIALIZED (
+         SELECT CASE WHEN extract(hour FROM le.registered_at AT TIME ZONE 'Asia/Kolkata') BETWEEN 9 AND 17
+                     THEN 'day' ELSE 'night' END AS k,
+                le.phone, le.registered_at, le.assigned_user_id AS owner
+           FROM leads le
+          WHERE ${keep} AND ${c.join(' AND ')}
+       )`
+  } else {
+    // Today's two windows. The window's leads FIRST (MATERIALIZED), then each one's first
+    // call - otherwise Postgres ran the first-call lookups for every lead before the date filter.
+    head = `d AS (SELECT date_trunc('day', now() AT TIME ZONE 'Asia/Kolkata') AS d0),
+       win AS (
+         SELECT 'day' AS k, (d0 + interval '9 hours')  AT TIME ZONE 'Asia/Kolkata' AS f,
+                            (d0 + interval '18 hours') AT TIME ZONE 'Asia/Kolkata' AS t FROM d
+         UNION ALL
+         SELECT 'night',    (d0 - interval '6 hours')  AT TIME ZONE 'Asia/Kolkata',
+                            (d0 + interval '9 hours')  AT TIME ZONE 'Asia/Kolkata' FROM d
+       ),
+       base AS MATERIALIZED (
+         SELECT w.k, le.phone, le.registered_at, le.assigned_user_id AS owner
+           FROM win w
+           JOIN leads le ON le.registered_at >= w.f AND le.registered_at < w.t
+          WHERE ${keep}
+       )`
+  }
+  const sh = (r) => {
+    const leads = Number(r?.leads) || 0, called = Number(r?.called) || 0
+    return { leads, called, waiting: leads - called, avgSecs: r?.avg_secs == null ? null : Number(r.avg_secs) }
+  }
+  // ?perOwner=1: the same two windows for each setter (Caller insights list) - first call by THAT setter.
+  if (req.query?.perOwner) {
+    const { rows: per } = await query(
+      `WITH ${head},
+       l AS (
+         SELECT b.k, b.registered_at, b.owner,
+                LEAST(
+                  (SELECT MIN(c.created_at) FROM calls c      WHERE c.lead_phone = b.phone AND c.caller_id = b.owner),
+                  (SELECT MIN(n.created_at) FROM call_notes n WHERE n.lead_phone = b.phone AND n.caller_id = b.owner)
+                ) AS first_call
+           FROM base b
+       )
+       SELECT k, owner, COUNT(*)::int AS leads, COUNT(first_call)::int AS called,
+              ROUND(AVG(GREATEST(0, EXTRACT(EPOCH FROM (first_call - registered_at))))
+                    FILTER (WHERE first_call IS NOT NULL))::int AS avg_secs
+         FROM l GROUP BY k, owner`, args)
+    const byOwner = {}
+    for (const r of per) (byOwner[String(r.owner)] ||= {})[r.k] = sh(r)
+    return res.json({ byOwner })
+  }
   const { rows } = await query(
-    `WITH d AS (SELECT date_trunc('day', now() AT TIME ZONE 'Asia/Kolkata') AS d0),
-     win AS (
-       SELECT 'day' AS k, (d0 + interval '9 hours')  AT TIME ZONE 'Asia/Kolkata' AS f,
-                          (d0 + interval '18 hours') AT TIME ZONE 'Asia/Kolkata' AS t FROM d
-       UNION ALL
-       SELECT 'night',    (d0 - interval '6 hours')  AT TIME ZONE 'Asia/Kolkata',
-                          (d0 + interval '9 hours')  AT TIME ZONE 'Asia/Kolkata' FROM d
-     ),
-     -- The window's leads FIRST (MATERIALIZED), then each one's first call —
-     -- otherwise Postgres ran the first-call lookups for every lead before the
-     -- date filter (14 s; calls has no lead_phone index).
-     base AS MATERIALIZED (
-       SELECT w.k, le.phone, le.registered_at, le.assigned_user_id AS owner
-         FROM win w
-         JOIN leads le ON le.registered_at >= w.f AND le.registered_at < w.t
-        WHERE le.assigned_user_id = ANY($1::int[])
-          AND COALESCE(le.batch_code,'') <> 'TEST' AND COALESCE(le.source,'') <> 'test'
-     ),
+    `WITH ${head},
      l AS (
        SELECT b.k, b.registered_at, b.owner,
               LEAST(
@@ -7919,53 +8175,9 @@ adminRouter.get('/setter/response-time', ah(async (req, res) => {
             ROUND(AVG(GREATEST(0, EXTRACT(EPOCH FROM (l.first_call - l.registered_at))))
                   FILTER (WHERE l.first_call IS NOT NULL))::int AS avg_secs
        FROM win w LEFT JOIN l ON l.k = w.k
-      GROUP BY w.k`,
-    [uid],
-  )
-  // ?perOwner=1: the same two windows for each setter (Caller insights list).
-  if (req.query?.perOwner) {
-    const { rows: per } = await query(
-      `WITH d AS (SELECT date_trunc('day', now() AT TIME ZONE 'Asia/Kolkata') AS d0),
-       win AS (
-         SELECT 'day' AS k, (d0 + interval '9 hours')  AT TIME ZONE 'Asia/Kolkata' AS f,
-                            (d0 + interval '18 hours') AT TIME ZONE 'Asia/Kolkata' AS t FROM d
-         UNION ALL
-         SELECT 'night',    (d0 - interval '6 hours')  AT TIME ZONE 'Asia/Kolkata',
-                            (d0 + interval '9 hours')  AT TIME ZONE 'Asia/Kolkata' FROM d
-       ),
-       base AS MATERIALIZED (
-         SELECT w.k, le.phone, le.registered_at, le.assigned_user_id AS owner
-           FROM win w
-           JOIN leads le ON le.registered_at >= w.f AND le.registered_at < w.t
-          WHERE le.assigned_user_id = ANY($1::int[])
-            AND COALESCE(le.batch_code,'') <> 'TEST' AND COALESCE(le.source,'') <> 'test'
-       ),
-       l AS (
-         SELECT b.k, b.registered_at, b.owner,
-                LEAST(
-                  (SELECT MIN(c.created_at) FROM calls c      WHERE c.lead_phone = b.phone AND c.caller_id = b.owner),
-                  (SELECT MIN(n.created_at) FROM call_notes n WHERE n.lead_phone = b.phone AND n.caller_id = b.owner)
-                ) AS first_call
-           FROM base b
-       )
-       SELECT k, owner, COUNT(*)::int AS leads, COUNT(first_call)::int AS called,
-              ROUND(AVG(GREATEST(0, EXTRACT(EPOCH FROM (first_call - registered_at))))
-                    FILTER (WHERE first_call IS NOT NULL))::int AS avg_secs
-         FROM l GROUP BY k, owner`, [uid])
-    const byOwner = {}
-    for (const r of per) {
-      const o = (byOwner[String(r.owner)] ||= {})
-      const leads = Number(r.leads) || 0, called = Number(r.called) || 0
-      o[r.k] = { leads, called, waiting: leads - called, avgSecs: r.avg_secs == null ? null : Number(r.avg_secs) }
-    }
-    return res.json({ byOwner })
-  }
-  const pick = (k) => {
-    const r = rows.find((x) => x.k === k) || {}
-    const leads = Number(r.leads) || 0, called = Number(r.called) || 0
-    return { leads, called, waiting: leads - called, avgSecs: r.avg_secs == null ? null : Number(r.avg_secs) }
-  }
-  res.json({ day: pick('day'), night: pick('night') })
+      GROUP BY w.k`, args)
+  const pick = (k) => sh(rows.find((x) => x.k === k))
+  res.json({ day: pick('day'), night: pick('night'), ...(from || to ? { from, to } : {}) })
 }))
 
 // Call talk time (Sales Board → under Caller insights, the user's call 2026-11-16).
@@ -9756,9 +9968,12 @@ adminRouter.get(
     // and the Meta ad / ad set / campaign its ADnnn code belongs to (latest names).
     const detail = req.query?.detail === '1' && req.role === 'admin'
     // No app call on the latest note → Tata's own recording of that call.
-    const tataRec = await tataRecordingSql('l.phone', 'cn.created_at')
+    const tataRec = await tataRecordingSql('l.phone', 'cn.created_at', 'l.registered_at')
+    // This visit's own Lead ID (a return = a new one, 0017) — Sales → Leads' Lead ID column (2026-12-03).
+    const visitLeadId = await visitLeadIdSql('l.phone', 'reg.reg_at', 'l.lead_id')
     const { rows } = await query(
       `SELECT reg.arr_id, reg.visit_no, l.phone, l.name, reg.reg_at AS registered_at, ${VISIT_PAY_COLS},
+              ${visitLeadId} AS lead_id,
               l.payment_phone AS pay_phone,
               reg.funnel, l.source, l.batch_code, reg.landing_page_url, l.last_note_outcome,
               l.assigned_user_id, l.completed_at, l.appt_at, l.follow_up_at,
@@ -9892,7 +10107,7 @@ adminRouter.get(
     else if (hcStatus === 'unassigned') conds.push('l.hc_user_id IS NULL')
     params.push(limit, offset)
     // No app call on the latest note → Tata's own recording of that call.
-    const tataRec = await tataRecordingSql('l.phone', 'cn.created_at')
+    const tataRec = await tataRecordingSql('l.phone', 'cn.created_at', 'l.registered_at')
     const { rows } = await query(
       `SELECT reg.arr_id, reg.visit_no, l.phone, l.name, reg.reg_at AS registered_at, ${VISIT_PAY_COLS}, l.paid_at,
               reg.funnel, l.source, l.batch_code, reg.landing_page_url, l.last_note_outcome,
@@ -10239,7 +10454,9 @@ adminRouter.post(
     // Create (or reuse) the lead — only name + phone; all other fields stay empty.
     await query(
       `INSERT INTO leads (phone, name, funnel) VALUES ($1, $2, $3)
-       ON CONFLICT (phone) DO UPDATE SET name = EXCLUDED.name, updated_at = now()`,
+       ON CONFLICT (phone) DO UPDATE SET updated_at = now(),
+         -- a name the coach confirmed in onboarding (2026-12-02) stays
+         name = CASE WHEN COALESCE(leads.hc_data->'onboard'->>'name', '') <> '' THEN leads.name ELSE EXCLUDED.name END`,
       [phone, name, funnel],
     )
     // Release any other manual seat this lead occupies (avoid dupes).
@@ -11529,6 +11746,32 @@ adminRouter.get('/appointments-page', ah(async (req, res) => {
     if (e?.code === '57014') return res.status(504).json({ error: 'These filters took too long to load. Try a shorter date range or fewer filters.' })
     throw e
   }
+  // G Meet + Recording columns (the user's call, 2026-12-02): for THIS page's leads,
+  // the latest Meet link made for their current coach (same rule as /meet/lead) and
+  // their newest recording's state. One small read, separate from the heavy query
+  // above; skipped when Meet was never used (no tables). The video itself is opened
+  // on click through /meet/lead/:phone (signed S3 link), never sent in this list.
+  if (rows.length && await meetTablesExist().catch(() => false)) {
+    try {
+      const { rows: mx } = await query(
+        `SELECT p.phone,
+                (SELECT k.meeting_uri FROM meet_links k
+                  WHERE k.lead_phone = p.phone AND k.coach_id IS NOT DISTINCT FROM p.hc ORDER BY k.id DESC LIMIT 1) AS meet_uri,
+                (SELECT r.status FROM meet_recordings r
+                  WHERE r.lead_phone = p.phone AND r.status NOT IN ('ignored', 'unmatched')
+                  ORDER BY (r.status = 'copied') DESC, r.start_at DESC NULLS LAST LIMIT 1) AS rec_status,
+                (SELECT count(*)::int FROM meet_recordings r WHERE r.lead_phone = p.phone AND r.status = 'copied') AS rec_count
+           FROM unnest($1::text[], $2::int[]) AS p(phone, hc)`,
+        [rows.map((r) => r.phone), rows.map((r) => (r.hc_user_id == null ? null : Number(r.hc_user_id)))])
+      const by = new Map(mx.map((m) => [m.phone, m]))
+      for (const r of rows) {
+        const m = by.get(r.phone)
+        r.meetUri = m?.meet_uri || null
+        r.recStatus = m?.rec_status || null
+        r.recCount = m?.rec_count || 0
+      }
+    } catch (e) { /* the columns just show "Not created" / "No recording" */ }
+  }
   const c0 = cnt.rows[0]
   res.json({ rows, total: Number(c0.n),
     ...(anyActive ? { counts: { fixed: Number(c0.fixed), consults: Number(c0.consults), converted: Number(c0.converted), followups: Number(c0.followups) } } : {}) })
@@ -11659,7 +11902,9 @@ adminRouter.get('/sales-dashboard/funnels', ah(async (req, res) => {
   // single date filter counts — fix = booking day · consult = consultation held · conv = payment date
   // (converted) · appt = the appointment's day. No basis = any activity (the Sales Board, unchanged).
   // any = every one of those days (Fixed Appointments' one plain date filter, 2026-11-30).
-  const basis = ['fix', 'consult', 'conv', 'appt', 'any'].includes(String(req.query?.basis || '')) ? String(req.query.basis) : ''
+  // reg = the registration day only (2026-12-02: the Leads / Lead registry / End to End pages,
+  // whose date filter is the registration date — a funnel with only appointments that week has no rows there).
+  const basis = ['fix', 'consult', 'conv', 'appt', 'any', 'reg'].includes(String(req.query?.basis || '')) ? String(req.query.basis) : ''
   const key = `${basis}|${values.join(',')}`
   const hit = sdFunnelDaysCache.get(key)
   if (hit && Date.now() - hit.at < 5 * 60 * 1000) return res.json(hit.data)
@@ -11679,6 +11924,7 @@ adminRouter.get('/sales-dashboard/funnels', ah(async (req, res) => {
           consult: `ARRAY[CASE WHEN ${consultedSql('l.')} THEN ${consultDaySql('l.')} END]`,
           conv: `ARRAY[CASE WHEN ${convertedSql('l.')} THEN ${PD_DATE_SQL('l.')} END]`,
           appt: `ARRAY[${APPT_EVT_IST}]`,
+          reg: `ARRAY[(registered_at AT TIME ZONE 'Asia/Kolkata')::date]`,
           any: `ARRAY[${AF_BOOK_DAY}, CASE WHEN ${consultedSql('l.')} THEN ${consultDaySql('l.')} END,
                       CASE WHEN ${convertedSql('l.')} THEN ${PD_DATE_SQL('l.')} END, ${APPT_EVT_IST}]`,
         }[basis] || `ARRAY[(registered_at AT TIME ZONE 'Asia/Kolkata')::date, ${APPT_EVT_IST}, ${PD_DATE_SQL()}]`} ds
@@ -12640,7 +12886,10 @@ adminRouter.post('/hc/refund', ah(async (req, res) => {
 // coaches senior 50% / junior 40% consultation→conversion. TEST leads excluded.
 // No from/to = all time. Enabled staff are always listed (even at zero).
 adminRouter.get('/team/efficiency', ah(async (req, res) => {
-  if (req.role !== 'admin') return res.status(403).json({ error: 'admins only' })
+  // A setter (staff) gets only their OWN row — the setter dashboard's Efficiency card shows the
+  // same % as Caller insights → Efficiency (the user's call, 2026-12-03). Admin gets everyone.
+  const self = req.role !== 'admin'
+  if (self && req.role !== 'staff') return res.status(403).json({ error: 'admins only' })
   const args = []
   const regConds = []
   const consConds = []
@@ -12674,7 +12923,17 @@ adminRouter.get('/team/efficiency', ah(async (req, res) => {
                    AND COALESCE(tn.outcome, '') <> 'not_picked'))
                 + ${movedCountSql(rp, (a) => `${setterWhere.replace(/\bl\./g, a)} AND ${notedBySql(a, '= u.id', "COALESCE(rc.outcome, '') <> 'not_picked'")}`)})::int AS talked,
               (COUNT(l.phone) FILTER (WHERE ${bookedSql('l.')} AND ${notMovedSql(rp, 'l.')})
-                + ${movedBookingsSql(rp, 'u.id', (a) => setterWhere.replace(/\bl\./g, a))})::int AS booked
+                + ${movedBookingsSql(rp, 'u.id', (a) => setterWhere.replace(/\bl\./g, a))})::int AS booked,
+              -- SHOW UP (2026-12-02, back on the Efficiency table): of the same leads, the
+              -- booked ones whose 1:1 is marked showed — a moved lead counts for the setter
+              -- whose booking it was (RECORD_SQL.showed), like booked above.
+              (COUNT(l.phone) FILTER (WHERE ${bookedSql('l.')} AND ${apptLabelSql('l.')} = 'showed' AND ${notMovedSql(rp, 'l.')})
+                + ${movedCountSql(rp, (a) => `${setterWhere.replace(/\bl\./g, a)} AND ${RECORD_SQL.showed(a, '= u.id')}`)})::int AS showed,
+              -- CONVERTED (2026-12-02, Caller insights → Efficiency): of the SAME leads
+              -- as total_leads, how many converted (approved sale — convertedSql), a
+              -- moved lead counting for each setter who had it, like total_leads.
+              (COUNT(l.phone) FILTER (WHERE ${convertedSql('l.')} AND ${notMovedSql(rp, 'l.')})
+                + ${movedCountSql(rp, (a) => `${setterWhere.replace(/\bl\./g, a)} AND ${hadLeadSql(rp, a, '= u.id')} AND ${convertedSql(a)}`)})::int AS converted
          FROM users u
          LEFT JOIN leads l ON l.assigned_user_id = u.id AND ${setterWhere}
         WHERE u.role = 'telecaller'
@@ -12692,6 +12951,10 @@ adminRouter.get('/team/efficiency', ah(async (req, res) => {
        HAVING bool_or(u.enabled IS NOT FALSE) OR COUNT(l.phone) > 0
         ORDER BY u.name`, args),
   ])
+  if (self) {
+    const mine = new Set(ownerIdsOf(req).map(Number))
+    return res.json({ from: from || '', to: to || '', basis, setters: s.rows.filter((r) => mine.has(Number(r.id))), coaches: [] })
+  }
   res.json({ from: from || '', to: to || '', basis, setters: s.rows, coaches: c.rows })
 }))
 
@@ -13116,6 +13379,7 @@ adminRouter.post('/hc/appointments/:phone/complete', ah(async (req, res) => {
           WHERE phone = $1 AND ${SALE_LOCKED_SQL()}
           RETURNING phone, hc_status`, [phone, JSON.stringify(hc)])
       if (!rows.length) return res.status(409).json({ error: 'This lead changed meanwhile — reopen it and try again.' })
+      if (ob?.name) await renameFromOnboard(phone, ob.name)
       return res.json({ ...rows[0], locked: true })
     }
   }
@@ -13221,6 +13485,8 @@ adminRouter.post('/hc/appointments/:phone/complete', ah(async (req, res) => {
     // The form sends only the details it changed (2026-11-23), so check them merged
     // over what is already saved — an admin's later correction isn't overwritten.
     const { rows: [o0] } = await query(`SELECT hc_data->'onboard' AS ob FROM leads WHERE phone = $1`, [phone])
+    const obBad = onboardBad(cleanOnboard(b.onboard))
+    if (obBad) return res.status(400).json({ error: `Onboarding details — ${obBad}` })
     const ob = { ...(cleanOnboard(o0?.ob) || {}), ...(cleanOnboard(b.onboard) || {}) }
     const gap = Object.keys(ONBOARD_KEYS).find((k) => !ONBOARD_OPTIONAL.has(k) && !ob[k])
     if (gap) return res.status(400).json({ error: 'A paid consult needs every onboarding detail (Alternate No. to Conversion Mode).' })
@@ -13315,6 +13581,8 @@ adminRouter.post('/hc/appointments/:phone/complete', ah(async (req, res) => {
       RETURNING phone, hc_status`,
     [phone, JSON.stringify(hc)],
   )
+  // a paid save's onboarding Name renames the lead (2026-12-02)
+  if (rows.length && hc.status === 'paid') { const nm = cleanOnboard(b.onboard)?.name; if (nm) await renameFromOnboard(phone, nm) }
   if (!rows.length) return res.status(404).json({ error: 'appointment not found' })
   res.json(rows[0])
   // WhatsApp Retargeting: the coach's 1:1 outcome starts its board (fire-and-forget, after the reply).
@@ -13416,9 +13684,19 @@ adminRouter.get('/conversions', ah(async (req, res) => {
   const emiCheck = (await hasPaySupport())
     ? `(SELECT r.status FROM pay_support_requests r WHERE r.lead_phone = l.phone ORDER BY r.created_at DESC LIMIT 1)`
     : 'NULL::text'
+  // SMS Status (the user's call, 2026-12-02): is the lead in the SMS application yet? The
+  // sms-sync job copies SMS CRM's students into sms_students (matched by the last 10 digits,
+  // phone history included) — same rule as Operations' "in SMS". Read only; skipped when
+  // the table doesn't exist yet.
+  const { rows: [smsT] } = await query(`SELECT to_regclass('public.sms_students') IS NOT NULL AS ok`)
+  const smsCol = smsT?.ok
+    ? `(SELECT json_build_object('batch', sm.batch_name, 'frozen', COALESCE(sm.frozen, false), 'refund', sm.refund_reason, 'at', sm.synced_at)
+         FROM sms_students sm WHERE sm.phone_tail = ${TAIL_SQL('l.')} LIMIT 1)`
+    : 'NULL::json'
   const { rows } = await query(
-    `SELECT l.phone, l.name, l.email, l.registered_at, l.funnel, l.batch_code, l.appt_at, l.hc_data, l.paid, l.payment_status,
-            ${emiCheck} AS emi_check,
+    // name = the lead's name — the onboarding Name renames the lead itself (2026-12-02).
+    `SELECT l.phone, l.name, l.name AS lead_name, l.email, l.registered_at, l.funnel, l.batch_code, l.appt_at, l.hc_data, l.paid, l.payment_status,
+            ${emiCheck} AS emi_check, ${smsCol} AS sms,
             su.name AS setter_name, hu.name AS coach_name,
             (SELECT row_to_json(n) FROM (
                SELECT c.sugar_level, c.age, c.gender, c.professional, c.location, c.remarks, c.appt_dt, c.created_at
@@ -13439,22 +13717,59 @@ adminRouter.get('/conversions', ah(async (req, res) => {
 // fields the onboarding sheet needs that setters / coaches never collect. Kept in
 // hc_data.onboard (no new column). Only these keys, trimmed and capped.
 // (Kit Status removed 2026-11-24 — no longer asked or required; old saved values stay in the row.)
-const ONBOARD_KEYS = { altPhone: 20, email: 120, age: 3, address: 400, studentType: 20, studentCategory: 20, appAccessNo: 20,
+const ONBOARD_KEYS = { name: 120, altPhone: 20, email: 120, age: 3, address: 400, studentType: 20, studentCategory: 20, appAccessNo: 20,
   language: 40, medicalHistory: 800, tag: 40,
   // the onboarding team's format (2026-11-25)
   profession: 120, kitDelivery: 40, sugarLevel: 20, kitStatus: 20, conversionMode: 20 }
 // Not required on a paid save (their format marks these optional).
 // Every onboarding detail is required on a paid consult (the user's call, 2026-11-27 —
 // Sugar Level and Kit Status were optional until then).
-const ONBOARD_OPTIONAL = new Set([])
+// Name (2026-12-02) starts as the lead's name on the form; an older sale saved before it
+// existed has none, and the lists fall back to the lead's name — so it isn't forced here.
+const ONBOARD_OPTIONAL = new Set(['name'])
+// Field rules (the user's call, 2026-12-02) — the same as ConversionOnboardCard.jsx.
+// Alternate No. / App Access No. = an Indian mobile, 10 digits starting 6–9 (+91 / 0
+// in front dropped and saved as the 10 digits).
+const ONBOARD_PHONES = new Set(['altPhone', 'appAccessNo'])
+const mobile10 = (v) => {
+  const d = String(v ?? '').replace(/\D/g, '')
+  return d.length === 12 && d.startsWith('91') ? d.slice(2) : d.length === 11 && d.startsWith('0') ? d.slice(1) : d
+}
+// Email: ending 2–6 letters; big mail providers spelled exactly; gmail look-alikes
+// (gamil.com, g.mail.com, gmail.comi …) refused — same as emailIssue() in the card.
+const MAIL_HOSTS = { gmail: ['gmail.com'], yahoo: ['yahoo.com', 'yahoo.co.in', 'yahoo.in'], hotmail: ['hotmail.com'], outlook: ['outlook.com', 'outlook.in'],
+  live: ['live.com', 'live.in'], rediffmail: ['rediffmail.com'], icloud: ['icloud.com'], ymail: ['ymail.com'] }
+const onboardEmailOk = (v) => {
+  const e = String(v ?? '').trim().toLowerCase()
+  if (!/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,6}$/.test(e) || e.includes('..') || /^\.|\.@/.test(e)) return false
+  const host = e.split('@')[1]
+  const first = host.split('.')[0]
+  if (MAIL_HOSTS[first] && !MAIL_HOSTS[first].includes(host)) return false
+  return host === 'gmail.com' || !(/^(gamil|gmial|gimal|gmal|gmai|gmil|gnail|gmaill|gmali|gmsil|gmail)$/.test(first) || /gmail/.test(host.replace(/\./g, '')))
+}
 function cleanOnboard(d) {
   if (!d || typeof d !== 'object') return null
   const out = {}
   for (const [k, max] of Object.entries(ONBOARD_KEYS)) {
     if (d[k] == null) continue
-    out[k] = String(d[k]).trim().slice(0, max)
+    let v = String(d[k]).trim()
+    if (ONBOARD_PHONES.has(k) && /^[6-9]\d{9}$/.test(mobile10(v))) v = mobile10(v)
+    out[k] = v.slice(0, max)
   }
   return Object.keys(out).length ? out : null
+}
+// The first bad value among the details SENT (an empty one is "not given" here — the
+// paid save checks the required ones itself); null = fine. Older saved values aren't
+// re-checked, so a save that doesn't touch them still goes through.
+function onboardBad(d) {
+  if (!d) return null
+  for (const [k, v] of Object.entries(d)) {
+    if (!v) continue
+    if (ONBOARD_PHONES.has(k) && !/^[6-9]\d{9}$/.test(v)) return `${k === 'altPhone' ? 'Alternate No.' : 'App Access No.'}: enter a 10-digit mobile number.`
+    if (k === 'email' && !onboardEmailOk(v)) return 'Email ID: enter a valid email, like name@gmail.com.'
+    if (k === 'age' && !(/^\d{1,3}$/.test(v) && Number(v) >= 1 && Number(v) <= 119)) return 'Age: enter an age in years (1–119).'
+  }
+  return null
 }
 async function saveOnboard(phone, details, by) {
   const ob = cleanOnboard(details)
@@ -13469,7 +13784,25 @@ async function saveOnboard(phone, details, by) {
             updated_at = now()
       WHERE phone = $1 AND hc_status = 'done' AND lower(COALESCE(hc_data->>'status','')) = 'paid'`,
     [phone, JSON.stringify(ob), by, level])
+  if (rowCount && ob.name) await renameFromOnboard(phone, ob.name)
   return rowCount
+}
+// The onboarding Name renames the lead EVERYWHERE (the user's call, 2026-12-02): leads.name
+// follows it, so every page, sheet and API shows the coach's corrected name. The name it
+// had before is kept once in hc_data.onboard.name_before. Only a save that SENT a Name
+// calls this (the coach form sends just the fields it changed), so a later rename in the
+// lead editor isn't undone by an unrelated re-save. The registration forms' upserts keep
+// a name set this way (see their ON CONFLICT … name).
+async function renameFromOnboard(phone, name) {
+  const n = String(name || '').trim().slice(0, 120)
+  if (!n) return
+  await query(
+    `UPDATE leads SET name = $2,
+            hc_data = CASE WHEN jsonb_typeof(hc_data->'onboard') = 'object' AND NOT (hc_data->'onboard' ? 'name_before')
+                           THEN jsonb_set(hc_data, '{onboard,name_before}', to_jsonb(COALESCE(name, '')))
+                           ELSE hc_data END,
+            updated_at = now()
+      WHERE phone = $1 AND name IS DISTINCT FROM $2`, [phone, n])
 }
 // Approve one or many (select-all). Each approval stamps who and when.
 // body.details = { [phone]: { altPhone, email, … } } — the onboarding card's answers.
@@ -13485,6 +13818,10 @@ adminRouter.post('/conversions/approve', ah(async (req, res) => {
       WHERE phone = ANY($1::text[])
         AND (COALESCE(hc_data->>'conv_pending','') = 'true' OR COALESCE(hc_data->>'inst_pending','') = 'true' OR hc_data ? 'refund_pending')`, [phones])
   const details = req.body?.details && typeof req.body.details === 'object' ? req.body.details : {}
+  for (const ph of Object.keys(details)) {
+    const bad = onboardBad(cleanOnboard(details[ph]))
+    if (bad) return res.status(400).json({ error: bad })
+  }
   let approved = 0
   const blocked = []
   const denied = new Set()
@@ -13539,6 +13876,8 @@ adminRouter.post('/conversions/details', ah(async (req, res) => {
   const phone = String(req.body?.phone || '').trim()
   if (!phone) return res.status(400).json({ error: 'no lead' })
   let by = 'Admin'
+  const bad = onboardBad(cleanOnboard(req.body?.details))
+  if (bad) return res.status(400).json({ error: bad })
   if (req.userId) { const { rows: [u] } = await query(`SELECT name FROM users WHERE id = $1`, [req.userId]); by = u?.name || 'Manager' }
   const n = await saveOnboard(phone, req.body?.details, by)
   if (!n) return res.status(404).json({ error: 'not a converted lead, or nothing to save' })

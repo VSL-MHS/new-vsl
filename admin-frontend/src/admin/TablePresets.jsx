@@ -225,9 +225,9 @@ function ColumnsDialog({ create, columns, fixedLabels, current, defaults, onClos
       )}
       <div className="tpr-count">{onCount + fixedLabels.length} of {list.length + fixedLabels.length} columns shown</div>
       <ol className="tpr-list">
-        {fixedLabels.map((l) => (
+        {fixedLabels.map((l, fi) => (
           <li key={`fixed-${l}`} className="tpr-item is-on is-fixed">
-            <span className="tpr-num">1</span>
+            <span className="tpr-num">{fi + 1}</span>
             <span className="tpr-grip tpr-grip--off" aria-hidden="true" />
             <input type="checkbox" checked disabled aria-label={l} />
             <span className="tpr-item__name">{l}</span>

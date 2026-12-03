@@ -698,9 +698,10 @@ export default function MarketingAnalytics({ filters = { funnel: 'all', from: ''
   const programmeAmt = cards.revenue != null ? Number(cards.revenue) : null
   // Tripwire orders = payment success minus Pennovate's (its own product, no ₹199 tripwire): Pennovate alone shows ₹0.
   const tripOrders = vis ? (vis.tripwireOrders ?? vis.paySuccess) : paidLeads
-  const roasAF = programmeAmt != null && !isNil(spend) && spend - (tripOrders || 0) * 199 > 0 ? programmeAmt / (spend - (tripOrders || 0) * 199) : null
   // Revenue as the Sales Board shows it (the funnel's Revenue); the funnel card chip and the Revenue tile both read it.
   const sbRevenue = sbd && sbd.funnelToggle && sbd.funnelToggle.revenue != null ? Number(sbd.funnelToggle.revenue) : programmeAmt
+  // ROAS = that SAME Revenue (the chip under the funnel card) ÷ (spend − tripwire) — the user's call, 2026-12-02.
+  const roasAF = sbRevenue != null && !isNil(spend) && spend - (tripOrders || 0) * 199 > 0 ? sbRevenue / (spend - (tripOrders || 0) * 199) : null
   const kpiTiles = [
     { label: 'Cost Per Lead', value: INR2(cplShown), sub: onFree ? 'Spend ÷ free leads' : 'Spend ÷ payment success' },
     { label: 'Untouched (24H)', value: NUM(untouched24h), card: 'untouched24h',
@@ -713,7 +714,7 @@ export default function MarketingAnalytics({ filters = { funnel: 'all', from: ''
     // Free leads paid no ₹199, so Tripwire and ROAS mean nothing for them (2026-11-24).
     { label: 'Tripwire ₹199', value: onFree || isNil(tripOrders) ? DASH : INR(tripOrders * 199), sub: onFree ? 'Free leads pay no ₹199' : '₹199 × payment success (not Pennovate)' },
     { label: 'Total Conversion', value: NUM(conversions), sub: 'Total conversions' },
-    { label: 'ROAS', value: onFree ? DASH : ROASstd(roasAF), sub: onFree ? 'Not worked out for free leads (no tripwire, spend is shared)' : 'Programme revenue ÷ (spend − tripwire)' },
+    { label: 'ROAS', value: onFree ? DASH : ROASstd(roasAF), sub: onFree ? 'Not worked out for free leads (no tripwire, spend is shared)' : 'Revenue ÷ (spend − tripwire)' },
     // ---- copied from the Sales Board (same /sales-dashboard figures) ----
     ...(() => {
       const rt = (sbd && (sbd.visitRates || sbd.rates)) || {}
@@ -793,7 +794,7 @@ export default function MarketingAnalytics({ filters = { funnel: 'all', from: ''
   const tripwireRev = tripN != null ? tripN * TRIPWIRE : null
   // Programme revenue = the amounts the coaches recorded (same as the Sales
   // Board's Revenue), not conversions × the list price.
-  const programmeRev = cards.revenue != null ? Number(cards.revenue) : null
+  const programmeRev = sbRevenue  // the funnel card's Revenue — same as the ROAS tile (2026-12-02)
   const blendedRoas = programmeRev != null && spendN != null && spendN - (tripwireRev || 0) > 0 ? programmeRev / (spendN - (tripwireRev || 0)) : null
   const cplPay = spendN != null && payN ? spendN / payN : null
   const pctPaid = payN != null && leadsN ? Math.round((payN / leadsN) * 100) : null
@@ -837,8 +838,8 @@ export default function MarketingAnalytics({ filters = { funnel: 'all', from: ''
       ['Conversions', NUM(conversions)], ['Consultations', NUM(consultation)] ] },
     [CONV_LABEL]: { formula: `Conversions ÷ ${baseName} × 100`, rows: [
       ['Conversions', NUM(conversions)], [onFree ? 'Free leads' : 'Paid leads', NUM(baseLeads)] ] },
-    'ROAS': { formula: 'Programme revenue ÷ (ad spend − tripwire revenue)', rows: [
-      ['Tripwire revenue (₹199 × paid leads)', INR(tripwireRev)], ['Programme revenue (coach-recorded)', INR(programmeRev)],
+    'ROAS': { formula: 'Revenue (funnel card) ÷ (ad spend − tripwire revenue)', rows: [
+      ['Tripwire revenue (₹199 × paid leads)', INR(tripwireRev)], ['Revenue (funnel card)', INR(programmeRev)],
       ['Ad spend', INR(spend)], ['ROAS', ROASstd(blendedRoas)] ] },
     'Tripwire ₹199': { formula: '₹199 × paid leads (paid orders)', rows: [
       ['Paid leads', NUM(paidLeads)], ['Tripwire orders (Pennovate has none)', NUM(tripOrders)], ['Tripwire revenue', INR(tripwireRev)],
@@ -990,7 +991,7 @@ export default function MarketingAnalytics({ filters = { funnel: 'all', from: ''
         return wrap({ why, fixes, benchmark: avgCpl != null ? `Account avg ${INR(avgCpl)} / lead` : null })
       }
       case 'ROAS': {
-        const why = [`ROAS = programme revenue ÷ (ad spend − tripwire revenue) = ${INR(programmeRev)} ÷ (${INR(spend)} − ${INR(tripwireRev)}) = ${ROASstd(blendedRoas)} for ${forWhom}.`,
+        const why = [`ROAS = revenue ÷ (ad spend − tripwire revenue) = ${INR(programmeRev)} ÷ (${INR(spend)} − ${INR(tripwireRev)}) = ${ROASstd(blendedRoas)} for ${forWhom}.`,
           `Higher is better: 1.00 means the programme sales exactly paid back the ad cost left after the ₹199s. It rises when more of the paying leads convert, the amount per sale goes up or spend per sale falls.`]
         // Break-even cost per sale = the average amount actually collected per sale.
         const avgSale = programmeRev != null && convN ? programmeRev / convN : null
@@ -1210,7 +1211,7 @@ export default function MarketingAnalytics({ filters = { funnel: 'all', from: ''
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></svg>
           Filter
         </button>
-        {maFilterActive && <button type="button" className="al-clearbtn sd-mobclear" onClick={clearMaFilter}>Clear</button>}
+        {maFilterActive && <button type="button" className="al-clearbtn sd-mobclear" onClick={clearMaFilter} aria-label="Clear filters" title="Clear filters">×</button>}
         <PhoneFilterDrawer open={maMobileFilterOpen} onClose={() => setMaMobileFilterOpen(false)}
           topics={[
             { id: 'date', label: 'Date', kind: 'range', value: { from, to }, defaultValue: { from: maDefaultRange.from, to: maDefaultRange.to }, allLabel: 'All dates' },

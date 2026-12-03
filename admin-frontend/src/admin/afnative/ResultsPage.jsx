@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import AfPhoneFilter, { onOff, yes } from './AfPhoneFilter.jsx'
 import { afApi } from '../adminApi.js'
 import Loader from '../Loader.jsx'
 import TimeRangePicker from '../TimeRangePicker.jsx'
@@ -312,7 +313,7 @@ export default function ResultsPage({ onOpenAd }) {
         <h2>Performance</h2>
         {sub}
       </div>
-      <div className="afn-tools">
+      <div className="afn-tools afn-deskdate">
         <TimeRangePicker from={range.from} to={range.to} defaultPreset="max" storageKey="af-results-range" onChange={(a, b) => setRange({ from: a || '', to: b || '' })} />
       </div>
     </header>
@@ -376,21 +377,33 @@ export default function ResultsPage({ onOpenAd }) {
         </>,
       )}
 
+      {/* Phone (2026-12-03): Date, Live only, With data and Test sets are in the Filter sheet
+          (AfPhoneFilter) — applied only on Apply; Update stays here. */}
+      <AfPhoneFilter
+        topics={[
+          { id: 'date', label: 'Date', kind: 'range', value: range, defaultValue: { from: '', to: '' }, allLabel: 'All dates' },
+          { id: 'live', label: 'Live only', kind: 'radio', options: onOff, value: yes(liveOnly), defaultValue: 'off' },
+          { id: 'data', label: 'With data', kind: 'radio', options: onOff, value: yes(deliveringOnly), defaultValue: 'off' },
+          { id: 'test', label: 'Test sets', kind: 'radio', options: onOff, value: yes(testOnly), defaultValue: 'off' },
+        ]}
+        onApply={(d) => { setRange({ from: d.date?.from || '', to: d.date?.to || '' }); setLiveOnly(d.live === 'on'); setDeliveringOnly(d.data === 'on'); setTestOnly(d.test === 'on') }}
+        active={Boolean(range.from || range.to || liveOnly || deliveringOnly || testOnly)}
+        onClear={() => { setRange({ from: '', to: '' }); setLiveOnly(false); setDeliveringOnly(false); setTestOnly(false) }} />
       <div className="afn-tools">
         {hiddenCount > 0 && (
-          <button type="button" className={cx('afn-btn afn-btn--sm', liveOnly && 'is-on')} onClick={() => setLiveOnly((v) => !v)}
+          <button type="button" className={cx('afn-btn afn-btn--sm afn-deskonly', liveOnly && 'is-on')} onClick={() => setLiveOnly((v) => !v)}
             title={liveOnly ? `Showing only campaigns with a live ad. ${hiddenCount} hidden — the totals above still count them.` : 'Hide campaigns with no ad currently set to Active'}>
             {liveOnly ? `Live only · ${hiddenCount} hidden` : 'Live only'}
           </button>
         )}
         {(quietCount > 0 || deliveringOnly) && (
-          <button type="button" className={cx('afn-btn afn-btn--sm', deliveringOnly && 'is-on')} onClick={() => setDeliveringOnly((v) => !v)}
+          <button type="button" className={cx('afn-btn afn-btn--sm afn-deskonly', deliveringOnly && 'is-on')} onClick={() => setDeliveringOnly((v) => !v)}
             title={deliveringOnly ? `Showing only ads that spent or brought an opt-in in this range, switched on or not. ${quietCount} empty ${quietCount === 1 ? 'row' : 'rows'} hidden — none of them had any money in it.` : 'Hide rows with no spend and no opt-ins in this range'}>
             {deliveringOnly ? `With data · ${quietCount} hidden` : 'With data'}
           </button>
         )}
         {movedCount > 0 && (
-          <button type="button" className={cx('afn-btn afn-btn--sm', testOnly && 'is-on')} onClick={() => setTestOnly((v) => !v)}
+          <button type="button" className={cx('afn-btn afn-btn--sm afn-deskonly', testOnly && 'is-on')} onClick={() => setTestOnly((v) => !v)}
             title={testOnly ? `Showing only the sets you test in. ${movedCount} Winner and Graveyard ad ${movedCount === 1 ? 'set' : 'sets'} hidden — the totals above still count them.` : 'Hide Winner and Graveyard ad sets — the ads already moved'}>
             {testOnly ? `Test sets · ${movedCount} hidden` : 'Test sets'}
           </button>

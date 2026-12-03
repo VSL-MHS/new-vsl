@@ -1,0 +1,30 @@
+# TEST MODE — layered on docker-compose.yml before the switch-over.
+#   docker compose -f docker-compose.yml -f compose.test.yml up -d --build
+# 1. Every background job is switched off (sheet syncs, Meta, auto-assign, coach
+#    agent, Meet, SMS/TagMango, repeat leads, auto no-show, push, media retention).
+# 2. The "back" network has NO internet: even a job missed here cannot send a
+#    WhatsApp, write a Google Sheet, call Razorpay/Meta or touch S3.
+x-jobs-off: &jobs-off
+  ENABLE_AUTO_ASSIGN: "false"
+  ENABLE_REPEAT_LEADS: "false"
+  ENABLE_TAGMANGO_SYNC: "false"
+  ENABLE_SMS_SYNC: "false"
+  ENABLE_AUTO_NO_SHOW: "false"
+  ENABLE_META_SYNC: "false"
+  ENABLE_MEET_SYNC: "false"
+  ENABLE_HC_AGENT: "false"
+  ENABLE_FUNNEL_SWITCH: "false"
+  ENABLE_MEDIA_RETENTION: "false"
+  SHEET_JOBS_OFF: "true"
+  CONVERTED_SYNC_OFF: "true"
+  PUSH_WATCH_OFF: "true"
+
+services:
+  admin-api:   { environment: *jobs-off }
+  funnel-api:  { environment: *jobs-off }
+  consult-api: { environment: *jobs-off }
+  funnel2-api: { environment: *jobs-off }
+
+networks:
+  back:
+    internal: true

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { adminApi } from '../adminApi.js'
 import Loader from '../Loader.jsx'
 import './paidleads.css'
+import Pager from '../Pager.jsx'
 
 /* Sales → Paid Leads (the user's call, 2026-11-30): everyone who already paid — the L1 CSV loaded on
    2026-11-30 plus the L1 PAID VSL and L2 Paid Vsl Google Sheets (GET /paid-leads, kept in step with the
@@ -81,14 +82,8 @@ export default function PaidLeadsPage() {
                 </tbody>
               </table>
             </div>
-            <div className="pl-pager">
-              <span className="pl-muted">{NUM(data?.total)} people</span>
-              <div className="pl-pagebtns">
-                <button type="button" className="pl-btn" disabled={page <= 1 || busy} onClick={() => setPage((p) => p - 1)}>Prev</button>
-                <span className="pl-muted">Page {page} of {NUM(pages)}</span>
-                <button type="button" className="pl-btn" disabled={page >= pages || busy} onClick={() => setPage((p) => p + 1)}>Next</button>
-              </div>
-            </div>
+            <Pager page={page} pages={pages} busy={busy} onPage={setPage} always
+              info={<>{NUM(data?.total)} people</>} />
           </>
         )}
       </section>

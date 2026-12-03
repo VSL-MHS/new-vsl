@@ -1,5 +1,7 @@
 import useTapOutside from './useTapOutside.js'
 import CardLeadsDrawer from './CardLeadsDrawer.jsx'
+import { useActiveFunnelOpts } from './useActiveFunnels.js'
+import PhoneBarSheet, { PIN_COUNT, pickPins, savePins } from './PhoneBarSheet.jsx'
 import useScrollLock from './useScrollLock.js'
 import PhoneFilterDrawer from './PhoneFilterDrawer.jsx'
 import AuditLogs from './AuditLogs.jsx'
@@ -18,7 +20,7 @@ import { MarkAttendanceModal, BreakConfirm, BreakOverlay, checkinTime } from './
 import { useCallEngine } from './callEngine.js'
 import MarketingAnalytics from './MarketingAnalytics.jsx'
 import SalesTodayCards from './SalesTodayCards.jsx'
-import ConversionOnboardCard, { ONBOARD_FIELDS, STUDENT_LEVEL, levelShort, onboardDefaults, onboardProblem, optionsFor, sugarBand, PROFESSIONS } from './ConversionOnboardCard.jsx'
+import ConversionOnboardCard, { ONBOARD_FIELDS, STUDENT_LEVEL, levelShort, onboardDefaults, onboardErrors, onboardProblem, optionsFor, sugarBand, typedOnboard, PROFESSIONS } from './ConversionOnboardCard.jsx'
 import { EMPTY_MEGA_FILTERS } from './MegaFilter.jsx'
 import CustomCharts from './CustomCharts.jsx'
 import PerformanceFunnel, { FunnelIcons } from './PerformanceFunnel.jsx'
@@ -35,7 +37,9 @@ import { useLeadForms, withExtra, liveFields, missingRequired, ExtraFields } fro
 import ScriptsPage from './ScriptsPage.jsx'
 import LeadFormsPage from './LeadFormsPage.jsx'
 import FunnelFormsPage from './FunnelFormsPage.jsx'
-import { MeetSection, MeetAccountField, MeetUnmatchedButton } from './MeetLink.jsx'
+import { MeetSection, MeetAccountField, MeetUnmatchedButton, MeetLinkCell, MeetRecordingCell, meetRecText } from './MeetLink.jsx'
+// One numbered pager for every list (← 1 2 3 4 5 … 12 →, the user's call, 2026-12-02).
+import Pager from './Pager.jsx'
 import './admin.css'
 import './vsl-theme.css' // VSL ERP restyle layer — remove this line for the previous look
 import { useTablePresets, TablePresetTabs, TablePresetTools } from './TablePresets.jsx'
@@ -242,6 +246,7 @@ const Icon = {
   // RB Module — a ringed dot (the source dashboard's ◉ module mark).
   rbmodule: <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z" />,
   // Accounts — a card with a stripe (the user's call, 2026-11-20).
+  organic: <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" />,
   accounts: <path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v2h16V6H4zm0 5v7h16v-7H4zm2 3h5v2H6v-2z" />,
   // Operations — a gear on a clipboard-like square (the user's call, 2026-11-19).
   operations: <path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1 2v14h12V5H6zm2 3h8v2H8V8zm0 4h8v2H8v-2zm0 4h5v2H8v-2z" />,
@@ -269,6 +274,8 @@ const Icon = {
   mk_waretarget: <path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-7 12v-2H9v-2h4V8l3 3-3 3z" />,
   // Circular arrow round a dot — Meta Retargeting (win back stalled leads).
   mk_metaretarget: <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8zm0 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />,
+  // Person with an up arrow — Retargeting (uploaded inactive leads).
+  mk_retarget: <path d="M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.67 0-8 1.34-8 4v2h12.5a6.5 6.5 0 0 1-.42-5.7C11.6 14.1 10.2 14 9 14zm9-3l-4 4h3v5h2v-5h3l-4-4z" />,
 }
 // Phone main-page tabs — the LongerLife "Your health" folder tab, exact geometry
 // (the user's call, 2026-11-17): 128px tiles (reference 82) whose sides slant in 15px with soft
@@ -1668,6 +1675,8 @@ function Leads({ only = null }) {
   // The date bar owns its own state and remembers the pick, so clearing forgets that and rebuilds it.
   const [filterBarKey, setFilterBarKey] = useState(0)
   const todayYmd = calYmd(new Date())
+  // Funnel dropdown: only funnels with a lead registered in these dates (2026-12-02).
+  const LEADS_FUNNEL_OPTS = useActiveFunnelOpts(FUNNEL_OPTS, dateFrom, dateTo, { basis: 'reg', funnel: funnelFilter, onFunnel: setFunnelFilter })
   const leadsFilterActive = funnelFilter !== 'all' || !(dateFrom === todayYmd && dateTo === todayYmd)
   const clearLeadsFilter = () => {
     setFunnelFilter('all')
@@ -1963,7 +1972,7 @@ function Leads({ only = null }) {
         <input type="search" className="adm-head-search leads-search" placeholder="Search name or phone"
           value={q} onChange={(e) => setQ(e.target.value)} />
         <div className="leads-filter-row-desktop-extra">
-          <Dropdown value={funnelFilter} onChange={setFunnelFilter} options={FUNNEL_OPTS} />
+          <Dropdown value={funnelFilter} onChange={setFunnelFilter} options={LEADS_FUNNEL_OPTS} />
           <FilterBar key={filterBarKey} hideFunnel hideWeekMonth compact onChange={onDateFilter} />
           <div className="adm-actions leads-row-actions">
             {selectMode ? (
@@ -1983,7 +1992,7 @@ function Leads({ only = null }) {
           </div>
         </div>
         <div className="leads-mobfilter-wrap">
-          {leadsFilterActive && <button type="button" className="al-clearbtn sd-mobclear" onClick={clearLeadsFilter}>Clear</button>}
+          {leadsFilterActive && <button type="button" className="al-clearbtn sd-mobclear" onClick={clearLeadsFilter} aria-label="Clear filters" title="Clear filters">×</button>}
           {!selectMode && (
             <button type="button" className="lr-dblbtn" onClick={() => setShowDouble(true)}>⇄ Double Payments</button>
           )}
@@ -1994,7 +2003,7 @@ function Leads({ only = null }) {
           </button>
           <PhoneFilterDrawer open={leadsMobileFilterOpen} onClose={() => setLeadsMobileFilterOpen(false)}
             topics={[
-              { id: 'funnel', label: 'Funnel', kind: 'radio', options: FUNNEL_OPTS, value: funnelFilter, defaultValue: 'all', allLabel: 'All funnels' },
+              { id: 'funnel', label: 'Funnel', kind: 'radio', options: LEADS_FUNNEL_OPTS, value: funnelFilter, defaultValue: 'all', allLabel: 'All funnels' },
               { id: 'date', label: 'Date', kind: 'range', value: { from: dateFrom, to: dateTo }, defaultValue: { from: todayYmd, to: todayYmd }, allLabel: 'All dates' },
             ]}
             onApply={(d) => { setFunnelFilter(d.funnel); setDateFrom(d.date.from || ''); setDateTo(d.date.to || '') }}
@@ -2203,18 +2212,7 @@ function Leads({ only = null }) {
       </div>
 
       {srvTotal > 0 && (
-        <div className="adm-pager">
-          <span className="adm-pager-info">
-            {(safePage - 1) * LEADS_PER_PAGE + 1}–{Math.min(safePage * LEADS_PER_PAGE, srvTotal)} of {srvTotal}
-          </span>
-          <div className="adm-pager-btns">
-            <button className="adm-pager-btn" disabled={safePage <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}>← Prev</button>
-            <span className="adm-pager-page">Page {safePage} / {pageCount}</span>
-            <button className="adm-pager-btn" disabled={safePage >= pageCount}
-              onClick={() => setPage((p) => Math.min(pageCount, p + 1))}>Next →</button>
-          </div>
-        </div>
+        <Pager page={safePage} pages={pageCount} onPage={setPage} info={<>{(safePage - 1) * LEADS_PER_PAGE + 1}–{Math.min(safePage * LEADS_PER_PAGE, srvTotal)} of {srvTotal}</>} />
       )}
       </div>
       {journey && (
@@ -3231,6 +3229,7 @@ const SALES_MGR_PAGES = [
   { value: 'goals', label: 'Settings (Management)' },
   { value: 'appointfix', label: 'Sales' },
   { value: 'adfarmer', label: 'Marketing' },
+  { value: 'organic', label: 'Organic' },
   { value: 'rbmodule', label: 'RB Module' },
   { value: 'accounts', label: 'Accounts' },
   { value: 'operations', label: 'Operations' },
@@ -3254,12 +3253,14 @@ const PAGE_SUBS = {
   // Ad Farmer's own tab bar (NAV in adfarmer/App.jsx), same ids as its #/ addresses.
   adfarmer: [['analytics', 'Analytics'], ['registry', 'Lead registry'], ['dashboard', 'Dashboard'], ['performance', 'Results'], ['adsdata', 'Ads Data'],
     ['creative', 'Creative'], ['ladder', 'Playbook'], ['board', 'Marketing Board'], ['insights', 'Insights'], ['abtest', 'A/B Testing'], ['budget', 'Budget'],
-    ['library', 'UTM Library'], ['sheet', 'Sheet'], ['meta', 'Meta Campaigns'], ['comparing', 'Comparing'], ['waretarget', 'WhatsApp Retargeting'], ['metaretarget', 'Meta Retargeting']],
+    ['library', 'UTM Library'], ['sheet', 'Sheet'], ['meta', 'Meta Campaigns'], ['comparing', 'Comparing'], ['waretarget', 'WhatsApp Retargeting'], ['metaretarget', 'Meta Retargeting'], ['retarget', 'Retargeting']],
   // Board + Settings removed from Sales (the user's call, 2026-11-15). Organic — the
   // ORGANIC sheet dashboard — is the last one (the user's call, 2026-11-18).
   appointfix: [['dashboard', 'Sales Board'], ['appointments', 'Appointment'],
-    ['leads', 'Leads'], ['attendance', 'Attendance'], ['wati', 'Customer Care'], ['paysupport', 'Pay Support'], ['requests', 'Requests'],
-    ['audit', 'Audit'], ['organic', 'Organic']],
+    ['leads', 'Leads'], ['attendance', 'Attendance'], ['wati', 'Customer Care'], ['paysupport', 'Pay Support'], ['requests', 'Requests']],
+    // Organic left Sales to be its OWN main page (the user's call, 2026-12-02) — ADMIN_NAV 'organic'.
+    // Setter + Audit left the Sales menu (the user's call, 2026-12-02): a lead's audit opens
+    // from the Audit button on Sales → Leads (setter calls) / Appointment (coach 1:1 videos).
     // Paid Leads left the Sales menu (the user's call, 2026-12-02): it opens from Sales → Leads → "Paid leads".
   // RB Module (2026-11-19): its pages, a sidebar dropdown like Developer / Settings.
   // VSL Funnel is the only one built so far (rbmodule/RbModule.jsx).
@@ -3361,7 +3362,7 @@ const SUB_ICON = {
   'adfarmer:performance': 'mk_results', 'adfarmer:adsdata': 'mk_adsdata', 'adfarmer:creative': 'mk_creative',
   'adfarmer:ladder': 'mk_playbook', 'adfarmer:insights': 'mk_insights', 'adfarmer:abtest': 'mk_abtest',
   'adfarmer:budget': 'mk_budget', 'adfarmer:library': 'mk_utm', 'adfarmer:sheet': 'mk_sheet',
-  'adfarmer:meta': 'mk_meta', 'adfarmer:comparing': 'mk_comparing', 'adfarmer:waretarget': 'mk_waretarget', 'adfarmer:metaretarget': 'mk_metaretarget',
+  'adfarmer:meta': 'mk_meta', 'adfarmer:comparing': 'mk_comparing', 'adfarmer:waretarget': 'mk_waretarget', 'adfarmer:metaretarget': 'mk_metaretarget', 'adfarmer:retarget': 'mk_retarget',
 }
 // Shared to every parent page so its sub-tab bar can hide promoted subs (they live
 // on the sidebar now) and drop into "solo" mode when opened as a standalone page.
@@ -3434,12 +3435,20 @@ function PageAccessPicker({ value = {}, onChange }) {
 function pageGrant(pages, key) {
   if (pages[key] !== undefined) return pages[key]
   if (key === 'controls') return pages.users
+  // Organic (own main page since 2026-12-02) follows the old Sales › Organic / Sales tick until set.
+  if (key === 'organic') return pages['appointfix:organic'] !== undefined ? pages['appointfix:organic'] : pages.appointfix
   return key.endsWith(':leave') ? pages[key.replace(/:leave$/, ':profile')] : undefined
 }
 // A signed-in manager's page ticks with those follow-the-old-tick defaults filled in.
 function withPageDefaults(pages) {
   const p = { ...pages }
   if (p.controls === undefined && p.users !== undefined) p.controls = p.users
+  // Organic became its own main page (2026-12-02): until it's ticked for someone, it
+  // follows their old Sales › Organic tick, else their Sales tick — nobody loses it.
+  if (p.organic === undefined) {
+    const old = p['appointfix:organic'] !== undefined ? p['appointfix:organic'] : p.appointfix
+    if (old !== undefined) p.organic = { view: Boolean(old?.view), edit: Boolean(old?.edit) }
+  }
   return p
 }
 function parseUserPages(p) {
@@ -3483,7 +3492,6 @@ const HCW_GROUPS = [
   ] },
   { page: 'hcw:appointments', label: 'Appointments', leaves: [
     { key: 'hcw:appointments', label: 'Appointments' },
-    { key: 'hcw:appointments:all', label: 'All Appointments' },
     { key: 'hcw:appointments:mine', label: 'My Appointments' },
     { key: 'hcw:appointments:followup', label: 'My Follow Ups' },
     { key: 'hcw:appointments:converted', label: 'My Conversion' },
@@ -4901,9 +4909,16 @@ const TEFF = {
     // Total leads = theirs in the range (by assigned or registration date — the
     // Registration / Assigned toggle); Talked = of those, how many they spoke to
     // (a call note other than "not picked"). Talked is production's (2caf83d).
-    cols: ['Total leads', 'Talked', 'Total consultation', 'Efficiency'],
+    // Assigned · Efficiency · Conversion (the user's call, 2026-12-02): Total leads is
+    // called Assigned; Talked and Total consultation are not shown (Efficiency is still
+    // consultation booked ÷ assigned); Conversion = how many of those leads converted.
+    // Show up back (the user's call, 2026-12-02): of the assigned leads, how many came to
+    // their 1:1 (booked + 1:1 marked showed) — between Assigned and Efficiency.
+    cols: ['Assigned', 'Show up', 'Efficiency', 'Conversion'],
     mid: true,
-    rows: (d) => (d?.setters || []).map((r) => ({ id: r.id, name: r.name, level: r.seniority, a: Number(r.total_leads) || 0, m: Number(r.talked) || 0, b: Number(r.booked) || 0 })),
+    hideB: true,
+    conv: true,
+    rows: (d) => (d?.setters || []).map((r) => ({ id: r.id, name: r.name, level: r.seniority, a: Number(r.total_leads) || 0, m: Number(r.showed) || 0, b: Number(r.booked) || 0, c: Number(r.converted) || 0 })),
   },
   hc: {
     title: 'Health coach',
@@ -4996,9 +5011,9 @@ export function EfficiencyList({ kind = 'setter', from = '', to = '', funnel = '
   const cfg = TEFF[kind] || TEFF.setter
   const want = ids ? new Set(ids.map(String)) : null
   const rows = cfg.rows(data).filter((r) => !want || want.has(String(r.id)))
-  const tot = rows.reduce((t, r) => ({ a: t.a + r.a, m: t.m + (r.m || 0), b: t.b + r.b }), { a: 0, m: 0, b: 0 })
+  const tot = rows.reduce((t, r) => ({ a: t.a + r.a, m: t.m + (r.m || 0), b: t.b + r.b, c: t.c + (r.c || 0) }), { a: 0, m: 0, b: 0, c: 0 })
   const pctOf = (b, a) => (a ? Math.round((b / a) * 100) : null)
-  const span = 6 + (cfg.mid ? 1 : 0)
+  const span = 3 + cfg.cols.length
   if (data === null) return <div className="ss-insights-empty"><Loader inline /></div>
   return (
     <div className="set-card ss-insights-card eff-card">
@@ -5021,10 +5036,11 @@ export function EfficiencyList({ kind = 'setter', from = '', to = '', funnel = '
                   <td><span className={`eff-level eff-level--${r.level === 'senior' ? 'senior' : 'junior'}`}>{r.level === 'senior' ? 'Senior' : 'Junior'} · {goal}%</span></td>
                   <td className="ss-insights-num">{r.a.toLocaleString('en-IN')}</td>
                   {cfg.mid && <td className="ss-insights-num">{(r.m || 0).toLocaleString('en-IN')}</td>}
-                  <td className="ss-insights-num">{r.b.toLocaleString('en-IN')}</td>
-                  <td className={`ss-insights-num eff-pct eff-pct--${state}`} title={p == null ? 'No leads in these dates' : `${p}% against a ${goal}% target`}>
+                  {!cfg.hideB && <td className="ss-insights-num">{r.b.toLocaleString('en-IN')}</td>}
+                  <td className={`ss-insights-num eff-pct eff-pct--${state}`} title={p == null ? 'No leads in these dates' : `${p}% against a ${goal}% target${cfg.hideB ? ` · ${r.b.toLocaleString('en-IN')} consultation${r.b === 1 ? '' : 's'} booked` : ''}`}>
                     {p == null ? '—' : `${p}%`}
                   </td>
+                  {cfg.conv && <td className="ss-insights-num">{(r.c || 0).toLocaleString('en-IN')}</td>}
                 </tr>
               )
             })}
@@ -5036,8 +5052,9 @@ export function EfficiencyList({ kind = 'setter', from = '', to = '', funnel = '
                 <td /><td className="ss-insights-name">Total</td><td />
                 <td className="ss-insights-num">{tot.a.toLocaleString('en-IN')}</td>
                 {cfg.mid && <td className="ss-insights-num">{tot.m.toLocaleString('en-IN')}</td>}
-                <td className="ss-insights-num">{tot.b.toLocaleString('en-IN')}</td>
+                {!cfg.hideB && <td className="ss-insights-num">{tot.b.toLocaleString('en-IN')}</td>}
                 <td className="ss-insights-num">{pctOf(tot.b, tot.a) == null ? '—' : `${pctOf(tot.b, tot.a)}%`}</td>
+                {cfg.conv && <td className="ss-insights-num">{tot.c.toLocaleString('en-IN')}</td>}
               </tr>
             </tfoot>
           )}
@@ -5339,18 +5356,7 @@ function CompletedCalls() {
         </table>
       </div>
       {total > 0 && (
-        <div className="adm-pager">
-          <span className="adm-pager-info">
-            {(safePage - 1) * CC_PER_PAGE + 1}–{Math.min(safePage * CC_PER_PAGE, total)} of {total}
-          </span>
-          <div className="adm-pager-btns">
-            <button className="adm-pager-btn" disabled={safePage <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}>← Prev</button>
-            <span className="adm-pager-page">Page {safePage} / {pageCount}</span>
-            <button className="adm-pager-btn" disabled={safePage >= pageCount}
-              onClick={() => setPage((p) => Math.min(pageCount, p + 1))}>Next →</button>
-          </div>
-        </div>
+        <Pager page={safePage} pages={pageCount} onPage={setPage} info={<>{(safePage - 1) * CC_PER_PAGE + 1}–{Math.min(safePage * CC_PER_PAGE, total)} of {total}</>} />
       )}
     </div>
   )
@@ -5609,12 +5615,15 @@ const paidSheetDay = (v) => {
 // The lead's own columns, then the full Completed-Calls set (from the latest
 // call note). A lead that has never been called leaves the note columns blank.
 const AL_COLS = [
-  { k: 'date', l: 'Date' }, { k: 'name', l: 'Name' }, { k: 'phone', l: 'WhatsApp' },
+  { k: 'date', l: 'Date' }, { k: 'name', l: 'Name' },
+  // This registration's own Lead ID — a person who comes back gets a new one (the user's call, 2026-12-03).
+  { k: 'leadId', l: 'Lead ID' },
+  { k: 'phone', l: 'WhatsApp' },
   { k: 'payPhone', l: 'Pay Phone' }, // number used at checkout (can differ from WhatsApp)
   { k: 'funnel', l: 'Funnel' }, { k: 'status', l: 'Status' },
   // Sales → Paid Leads (2026-11-30): the number is on the L1 / L2 paid sheets. Columns only — no tag on the name.
   { k: 'paidSheet', l: 'Already Paid' }, { k: 'paidSheetOn', l: 'Paid Date' },
-  { k: 'batch', l: 'Batch' }, { k: 'setter', l: 'Assigned Setter' },
+  { k: 'setter', l: 'Assigned Setter' }, // Batch removed (the user's call, 2026-12-02)
   { k: 'payMode', l: 'Payment Mode' },
   { k: 'firstCall', l: 'First Call' }, { k: 'tag', l: 'Tag' }, { k: 'subTag', l: 'Sub Tag' },
   { k: 'sugar', l: 'Sugar Level' }, { k: 'age', l: 'Age' }, { k: 'gender', l: 'Gender' },
@@ -5627,12 +5636,15 @@ const AL_COLS = [
   { k: 'payPlatform', l: 'Payment Platform', hc: true },
   { k: 'convertedDate', l: 'Converted Date', hc: true },
   { k: 'recording', l: 'Recording' },
+  // Audit (the user's call, 2026-12-02): this lead's setter calls + coach 1:1 videos in a
+  // side card, the same views as Sales → Audit. Shown in every column view.
+  { k: 'audit', l: 'Audit' },
 ]
 // Everything the Leads Export card can put in the CSV, grouped for the picker.
 const AL_EXPORT_GROUPS = [
-  { id: 'lead', label: 'Lead', cols: [['date', 'Registered (this visit)'], ['firstReg', 'First Registered'], ['name', 'Name'],
+  { id: 'lead', label: 'Lead', cols: [['date', 'Registered (this visit)'], ['firstReg', 'First Registered'], ['name', 'Name'], ['leadId', 'Lead ID'],
     ['phone', 'WhatsApp'], ['payPhone', 'Pay Phone'], ['email', 'Email'], ['funnel', 'Funnel'], ['dup', 'Re-registered'],
-    ['alreadyConv', 'Already Converted'], ['batch', 'Batch']] },
+    ['alreadyConv', 'Already Converted']] },
   { id: 'pay', label: 'Payment', cols: [['status', 'Status'], ['payMode', 'Payment Mode'], ['paidAt', 'Paid At'], ['orderId', 'Order ID'],
     ['paidSheet', 'Already Paid (paid sheets)'], ['paidSheetOn', 'Paid Date (paid sheets)']] },
   { id: 'setter', label: 'Setter & call', cols: [['setter', 'Assigned Setter'], ['firstCall', 'First Call'], ['tag', 'Tag'],
@@ -5815,7 +5827,18 @@ const AL_PAY_CHIPS = [
   { value: 'free_leads', label: 'Free', title: 'Free leads' },
 ]
 // Columns view (All / Setter / HC): the lead's own columns stay in every view.
-const AL_BASE_COLS = new Set(['date', 'name', 'phone', 'payPhone', 'funnel', 'status', 'paidSheet', 'paidSheetOn', 'batch'])
+const AL_BASE_COLS = new Set(['date', 'name', 'leadId', 'phone', 'payPhone', 'funnel', 'status', 'paidSheet', 'paidSheetOn', 'audit'])
+// Sales → Leads table views (the user's call, 2026-12-02 — "like the Appointment page"):
+// the old All / Setter / HC switch became preset tabs (TablePresets.jsx) with Edit
+// columns / Save a preset / Delete preset in the Filter card. Same three views, same
+// columns; Date + Name always first.
+const AL_TABLE_COLS = AL_COLS.map((c) => ({ key: c.k, label: c.l,
+  group: c.hc ? 'Health coach' : AL_BASE_COLS.has(c.k) ? 'Lead' : 'Setter & call' }))
+const AL_TABLE_PRESETS = {
+  All: AL_COLS.map((c) => c.k),
+  Setter: AL_COLS.filter((c) => !c.hc).map((c) => c.k),
+  HC: AL_COLS.filter((c) => c.hc || AL_BASE_COLS.has(c.k)).map((c) => c.k),
+}
 const AL_RANGE_OPTS = [
   { value: 'all', label: 'All time' },
   { value: 'today', label: 'Today' },
@@ -7437,6 +7460,7 @@ function AppointLeads({ funnel = 'all', onFunnel = null, funnelOpts = [] }) {
   // Lead name opens the timeline; the setter cell opens the call form. The row
   // itself no longer does either — two different jobs shouldn't share one target.
   const [journey, setJourney] = useState(null)
+  const [auditLead, setAuditLead] = useState(null)   // Audit column → this lead's calls + 1:1 videos (side card)
   // Four dropdown filters, all applied server-side. Persisted so a refresh
   // doesn't silently drop the filter the admin is reading the table through.
   const [fAssign, setFAssign] = usePersistentState('al-assign', '')
@@ -7481,11 +7505,24 @@ function AppointLeads({ funnel = 'all', onFunnel = null, funnelOpts = [] }) {
   // The Filter card opens BELOW the row, inside the page (the user's call,
   // 2026-11-15) — no drawer, no Apply: each pick applies at once.
   const [filtersOpen, setFiltersOpen] = usePersistentState('al-filters-open', false)
+  // Phone (the user's call, 2026-12-03): the Filter card is a bottom sheet with Apply / Clear all.
+  // Its picks still narrow the list as they're made, but only Apply KEEPS them — tapping outside
+  // puts back what was set when the sheet opened. A phone never opens with the sheet up.
+  const alPhone = () => typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 760px)').matches
+  const alSnap = useRef(null)
+  useEffect(() => { if (alPhone()) setFiltersOpen(false) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   // Columns view (the user's call, 2026-11-15): All = every column, Setter = the
   // lead + setter columns, HC = the lead + health-coach columns. Not a filter.
-  const [colView, setColView] = usePersistentState('al-colview', 'all')
-  const visibleCols = AL_COLS.filter((c) => colView === 'all'
-    || (colView === 'hc' ? (c.hc || AL_BASE_COLS.has(c.k)) : !c.hc))
+  // Table views (presets) — the old All / Setter / HC pick carries over once.
+  const alTp = useTablePresets({ storageKey: 'al-table', columns: AL_TABLE_COLS, presets: AL_TABLE_PRESETS, fixed: ['date', 'name', 'leadId'] })
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('al-table.preset')) return
+      const old = psRead('al-colview', undefined)
+      if (old === 'setter' || old === 'hc') alTp.setPick(old === 'hc' ? 'HC' : 'Setter')
+    } catch { /* private window */ }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const visibleCols = alTp.shown.filter(Boolean).map((c) => ({ k: c.key, l: c.label }))
   const clearFilters = () => {
     setFAssign(''); setFDup(''); setFPay([]); setFBucket([]); setFSetter([]); setFHc([]); setFHcKinds([]); setFRange('all')
     setFFrom(''); setFTo('')
@@ -7493,6 +7530,25 @@ function AppointLeads({ funnel = 'all', onFunnel = null, funnelOpts = [] }) {
     setFProf([]); setFLoc([]); setFAppt(''); setFApptFrom(''); setFApptTo('')
     setFStage(''); setFAsgFrom(''); setFAsgTo('')
   }
+  const snapFilters = () => ({ fAssign, fDup, fPay, fBucketRaw, fSetter, fHc, fHcKinds, fRange, fFrom, fTo, fTag, fSubtag, fSugar, fAge, fGender,
+    fProf, fLoc, fAppt, fApptFrom, fApptTo, fStage, fAsgFrom, fAsgTo, funnel,
+    // the card's date pickers remember their own preset (TimeRangePicker storageKey) and re-apply it
+    // when they mount again — so a revert must put those back too
+    ls: Object.fromEntries(['al-r-appt', 'al-r-asg'].map((k) => { try { return [k, localStorage.getItem(k)] } catch { return [k, null] } })) })
+  const restoreFilters = (v) => {
+    setFAssign(v.fAssign); setFDup(v.fDup); setFPay(v.fPay); setFBucket(v.fBucketRaw); setFSetter(v.fSetter); setFHc(v.fHc); setFHcKinds(v.fHcKinds)
+    setFRange(v.fRange); setFFrom(v.fFrom); setFTo(v.fTo); setFTag(v.fTag); setFSubtag(v.fSubtag); setFSugar(v.fSugar); setFAge(v.fAge)
+    setFGender(v.fGender); setFProf(v.fProf); setFLoc(v.fLoc); setFAppt(v.fAppt); setFApptFrom(v.fApptFrom); setFApptTo(v.fApptTo)
+    setFStage(v.fStage); setFAsgFrom(v.fAsgFrom); setFAsgTo(v.fAsgTo)
+    if (onFunnel && v.funnel !== funnel) onFunnel(v.funnel)
+    Object.entries(v.ls || {}).forEach(([k, val]) => { try { if (val == null) localStorage.removeItem(k); else localStorage.setItem(k, val) } catch { /* private mode */ } })
+  }
+  const toggleFilters = () => {
+    if (!filtersOpen && alPhone()) alSnap.current = snapFilters()
+    setFiltersOpen(!filtersOpen)
+  }
+  const cancelFilters = () => { if (alSnap.current) restoreFilters(alSnap.current); alSnap.current = null; setFiltersOpen(false) }
+  const applyFilters = () => { alSnap.current = null; setFiltersOpen(false) }
   // Dropdown option lists come from the real data (scoped to funnel) so imported
   // values that differ from the app's fixed enums still appear.
   const [colOpts, setColOpts] = useState({})
@@ -7553,6 +7609,8 @@ function AppointLeads({ funnel = 'all', onFunnel = null, funnelOpts = [] }) {
   // Whole-day range — the start/end time inputs were removed from this page.
   const effFrom = fRange === 'custom' && fFrom ? fFrom : ''
   const effTo = fRange === 'custom' && fTo ? fTo : ''
+  // Funnel dropdown: only funnels with a lead registered in these dates (2026-12-02).
+  const shownFunnelOpts = useActiveFunnelOpts(funnelOpts, effFrom, effTo, { basis: 'reg', funnel, onFunnel })
   // Show the chosen range ON the button, so what's applied is readable without
   // opening the calendar.
   const dmy = (d) => (d ? d.split('-').reverse().join('-') : '')
@@ -7628,7 +7686,7 @@ function AppointLeads({ funnel = 'all', onFunnel = null, funnelOpts = [] }) {
     } catch { /* fall back to the visible page */ }
     const adCode = (c) => (c ? `AD${String(c).padStart(3, '0')}` : '')
     const cell = (r, k) => ({
-      date: fmtDate(r.registered_at), name: r.name || '', phone: wa(r.phone), payPhone: wa(r.pay_phone),
+      date: fmtDate(r.registered_at), name: r.name || '', leadId: r.lead_id ?? '', phone: wa(r.phone), payPhone: wa(r.pay_phone),
       funnel: funnelLabel(r), status: payGroup(r).txt,
       batch: r.batch_code || '', setter: r.setter_name && r.setter_live === false ? `Unassigned (was ${r.setter_name})` : (r.setter_name || 'Unassigned'),
       payMode: payMode(r) === '—' ? '' : payMode(r),
@@ -7699,8 +7757,6 @@ function AppointLeads({ funnel = 'all', onFunnel = null, funnelOpts = [] }) {
   const filtered = rows || []
   const from = total ? offset + 1 : 0
   const to = Math.min(offset + AL_PAGE, total)
-  const canPrev = offset > 0
-  const canNext = offset + AL_PAGE < total
 
   // ---- Move mode selection. Keyed by phone (the leads PK), so ticks SURVIVE
   // paging and refiltering — you can gather leads from several pages before
@@ -7770,13 +7826,13 @@ function AppointLeads({ funnel = 'all', onFunnel = null, funnelOpts = [] }) {
           ) : null}
         </td>
       )
+      case 'leadId': return <td key={k}>{r.lead_id ?? '—'}</td>
       case 'phone': return <td key={k}>{wa(r.phone)}</td>
       case 'payPhone': return <td key={k}>{r.pay_phone ? wa(r.pay_phone) : '—'}</td>
       case 'funnel': return <td key={k}>{funnelLabel(r)}</td>
       case 'status': return <td key={k}><span className={`al-pill al-pill--${payGroup(r).cls}`}>{payGroup(r).txt}</span></td>
       case 'paidSheet': return <td key={k}>{r.paid_sheet ? <span className="al-pill al-pill--payment_success" title={`On the ${r.paid_sheet_level} paid sheet`}>Already paid · {r.paid_sheet_level}</span> : '—'}</td>
       case 'paidSheetOn': return <td key={k}>{paidSheetDay(r.paid_sheet_on) || '—'}</td>
-      case 'batch': return <td key={k}>{r.batch_code || '—'}</td>
       case 'setter': return (
         <td key={k} className="al-setter">
           {r.setter_name && r.setter_live === false ? (
@@ -7809,6 +7865,15 @@ function AppointLeads({ funnel = 'all', onFunnel = null, funnelOpts = [] }) {
       case 'payPlatform': return <td key={k}>{hcPayPlatform(r) || '—'}</td>
       case 'convertedDate': return <td key={k}>{hcConvertedDate(r) || '—'}</td>
       case 'recording': return <td key={k}>{r.recording_url ? <RecPlay url={r.recording_url} /> : '—'}</td>
+      case 'audit': return (
+        <td key={k}>
+          <button type="button" className="af-edit-btn" title="Audit this lead's calls and 1:1 videos"
+            onClick={(e) => { e.stopPropagation(); setAuditLead({ phone: r.phone, name: r.name }) }}>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5M8.5 11l2 2 3.5-3.5" /></svg>
+            Audit
+          </button>
+        </td>
+      )
       default: return <td key={k}>—</td>
     }
   }
@@ -7848,11 +7913,14 @@ function AppointLeads({ funnel = 'all', onFunnel = null, funnelOpts = [] }) {
           <input type="search" className="al-search" placeholder="Search name, phone, or setter…"
             value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search leads" />
         )}
-        <SegToggle value={colView} onChange={setColView} title="Columns" options={[
-          { value: 'all', label: 'All', title: 'All columns' },
-          { value: 'setter', label: 'Setter', title: 'Lead + setter columns' },
-          { value: 'hc', label: 'HC', title: 'Lead + health coach columns' },
-        ]} />
+        {/* Row 1 (the user's call, 2026-12-02): Funnel · registered dates · Move / Import / Export ·
+            Re-registered · Paid · Filter · Paid leads. Row 2: ONLY the table views (All · Setter ·
+            HC · saved presets). Row 1 is ONE line, never wrapping on a computer — its pieces
+            shrink instead (.al-row1 in vsl-theme.css), the ✕ clear button included. */}
+        <div className="al-row1">
+        {onFunnel && funnelOpts.length > 0 && (
+          <span className="al-funnel" title="Funnel"><Dropdown value={funnel} onChange={onFunnel} options={shownFunnelOpts} /></span>
+        )}
         <span className="al-regdate" title="Registered date — when the lead came in">
         <TimeRangePicker from={effFrom} to={effTo} defaultPreset="max" storageKey="al-r-reg"
           onChange={(a, b) => { setFFrom(a || ''); setFTo(b || ''); setFRange(a || b ? 'custom' : 'all') }} />
@@ -7904,7 +7972,7 @@ function AppointLeads({ funnel = 'all', onFunnel = null, funnelOpts = [] }) {
           return (
             <>
               <button type="button" className={`al-filterbtn al-filterdd ${filtersOpen ? 'is-on' : ''}`}
-                onClick={() => setFiltersOpen((v) => !v)}
+                onClick={toggleFilters}
                 aria-expanded={filtersOpen} title={filtersOpen ? 'Hide filters' : 'Show filters'}>
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></svg>
                 Filter{active ? <span className="al-filterbtn-badge">{active}</span> : null}
@@ -7921,12 +7989,23 @@ function AppointLeads({ funnel = 'all', onFunnel = null, funnelOpts = [] }) {
         })()}
         {paidSheetEl}
         {!headSlot && countEl}
+        </div>
+        <span className="al-rowbreak" aria-hidden="true" />
+        <TablePresetTabs tp={alTp} />
       </div>
       {paidCard && <PaidLeadsCard onClose={() => setPaidCard(false)} />}
       {/* Filter card — under the row, in the page (the user's call, 2026-11-15).
           Every pick applies at once (server-side, so it narrows the whole table). */}
       {filtersOpen && (
         <div className="al-fcard" role="region" aria-label="Filters">
+          {/* First row on its own (the user's call, 2026-12-02): the table views' tools —
+              the views themselves are the tabs in the toolbar's second row. */}
+          <div className="al-fcard-top al-fcard-views">
+            <div className="al-fcard-field">
+              <span className="al-quick-lab">Table view · {alTp.currentName}</span>
+              <TablePresetTools tp={alTp} />
+            </div>
+          </div>
           <div className="al-fcard-top">
             <div className="al-fcard-field">
               <span className="al-quick-lab">Assigned to setter</span>
@@ -7939,10 +8018,6 @@ function AppointLeads({ funnel = 'all', onFunnel = null, funnelOpts = [] }) {
             </div>
           </div>
           <div className="al-fcard-grid">
-            {onFunnel && funnelOpts.length > 0 && (
-              <label className="al-fcard-field"><span className="al-quick-lab">Funnel</span>
-                <Dropdown value={funnel} onChange={onFunnel} options={funnelOpts} /></label>
-            )}
             <label className="al-fcard-field"><span className="al-quick-lab">Leads</span>
               <Dropdown value={fAssign} onChange={setFAssign} options={AL_ASSIGN_OPTS} /></label>
             {fAssign !== 'unassigned' && (
@@ -7979,8 +8054,14 @@ function AppointLeads({ funnel = 'all', onFunnel = null, funnelOpts = [] }) {
                   onChange={(a, b) => { setFApptFrom(a || ''); setFApptTo(b || '') }} /></div>
             )}
           </div>
+          {/* Phone only: the sheet's foot (CSS shows it ≤760px). */}
+          <div className="al-fcard-foot">
+            <button type="button" className="adm-btn adm-btn-primary" onClick={applyFilters}>Apply</button>
+            <button type="button" className="adm-btn adm-btn-ghost" onClick={() => { clearFilters(); if (onFunnel && funnel !== 'all') onFunnel('all') }}>Clear all</button>
+          </div>
         </div>
       )}
+      {filtersOpen && <div className="al-fcard-back" onClick={cancelFilters} aria-hidden="true" />}
       {showUpload && <LeadUploadModal onClose={() => setShowUpload(false)} />}
       {exportOpen && (
         <LeadsExportModal total={total} busy={exporting} progress={exportGot}
@@ -8048,17 +8129,16 @@ function AppointLeads({ funnel = 'all', onFunnel = null, funnelOpts = [] }) {
         </table>
       </div>
       {total > AL_PAGE && (
-        <div className="al-pager">
-          <button type="button" className="adm-btn adm-btn-ghost" disabled={!canPrev}
-            onClick={() => setOffset((o) => Math.max(0, o - AL_PAGE))}>‹ Previous</button>
-          <span className="al-pager-info">
-            Page <b>{Math.floor(offset / AL_PAGE) + 1}</b> of {Math.max(1, Math.ceil(total / AL_PAGE))}
-          </span>
-          <button type="button" className="adm-btn adm-btn-ghost" disabled={!canNext}
-            onClick={() => setOffset((o) => o + AL_PAGE)}>Next ›</button>
-        </div>
+        <Pager page={Math.floor(offset / AL_PAGE) + 1} pages={Math.max(1, Math.ceil(total / AL_PAGE))}
+          onPage={(n) => setOffset((n - 1) * AL_PAGE)}
+          info={<>{(offset + 1).toLocaleString('en-IN')}–{Math.min(offset + AL_PAGE, total).toLocaleString('en-IN')} of {total.toLocaleString('en-IN')}</>} />
       )}
       </div>
+      {auditLead && (
+        <Suspense fallback={null}>
+          <LeadAuditSide phone={auditLead.phone} name={auditLead.name} start="setter" onClose={() => setAuditLead(null)} />
+        </Suspense>
+      )}
       {journey && (
         <aside className="ete-side">
           <EteJourney key={journey.phone} lead={journey} onClose={() => setJourney(null)} />
@@ -8472,15 +8552,8 @@ function CallerPagesModal({ caller, onClose }) {
           {xferMsg && <span className="cvw-xfer-msg">{xferMsg}</span>}
         </div>
         {total > 50 && (
-          <div className="set-pager">
-            <span className="set-pager-info">{from}–{to} of {total}</span>
-            <div className="set-pager-btns">
-              <button type="button" className="adm-btn adm-btn-ghost" disabled={off === 0}
-                onClick={() => setOff(Math.max(0, off - 50))}>← Prev</button>
-              <button type="button" className="adm-btn adm-btn-ghost" disabled={to >= total}
-                onClick={() => setOff(off + 50)}>Next →</button>
-            </div>
-          </div>
+          <Pager page={Math.floor(off / 50) + 1} pages={Math.ceil(total / 50)} onPage={(n) => setOff((n - 1) * 50)}
+            info={<>{from}–{to} of {total}</>} />
         )}
       </div>
     </div>
@@ -8610,10 +8683,14 @@ const AF_TABLE_COLS = [
   { key: 'paidVia', label: 'Paid via', group: 'Consult & sale' },
   { key: 'followup', label: 'Follow-up date', group: 'Consult & sale' },
   { key: 'remarks', label: 'HC remarks', group: 'Consult & sale' },
+  // G Meet + Recording (the user's call, 2026-12-02): the coach's Meet link for the 1:1
+  // (Link button / "Not created") and the recorded video (▶ Watch → side card). MeetLink.jsx.
+  { key: 'meet', label: 'G Meet', group: 'Appointment' },
+  { key: 'recording', label: 'Recording', group: 'Appointment' },
 ]
 const AF_TABLE_PRESETS = {
-  Appointments: ['phone', 'funnel', 'apptDate', 'apptFixed', 'converted', 'status', 'setter', 'coach'],
-  Consults: ['phone', 'apptDate', 'time', 'status', 'consultDate', 'level', 'hcStatus', 'coach', 'remarks'],
+  Appointments: ['phone', 'funnel', 'apptDate', 'apptFixed', 'converted', 'status', 'setter', 'coach', 'meet', 'recording'],
+  Consults: ['phone', 'apptDate', 'time', 'status', 'consultDate', 'level', 'hcStatus', 'coach', 'meet', 'recording', 'remarks'],
   Sales: ['phone', 'funnel', 'converted', 'level', 'payMode', 'amount', 'course', 'paidVia', 'emi', 'coach'],
   'Follow-ups': ['phone', 'status', 'hcStatus', 'followup', 'remarks', 'setter', 'coach'],
   'All columns': AF_TABLE_COLS.map((c) => c.key),
@@ -8656,6 +8733,8 @@ function afCellText(key, a, { day, sm, kind, tier, dl }) {
     case 'paidVia': return afCap(h.pay_via)
     case 'followup': return h.followup_date || h.partial_followup || ''
     case 'remarks': return h.hc_remarks || ''
+    case 'meet': return a.meetUri || 'Not created'
+    case 'recording': return meetRecText(a.recStatus, a.recCount || 0)
     default: return ''
   }
 }
@@ -8995,6 +9074,7 @@ function FixedAppointments({ funnel = 'all', onFunnel = null, funnelOpts = [] })
   const [assignFor, setAssignFor] = useState(null)      // card clicked → handover modal
   const [statusFor, setStatusFor] = useState(null)      // completed 1:1 → read-only HC update
   const [consultRow, setConsultRow] = useState(null)    // Edit button → health-coach consult form
+  const [auditLead, setAuditLead] = useState(null)      // Audit button → this lead's calls + 1:1 videos (side card)
   // Card-type filters — each legend button toggles its own card kind on/off.
   const [showKindsSaved, setShowKinds] = usePersistentState('af-kinds',
     { assigned: true, converted: true, unassigned: true, followup: true })
@@ -9038,6 +9118,7 @@ function FixedAppointments({ funnel = 'all', onFunnel = null, funnelOpts = [] })
   // The Filter drawer is gone (every filter sits on the page — the user's call,
   // 2026-11-15); kept only as a plain closed flag for the hooks below.
   const [afFiltersOpen, setAfFiltersOpen] = useState(false)
+  const [afPhoneOpen, setAfPhoneOpen] = useState(false)   // phone: every filter in one bottom sheet (2026-12-03)
   // The Filter card under the row (the user's call, 2026-11-15 — same as Leads):
   // Appointment limit · Appointment date · Consultation date · Setters. Search
   // sits in the top bar; Appt Fixed is the row's date picker (2026-11-17).
@@ -9544,7 +9625,8 @@ function FixedAppointments({ funnel = 'all', onFunnel = null, funnelOpts = [] })
             return (
               <>
                 <button type="button" className={`al-filterbtn al-filterdd ${afCardOpen ? 'is-on' : ''}`}
-                  onClick={() => setAfCardOpen((v) => !v)} aria-expanded={afCardOpen} title={afCardOpen ? 'Hide filters' : 'Show filters'}>
+                  onClick={() => { if (window.matchMedia?.('(max-width: 760px)').matches) setAfPhoneOpen(true); else setAfCardOpen((v) => !v) }}
+                  aria-expanded={afCardOpen} title={afCardOpen ? 'Hide filters' : 'Show filters'}>
                   <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></svg>
                   Filter{inCard ? <span className="al-filterbtn-badge">{inCard}</span> : null}
                   <svg className="al-filterdd-caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
@@ -9559,10 +9641,45 @@ function FixedAppointments({ funnel = 'all', onFunnel = null, funnelOpts = [] })
             )
           })()}
         </div>
+        {/* Phone (the user's call, 2026-12-03): every filter in ONE bottom sheet — Funnel, Types,
+            Coaches, Setters, Date — applied only on Apply; Appointment limit, Move and Export as
+            buttons under them. The page keeps only the search box and the table views. */}
+        <PhoneFilterDrawer open={afPhoneOpen} onClose={() => setAfPhoneOpen(false)}
+          topics={[
+            ...(onFunnel && funnelOpts.length > 0 ? [{ id: 'funnel', label: 'Funnel', kind: 'radio', options: afFunnelOpts, value: funnel, defaultValue: 'all', allLabel: 'All funnels' }] : []),
+            { id: 'kinds', label: 'Types', kind: 'multi', options: AF_KINDS.map((x) => ({ value: x.k, label: x.label })), value: afKindsActive ? AF_KINDS_ALL.filter((k) => showKinds[k]) : [], defaultValue: [], allLabel: 'All types' },
+            { id: 'coach', label: 'Coaches', kind: 'multi', options: [{ value: 'none', label: 'Unassigned' }, ...coachOpts.map((c) => ({ value: String(c.id), label: c.name || `Coach #${c.id}` }))], value: afCoach, defaultValue: [], allLabel: 'All coaches' },
+            { id: 'setter', label: 'Setters', kind: 'multi', options: [{ value: 'none', label: 'Unassigned' }, ...setterOpts.map((u) => ({ value: String(u.id), label: u.name || `Setter #${u.id}` }))], value: afSetter, defaultValue: [], allLabel: 'All setters' },
+            { id: 'date', label: 'Date', kind: 'range', value: { from: afDayFrom, to: afDayTo }, defaultValue: { from: calYmd(new Date(new Date().getFullYear(), new Date().getMonth(), 1)), to: calYmd(new Date()) }, allLabel: 'All dates' },
+          ]}
+          onApply={(d) => {
+            if (onFunnel && d.funnel && d.funnel !== funnel) onFunnel(d.funnel)
+            setShowKinds(Object.fromEntries(AF_KINDS_ALL.map((k) => [k, !d.kinds.length || d.kinds.includes(k)])))
+            setAfCoach(d.coach); setAfSetter(d.setter)
+            setAfDayFrom(d.date?.from || ''); setAfDayTo(d.date?.to || '')
+          }}
+          extra={(
+            <div className="af-phone-acts">
+              <button type="button" className="afdrawer-topic" onClick={() => { setAfPhoneOpen(false); setLimitOpen(true) }}>
+                <span className="afdrawer-topic-lab">Appointment limit</span>
+                <span className="afdrawer-topic-val">{apptLimit > 0 ? `${apptLimit} per hour` : 'No limit'}</span>
+              </button>
+              <button type="button" className="afdrawer-topic" onClick={() => { setAfPhoneOpen(false); setMoveMode((m) => !m); setPicked(new Set()) }}>
+                <span className="afdrawer-topic-lab">{moveMode ? 'Cancel move' : 'Move appointments'}</span>
+                <span className="afdrawer-topic-val">Tick appointments and hand them to a coach</span>
+              </button>
+              <button type="button" className="afdrawer-topic" disabled={afExporting || !tTotal} onClick={() => { setAfPhoneOpen(false); exportAfCsv() }}>
+                <span className="afdrawer-topic-lab">Export</span>
+                <span className="afdrawer-topic-val">{tTotal ? `All ${tTotal} matching appointments to CSV` : 'Nothing to export'}</span>
+              </button>
+            </div>
+          )} />
         {/* Second row (user, 2026-11-30): the table views on their own line under the toolbar. */}
         {calView === 'table' && (
           <div className="af-views-row">
             <TablePresetTabs tp={afTp} />
+            {/* Phone: the table view's own tools (Edit columns / Save / Delete preset) stay on the page. */}
+            <div className="af-views-phonetools"><TablePresetTools tp={afTp} /></div>
             {/* Each event in the picked dates on its OWN date (2026-11-30), whenever the lead registered. */}
             {tCounts && (
               <div className="af-evcounts" aria-label="In these dates">
@@ -9652,7 +9769,7 @@ function FixedAppointments({ funnel = 'all', onFunnel = null, funnelOpts = [] })
                       </label>
                     </th>
                   )}
-                  {afTp.shown.map((c) => <th key={c.key}>{c.label}</th>)}<th>Edit</th>
+                  {afTp.shown.map((c) => <th key={c.key}>{c.label}</th>)}<th>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -9700,6 +9817,8 @@ function FixedAppointments({ funnel = 'all', onFunnel = null, funnelOpts = [] })
                             {/* A coach return date carries the lead's own result; say it's a return visit. */}
                             {a.hcFollowKind && kind !== 'followup' && <span className="af-return-note">Return visit</span>}</td>
                         )
+                        if (c.key === 'meet') return <td key="meet"><MeetLinkCell uri={a.meetUri} /></td>
+                        if (c.key === 'recording') return <td key="recording"><MeetRecordingCell row={a} /></td>
                         const t = afCellText(c.key, a, ctx)
                         if (c.key === 'remarks') return <td key="remarks" className="af-remarks" title={t || undefined}>{t || <span className="adm-dash">—</span>}</td>
                         return <td key={c.key}>{t || <span className="adm-dash">—</span>}</td>
@@ -9720,6 +9839,12 @@ function FixedAppointments({ funnel = 'all', onFunnel = null, funnelOpts = [] })
                           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" /></svg>
                           Edit
                         </button>
+                        {/* This lead's setter calls + coach 1:1 videos, as on Sales → Audit (2026-12-02). */}
+                        <button type="button" className="af-edit-btn af-audit-btn" title="Audit this lead's calls and 1:1 videos"
+                          onClick={(e) => { e.stopPropagation(); setAuditLead({ phone: a.phone, name: a.name }) }}>
+                          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5M8.5 11l2 2 3.5-3.5" /></svg>
+                          Audit
+                        </button>
                       </td>
                     </tr>
                   )
@@ -9728,18 +9853,7 @@ function FixedAppointments({ funnel = 'all', onFunnel = null, funnelOpts = [] })
             </table>
           </div>
           {tTotal > 0 && (
-            <div className="adm-pager">
-              <span className="adm-pager-info">
-                {(tSafePage - 1) * AF_PER_PAGE + 1}–{Math.min(tSafePage * AF_PER_PAGE, tTotal)} of {tTotal}
-              </span>
-              <div className="adm-pager-btns">
-                <button className="adm-pager-btn" disabled={tSafePage <= 1}
-                  onClick={() => setTPage((p) => Math.max(1, p - 1))}>← Prev</button>
-                <span className="adm-pager-page">Page {tSafePage} / {tPageCount}</span>
-                <button className="adm-pager-btn" disabled={tSafePage >= tPageCount}
-                  onClick={() => setTPage((p) => Math.min(tPageCount, p + 1))}>Next →</button>
-              </div>
-            </div>
+            <Pager page={tSafePage} pages={tPageCount} onPage={setTPage} info={<>{(tSafePage - 1) * AF_PER_PAGE + 1}–{Math.min(tSafePage * AF_PER_PAGE, tTotal)} of {tTotal}</>} />
           )}
         </div>
         {journey && (
@@ -9851,6 +9965,11 @@ function FixedAppointments({ funnel = 'all', onFunnel = null, funnelOpts = [] })
       )}
       {statusFor && (
         <HcStatusModal appt={statusFor} onClose={() => setStatusFor(null)} />
+      )}
+      {auditLead && (
+        <Suspense fallback={null}>
+          <LeadAuditSide phone={auditLead.phone} name={auditLead.name} start="hc" onClose={() => setAuditLead(null)} />
+        </Suspense>
       )}
       {consultRow && (
         <HcConsultModal row={consultRow}
@@ -10302,7 +10421,7 @@ function AppointFix() {
   }, [canApprove, sub])
   // If the active sub got hidden (promoted or not granted), fall back to the first
   // visible one so the page never lands on an empty/blocked tab.
-  const AF_TAB_IDS = ['dashboard', 'appointments', 'leads', 'attendance', 'wati', 'paysupport', 'requests', 'audit', 'organic']
+  const AF_TAB_IDS = ['dashboard', 'appointments', 'leads', 'attendance', 'wati', 'paysupport', 'requests']
   useEffect(() => {
     if (solo) return
     // A computer landing on Attendance (remembered from before) goes to the first
@@ -10433,14 +10552,14 @@ function AppointFix() {
           Sales in the left menu (desktop sidebar + phone drawer). AF_SUB_EVT tells
           the sidebar which one is open and how many requests wait. Leads keeps
           its funnel inside its own Filter panel, so its header row is empty. */}
-      <div className={`mkt-header ${['leads', 'appointments', 'wati', 'paysupport', 'requests', 'attendance', 'audit', 'organic', 'paidleads'].includes(sub) ? 'mkt-header--none'
+      <div className={`mkt-header ${['leads', 'setter', 'appointments', 'wati', 'paysupport', 'requests', 'attendance', 'audit', 'organic', 'paidleads'].includes(sub) ? 'mkt-header--none'
         : sub === 'dashboard' ? 'mkt-header--phone' : ''}`}>
         {/* Attendance & Settings aren't funnel-scoped, so the funnel filter is
             hidden there. On the Leads sub this header funnel stays on DESKTOP but
             hides on mobile (mkt-topbar--leads) — the copy inside .al-filters shows.
             The Sales Board carries its date + funnel filters on its own second
             line, beside the Level filter (see SalesDashboard's `toolbar`). */}
-        {sub !== 'attendance' && sub !== 'settings' && sub !== 'dashboard' && sub !== 'requests' && sub !== 'leads' && sub !== 'appointments' && sub !== 'paysupport' && sub !== 'audit' && sub !== 'organic' && sub !== 'paidleads' && (
+        {sub !== 'attendance' && sub !== 'settings' && sub !== 'dashboard' && sub !== 'requests' && sub !== 'leads' && sub !== 'setter' && sub !== 'appointments' && sub !== 'paysupport' && sub !== 'audit' && sub !== 'organic' && sub !== 'paidleads' && (
           <div className={`mkt-topbar ${sub === 'leads' || sub === 'appointments' || sub === 'completed' ? 'mkt-topbar--leads' : ''}`}>
             <Dropdown value={funnel} onChange={setFunnel} options={FUNNEL_OPTS} />
           </div>
@@ -10454,7 +10573,7 @@ function AppointFix() {
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></svg>
               Filter
             </button>
-            {sdFilterActive && <button type="button" className="al-clearbtn sd-mobclear" onClick={clearSdFilter}>Clear</button>}
+            {sdFilterActive && <button type="button" className="al-clearbtn sd-mobclear" onClick={clearSdFilter} aria-label="Clear filters" title="Clear filters">×</button>}
             <PhoneFilterDrawer open={sdMobileFilterOpen} onClose={() => setSdMobileFilterOpen(false)}
               topics={[
                 { id: 'date', label: 'Date', kind: 'range', value: { from: dashFrom, to: dashTo }, defaultValue: { from: sdMonthStart, to: calYmd(new Date()) }, allLabel: 'All dates' },
@@ -10519,9 +10638,6 @@ function AppointFix() {
 
       {/* Organic — the ORGANIC Google Sheet's Lead Generation + Conversion dashboard
           (organic/OrganicDashboard.jsx), loaded only when opened. */}
-      {/* Audit (2026-11-25) — setter call recordings + coach 1:1 videos (audit/AuditPage.jsx). */}
-      {sub === 'audit' && <Suspense fallback={<Loader />}><AuditPage /></Suspense>}
-      {sub === 'organic' && <Suspense fallback={<Loader />}><OrganicDashboard /></Suspense>}
       {/* Sales → Paid Leads (2026-11-30): L1 / L2 paid sheets, one row per person (paidleads/PaidLeadsPage.jsx). */}
       {sub === 'paidleads' && <Suspense fallback={<Loader />}><PaidLeadsPage /></Suspense>}
 
@@ -10751,6 +10867,8 @@ function EndToEnd() {
   const [batchFilter, setBatchFilter] = useState('')
   const [batchOpts, setBatchOpts] = useState([{ value: '', label: 'All batches' }])
   const [dateFrom, setDateFrom] = useState(''); const [dateTo, setDateTo] = useState('')
+  // Funnel dropdown: only funnels with a lead registered in these dates (2026-12-02).
+  const E2E_FUNNEL_OPTS = useActiveFunnelOpts(FUNNEL_OPTS, dateFrom, dateTo, { basis: 'reg', funnel: funnelFilter, onFunnel: setFunnelFilter })
   // Server-side paging + search — the table is thousands of leads, so only the
   // visible page is fetched and the search runs in SQL.
   const [page, setPage] = useState(1)
@@ -10790,7 +10908,7 @@ function EndToEnd() {
             </div>
             <div className="cc-filter-row">
               <div className="cc-filt">
-                <Dropdown value={funnelFilter} onChange={setFunnelFilter} options={FUNNEL_OPTS} />
+                <Dropdown value={funnelFilter} onChange={setFunnelFilter} options={E2E_FUNNEL_OPTS} />
               </div>
               <div className="cc-filt">
                 <Dropdown value={batchFilter} onChange={setBatchFilter} options={batchOpts} />
@@ -10836,18 +10954,7 @@ function EndToEnd() {
             </table>
           </div>
           {total > 0 && (
-            <div className="adm-pager">
-              <span className="adm-pager-info">
-                {(safePage - 1) * ETE_PER_PAGE + 1}–{Math.min(safePage * ETE_PER_PAGE, total)} of {total}
-              </span>
-              <div className="adm-pager-btns">
-                <button className="adm-pager-btn" disabled={safePage <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}>← Prev</button>
-                <span className="adm-pager-page">Page {safePage} / {pageCount}</span>
-                <button className="adm-pager-btn" disabled={safePage >= pageCount}
-                  onClick={() => setPage((p) => Math.min(pageCount, p + 1))}>Next →</button>
-              </div>
-            </div>
+            <Pager page={safePage} pages={pageCount} onPage={setPage} info={<>{(safePage - 1) * ETE_PER_PAGE + 1}–{Math.min(safePage * ETE_PER_PAGE, total)} of {total}</>} />
           )}
         </div>
         {sel && (
@@ -12598,18 +12705,7 @@ function HealthCoach({ selfCoach = false, sub: subProp = null, apptFrom = '', ap
           </table>
         </div>
         {total > HC_PER_PAGE && (
-          <div className="adm-pager">
-            <span className="adm-pager-info">
-              {(safePage - 1) * HC_PER_PAGE + 1}–{Math.min(safePage * HC_PER_PAGE, total)} of {total}
-            </span>
-            <div className="adm-pager-btns">
-              <button className="adm-pager-btn" disabled={safePage <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}>← Prev</button>
-              <span className="adm-pager-page">Page {safePage} / {pageCount}</span>
-              <button className="adm-pager-btn" disabled={safePage >= pageCount}
-                onClick={() => setPage((p) => Math.min(pageCount, p + 1))}>Next →</button>
-            </div>
-          </div>
+          <Pager page={safePage} pages={pageCount} onPage={setPage} info={<>{(safePage - 1) * HC_PER_PAGE + 1}–{Math.min(safePage * HC_PER_PAGE, total)} of {total}</>} />
         )}
       </div>
       </section>
@@ -13074,7 +13170,7 @@ function HcConsultModal({ row, onClose, onSaved }) {
   // Paid → the onboarding details too, every one required (the user's call, 2026-11-23;
   // they used to be asked only when an admin approved the conversion). Untouched
   // fields show their starting value (App Access No. = this number, Tag = VSL).
-  const ob = { ...onboardDefaults({ phone: row.phone, age: note?.age, profession: note?.professional, sugar: note?.sugar_level }), ...f.onboard }
+  const ob = { ...onboardDefaults({ name: row.name, phone: row.phone, age: note?.age, profession: note?.professional, sugar: note?.sugar_level }), ...f.onboard }
   if (!STUDENT_LEVEL[ob.studentType]) ob.studentType = STUDENT_LEVEL[levelShort(f.level)] ? levelShort(f.level) : ''
   ob.tag = 'VSL'
   // One choice each since 2026-11-27 — an empty saved value takes it.
@@ -13086,6 +13182,7 @@ function HcConsultModal({ row, onClose, onSaved }) {
   const setOb = (k) => (v) => setF((s) => ({ ...s, ...(k === 'studentType' ? { level: STUDENT_LEVEL[v] || '' } : {}), onboard: { ...s.onboard, [k]: v } }))
   // (an approved sale saved before this rule may not have them — not required there)
   // Every paid-consult field is required (the user's call, 2026-11-27): HC remarks too.
+  const obErrs = isPaid && !locked ? onboardErrors(ob, false) : {}   // typed values that break a rule, per box
   const obProblem = isPaid && !locked ? (onboardProblem(ob, true)
     || (!String(f.hcRemarks || '').trim() ? { k: 'hcRemarks', msg: 'HC remarks is required' } : null)) : null
 
@@ -13333,7 +13430,7 @@ function HcConsultModal({ row, onClose, onSaved }) {
               {isPaid && (<>
                 <h4 className="hcm-sec-title hcm-field--wide hcm-ob-title">Onboarding details <span>all required</span></h4>
                 {ONBOARD_FIELDS.map((fd) => (
-                  <div key={fd.k} className={`hcm-field${fd.wide ? ' hcm-field--wide' : ''}${obProblem?.k === fd.k && String(ob[fd.k] ?? '').trim() ? ' has-err' : ''}`}>
+                  <div key={fd.k} className={`hcm-field${fd.wide ? ' hcm-field--wide' : ''}${obErrs[fd.k] && String(ob[fd.k] ?? '').trim() ? ' has-err' : ''}`}>
                     <label>{fd.label}</label>
                     {fd.options ? (
                       <Dropdown up value={ob[fd.k]} onChange={setOb(fd.k)}
@@ -13342,9 +13439,11 @@ function HcConsultModal({ row, onClose, onSaved }) {
                       <textarea className="hcm-input" rows={2} value={ob[fd.k]} onChange={(e) => setOb(fd.k)(e.target.value)} />
                     ) : (
                       <input className="hcm-input" type={fd.type === 'email' ? 'email' : 'text'}
-                        inputMode={fd.type === 'tel' || fd.type === 'number' ? 'numeric' : undefined}
-                        value={ob[fd.k]} onChange={(e) => setOb(fd.k)(fd.type === 'tel' || fd.type === 'number' ? e.target.value.replace(/[^\d+ ]/g, '') : e.target.value)} />
+                        inputMode={fd.type === 'tel' || fd.type === 'number' ? 'numeric' : fd.type === 'email' ? 'email' : undefined}
+                        value={ob[fd.k]} onChange={(e) => setOb(fd.k)(typedOnboard(fd.k, e.target.value))} />
                     )}
+                    {/* a typed value that breaks the rule says so under its own box (2026-12-02) */}
+                    {String(ob[fd.k] ?? '').trim() && obErrs[fd.k] && <small className="cob-err">{obErrs[fd.k]}</small>}
                   </div>
                 ))}
               </>)}
@@ -13932,8 +14031,9 @@ const HCW_NAV = [
 // The Appointments page's six tabs. In the coach console each one is its own
 // sidebar item (in place of the single "Appointments" item) and the page's tab row
 // is hidden; the ids match the All Controls ticks (`hcw:appointments:<id>`).
+// All Appointments (the 1:1 grab board) is no longer a coach page (the user's call,
+// 2026-12-02) — coaches get their 1:1s from the HC Lead Assign Agent / hand-over.
 const HC_APPT_TABS = [
-  { id: 'all', label: 'All Appointments', ico: <path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-1V1h-2z" /> },
   // The coach's own grabbed 1:1s + follow-ups (All / Fresh / Follow up) — back on the user's call, 2026-11-16,
   // with My Follow Ups (new: the coach's follow-up consults on their own page), My Conversion,
   // Not Converted by Me and My Refund.
@@ -14104,7 +14204,7 @@ function HcOverall({ from: extFrom = null, to: extTo = null, headerExtra = null,
 // `tab` / `onTab` let the console's sidebar drive which tab is open; with
 // `hideTabs` the page's own tab row (and its phone ⋯ menu) is not drawn.
 function HcAppointmentsHub({ onMessage = null, canSeeTab = () => true, tab: tabProp, onTab, hideTabs = false }) {
-  const [ownTab, setOwnTab] = usePersistentState('hcw-appt-tab', 'all')
+  const [ownTab, setOwnTab] = usePersistentState('hcw-appt-tab', 'mine')
   const tab = tabProp ?? ownTab
   const setTab = onTab || setOwnTab
   const [tabsOpen, setTabsOpen] = useState(false)   // phone: the ⋯ menu of tabs
@@ -14302,16 +14402,8 @@ function HcAllAppointments() {
         </table>
       </div>
       {rows !== null && list.length > PER_PAGE && (
-        <div className="hcaa-pager">
-          <button type="button" className="hcaa-pgbtn" disabled={curPage <= 1} onClick={() => setPage(1)} aria-label="First page">«</button>
-          <button type="button" className="hcaa-pgbtn" disabled={curPage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>‹ Prev</button>
-          <span className="hcaa-pginfo">
-            Page <b>{curPage}</b> of <b>{totalPages}</b>
-            <em>{(curPage - 1) * PER_PAGE + 1}–{Math.min(curPage * PER_PAGE, list.length)} of {list.length}</em>
-          </span>
-          <button type="button" className="hcaa-pgbtn" disabled={curPage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>Next ›</button>
-          <button type="button" className="hcaa-pgbtn" disabled={curPage >= totalPages} onClick={() => setPage(totalPages)} aria-label="Last page">»</button>
-        </div>
+        <Pager page={curPage} pages={totalPages} onPage={setPage}
+          info={<>{(curPage - 1) * PER_PAGE + 1}–{Math.min(curPage * PER_PAGE, list.length)} of {list.length}</>} />
       )}
     </div>
   )
@@ -14605,7 +14697,7 @@ function HealthCoachWorkspace({ onSignOut, name }) {
   }
   // Sidebar: the single "Appointments" item is replaced by its tabs, each its own
   // item (`appt:<tab>`). Picking one opens the Appointments page on that tab.
-  const [apptTab, setApptTab] = usePersistentState('hcw-appt-tab', 'all')
+  const [apptTab, setApptTab] = usePersistentState('hcw-appt-tab', 'mine')
   // My Appointments, My Conversion, Not Converted by Me and My Refund were removed 2026-11-15
   // and brought back 2026-11-16 (the user's calls), with a new My Follow Ups.
   const apptItems = HC_APPT_TABS.filter((t) => canSeeHubTab(t.id)).map((t) => ({ ...t, id: `appt:${t.id}` }))
@@ -15386,8 +15478,15 @@ export function LeadsModal({ title, subtitle, metricLabel = '', filterChips = nu
     const max = rows.reduce((m, r) => Math.max(m, r.n), 1)
     return { rows, max }
   }, [filtered, barDim.key])
+  // A side card that slides in from the right, not a floating card in the middle
+  // (the user's call, 2026-12-02) — `alm-side` in vsl-theme.css; Esc closes it too.
+  useEffect(() => {
+    const k = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [onClose])
   return createPortal((
-    <div className="adm-overlay" onClick={onClose}>
+    <div className="adm-overlay alm-side" onClick={onClose}>
       <div className="alm-wrap" onClick={(e) => e.stopPropagation()}>
         {/* Leads card (left) */}
         <div className="alm">
@@ -15818,6 +15917,7 @@ const AdFarmer = memo(function AdFarmer({ active = true }) {
       {afTab === 'meta' && <MetaCampaigns />}
       {afTab === 'waretarget' && <Suspense fallback={<Loader />}><AfWaRetargetPage /></Suspense>}
       {afTab === 'metaretarget' && <Suspense fallback={<Loader />}><AfMetaRetargetPage funnelLabel={(r) => funnelInfo(r.landing_page_url, r.funnel).label} /></Suspense>}
+      {afTab === 'retarget' && <Suspense fallback={<Loader />}><AfInactiveLeadsPage /></Suspense>}
       {afTab === 'comparing' && (
         <section className="adm-panel adm-panel--bare">
           <FilterBar hideFunnel onChange={onCmpFilter} />
@@ -16538,14 +16638,7 @@ function ListPager({ page, setPage, total }) {
   const pages = Math.max(1, Math.ceil(total / LIST_PAGE))
   const p = Math.min(page, pages)
   return (
-    <div className="adm-pager">
-      <span className="adm-pager-info">{((p - 1) * LIST_PAGE + 1).toLocaleString('en-IN')}–{Math.min(p * LIST_PAGE, total).toLocaleString('en-IN')} of {total.toLocaleString('en-IN')}</span>
-      <div className="adm-pager-btns">
-        <button type="button" className="adm-pager-btn" disabled={p <= 1} onClick={() => setPage(Math.max(1, p - 1))}>← Prev</button>
-        <span className="adm-pager-page">Page {p} / {pages}</span>
-        <button type="button" className="adm-pager-btn" disabled={p >= pages} onClick={() => setPage(Math.min(pages, p + 1))}>Next →</button>
-      </div>
-    </div>
+    <Pager page={p} pages={pages} onPage={setPage} info={<>{((p - 1) * LIST_PAGE + 1).toLocaleString('en-IN')}–{Math.min(p * LIST_PAGE, total).toLocaleString('en-IN')} of {total.toLocaleString('en-IN')}</>} />
   )
 }
 
@@ -18250,6 +18343,21 @@ function SetterDashboard({ data, onOpen, onGo }) {
     limit: 200, offset, ...(dFrom || dTo ? { range: 'custom', from: dFrom, to: dTo } : {}) }), [openCard, dFrom, dTo])
   const [dSeeded, setDSeeded] = useState(false) // the picker has reported its first range
   const [dCounts, setDCounts] = useState(null) // bucket id → total for the picked days
+  // Efficiency card = this setter's row of Caller insights → Efficiency (the user's call,
+  // 2026-12-03): consultations booked ÷ leads assigned, leads by registration date in the
+  // picked days (moved leads count for each setter who had them) — the SAME % the admin sees.
+  const [eff, setEff] = useState(null) // { total_leads, booked, seniority } | null
+  useEffect(() => {
+    if (!dSeeded) return undefined
+    let dead = false
+    setEff(null)
+    const load = () => adminApi.teamEfficiency({ from: dFrom, to: dTo })
+      .then((d) => { if (!dead) setEff((d?.setters || [])[0] || { total_leads: 0, booked: 0 }) })
+      .catch(() => {})
+    load()
+    const t = setInterval(load, 60 * 1000)
+    return () => { dead = true; clearInterval(t) }
+  }, [dFrom, dTo, dSeeded])
   useEffect(() => {
     setDCounts(null) // never show the last range's numbers under the new one
     if (!dFrom && !dTo) return undefined // Maximum → the unfiltered totals below
@@ -18410,15 +18518,15 @@ function SetterDashboard({ data, onOpen, onGo }) {
           )
           const [cAssigned, cUntouched, cCallBack, cNotPicked, cNotBooked, cBooked] = cards.map(card)
           const cShowUp = card({ id: 'showed', title: 'Show Up', bucket: showed, theme: 'green', icon: ICON.userCheck, hint: 'Booked leads who attended the 1:1 with the health coach' })
-          // Efficiency (2026-12-02; replaced Response 6–9): Show Up ÷ Assigned for the
-          // picked dates — the same two numbers as those cards.
-          const a = assigned.total, sh = showed.total, ok = a != null && sh != null
+          // Efficiency (2026-12-02; replaced Response 6–9) = the admin's Caller insights →
+          // Efficiency % for this setter (2026-12-03): consultations booked ÷ leads assigned.
+          const a = eff ? Number(eff.total_leads) || 0 : null, bk = eff ? Number(eff.booked) || 0 : null
           const cEff = (
-            <div className="sdc sdc--night sdc--resp" key="eff" title="Show Up ÷ Assigned for the picked dates: how many of your assigned leads came to the 1:1">
+            <div className="sdc sdc--night sdc--resp" key="eff" title="Consultations booked ÷ leads assigned to you (registered in the picked dates) — the same Efficiency your admin sees">
               <span className="sdc-icon">{ICON.gauge}</span>
               <div className="sdc-title">Efficiency</div>
-              <div className="sdc-num">{!ok || !a ? '—' : `${Math.round((sh / a) * 100)}%`}</div>
-              <div className="sdc-sub">{ok ? `${sh} show up / ${a} assigned` : ' '}</div>
+              <div className="sdc-num">{a == null || !a ? '—' : `${Math.round((bk / a) * 100)}%`}</div>
+              <div className="sdc-sub">{a == null ? ' ' : `${bk} booked / ${a} assigned`}</div>
             </div>
           )
           const cResp = (
@@ -18755,9 +18863,21 @@ function ConvertedLeadsApproval() {
     { label: 'Kit Status', k: 'kitStatus' },
     { label: 'Notes', get: (r) => r.hc_data?.hc_remarks || '', area: true },
   ].map((c) => ({ ...c, get: c.get || ((r) => ob(r)[c.k] || '') }))
+  // SMS Status (the user's call, 2026-12-02): is the lead in the SMS application? r.sms comes
+  // from the sms-sync copy (sms_students); null = not there yet, undefined = no SMS data at all.
+  const smsText = (r) => (r.sms === undefined ? '' : r.sms
+    ? `In SMS${r.sms.batch ? ` · ${r.sms.batch}` : ''}${r.sms.frozen ? ' · Frozen' : ''}${r.sms.refund ? ' · Refund' : ''}` : 'Not in SMS')
+  const smsCell = (r) => (r.sms === undefined ? <td>—</td> : (
+    <td className="cvl-sms-td" title={r.sms?.at ? `SMS checked ${fmtDateTime(r.sms.at)}` : undefined}>
+      {r.sms
+        ? <><span className="cvl-sms is-in">In SMS</span>
+            {(r.sms.batch || r.sms.frozen || r.sms.refund) && <small className="cvl-sub cvl-sms-sub">{[r.sms.batch, r.sms.frozen && 'Frozen', r.sms.refund && 'Refund'].filter(Boolean).join(' · ')}</small>}</>
+        : <span className="cvl-sms">Not in SMS</span>}
+    </td>
+  ))
   const EXPORT_COLS = [
     ...FMT.map((c) => [c.label, c.get]),
-    ['Setter', (r) => r.setter_name || ''], ['Payment plan', paySource],
+    ['Setter', (r) => r.setter_name || ''], ['SMS Status', smsText], ['Payment plan', paySource],
     ['Approved by', (r) => r.hc_data?.conv_approved_by || ''], ['Approved at', (r) => (r.hc_data?.conv_approved_at ? fmtDateTime(r.hc_data.conv_approved_at) : '')],
   ]
   const exportCsv = () => {
@@ -18845,13 +18965,13 @@ function ConvertedLeadsApproval() {
             <thead><tr>
               {selMode && <th className="cvl-ck" />}
               {wide
-                ? <>{FMT.map((c) => <th key={c.label}>{c.label}</th>)}<th>Setter</th></>
-                : <><th>Lead</th><th>Phone</th><th>Coach</th><th>Setter</th><th>Paid</th><th>Payment date</th></>}
+                ? <>{FMT.map((c) => <th key={c.label}>{c.label}</th>)}<th>Setter</th><th>SMS Status</th></>
+                : <><th>Lead</th><th>Phone</th><th>Coach</th><th>Setter</th><th>SMS Status</th><th>Paid</th><th>Payment date</th></>}
               <th>Status</th>
             </tr></thead>
             <tbody>
-              {data === null ? <tr><td colSpan={wide ? FMT.length + 3 : 8} className="chq-empty"><Loader inline /></td></tr>
-                : shown.length === 0 ? <tr><td colSpan={wide ? FMT.length + 3 : 8} className="chq-empty">{filter === 'pending' ? 'No conversions waiting for approval.' : 'Nothing here.'}</td></tr>
+              {data === null ? <tr><td colSpan={wide ? FMT.length + 4 : 9} className="chq-empty"><Loader inline /></td></tr>
+                : shown.length === 0 ? <tr><td colSpan={wide ? FMT.length + 4 : 9} className="chq-empty">{filter === 'pending' ? 'No conversions waiting for approval.' : 'Nothing here.'}</td></tr>
                   : shown.map((r) => {
                     const kind = waitKind(r)
                     const pend = Boolean(kind)                 // anything waiting (sale / payment / refund)
@@ -18880,6 +19000,7 @@ function ConvertedLeadsApproval() {
                               )
                             })}
                             <td>{r.setter_name || '—'}</td>
+                            {smsCell(r)}
                           </>
                         ) : (
                           <>
@@ -18887,6 +19008,7 @@ function ConvertedLeadsApproval() {
                           <td className="adm-mono">{r.phone}</td>
                           <td>{r.coach_name || '—'}</td>
                           <td>{r.setter_name || '—'}</td>
+                          {smsCell(r)}
                           <td>{money(hd(r).paid_amount)}{hd(r).payment_mode ? <small className="cvl-sub"> · {hd(r).payment_mode}</small> : null}</td>
                           <td>{hd(r).payment_date || '—'}</td>
                           </>
@@ -18966,7 +19088,7 @@ function ConvertedLeadsApproval() {
               <>
                 <h4>Onboarding details</h4>
                 <dl className="cvl-dl">
-                  {ONBOARD_FIELDS.map((fd) => <Fragment key={fd.k}><dt>{fd.label}</dt><dd>{ob(open)[fd.k] || '—'}</dd></Fragment>)}
+                  {ONBOARD_FIELDS.map((fd) => <Fragment key={fd.k}><dt>{fd.label}</dt><dd>{ob(open)[fd.k] || (fd.k === 'name' ? open.lead_name : '') || '—'}</dd></Fragment>)}
                 </dl>
               </>
             )}
@@ -20448,27 +20570,9 @@ function SetterWorkspace({ onSignOut }) {
           </div>
           {/* Server-side pager — only when the bucket exceeds one page. */}
           {pageTotal > SET_PAGE_SIZE && (
-            <div className="set-pager">
-              <span className="set-pager-info">
-                {pageFrom}–{pageTo} of {pageTotal}
-              </span>
-              <div className="set-pager-btns">
-                <button type="button" className="adm-btn adm-btn-ghost"
-                  disabled={loading || pageOffset === 0}
-                  onClick={() => (isBatchArchive
-                    ? openBatch(batchSel, Math.max(0, pageOffset - SET_PAGE_SIZE))
-                    : goPage(pageOffset - SET_PAGE_SIZE))}>
-                  ← Prev
-                </button>
-                <button type="button" className="adm-btn adm-btn-ghost"
-                  disabled={loading || pageTo >= pageTotal}
-                  onClick={() => (isBatchArchive
-                    ? openBatch(batchSel, pageOffset + SET_PAGE_SIZE)
-                    : goPage(pageOffset + SET_PAGE_SIZE))}>
-                  Next →
-                </button>
-              </div>
-            </div>
+            <Pager page={Math.floor(pageOffset / SET_PAGE_SIZE) + 1} pages={Math.ceil(pageTotal / SET_PAGE_SIZE)} busy={loading}
+              onPage={(n) => (isBatchArchive ? openBatch(batchSel, (n - 1) * SET_PAGE_SIZE) : goPage((n - 1) * SET_PAGE_SIZE))}
+              info={<>{pageFrom}–{pageTo} of {pageTotal}</>} />
           )}
         </div>
         )}
@@ -21743,7 +21847,8 @@ function SettingsPage({ management = true, users = false, controls = false, form
           ))}
         </div>
       )}
-      {cur === 'management' && <GoalsBatches />}
+      {/* Management is left EMPTY (the user's call, 2026-12-02) — its Set Targets + Senior / Junior
+          setter / coach cards (GoalsBatches) are no longer shown here. */}
       {cur === 'users' && <AllUsers />}
       {cur === 'controls' && <AccessControls role={role} />}
       {cur === 'forms' && <LeadFormsPage builtins={leadFormBuiltins()} canEdit={role === 'admin'} />}
@@ -22663,7 +22768,6 @@ function SetterAgentDetail({ on, onFlip, changedAt, changedBy, switchErr, onBack
         <button type="button" className="adm-btn adm-btn-ghost adm-btn-sm" onClick={onBack}>← Agents</button>
         <div className="agt-head-title">
           <h1 className="adm-h1">Setter Lead Logic Agent</h1>
-          <p className="adm-sub">Shares new leads among the setters, in turns. Pick the setters and their payment states below, save, then switch it ON.</p>
         </div>
         <button type="button" className="adm-btn adm-btn-primary" onClick={() => setHow(true)}>How this agent works</button>
       </div>
@@ -23051,7 +23155,8 @@ function PaidLeadsCard({ onClose }) {
     document.body,
   )
 }
-const AuditPage = lazy(() => import('./audit/AuditPage.jsx'))
+// One lead's audit (Audit button on Sales → Leads / Appointment rows, 2026-12-02) — same file, loaded on first click.
+const LeadAuditSide = lazy(() => import('./audit/AuditPage.jsx').then((m) => ({ default: m.LeadAuditSide })))
 const RbModule = lazy(() => import('./rbmodule/RbModule.jsx'))
 // Ad Farmer rebuild phase 3 — native pages (afnative/)
 const AfSheetPage = lazy(() => import('./afnative/SheetPage.jsx'))
@@ -23067,6 +23172,7 @@ const AfUtmPage = lazy(() => import('./afnative/UtmPage.jsx'))
 const AfBoardPage = lazy(() => import('./afnative/BoardPage.jsx'))
 const AfWaRetargetPage = lazy(() => import('./afnative/WhatsAppRetargetingPage.jsx'))
 const AfMetaRetargetPage = lazy(() => import('./afnative/MetaRetargetingPage.jsx'))
+const AfInactiveLeadsPage = lazy(() => import('./afnative/InactiveLeadsPage.jsx'))
 const AfTickerBar = lazy(() => import('./afnative/TickerBar.jsx'))
 const AfAskBubble = lazy(() => import('./afnative/AskBubbleNative.jsx'))
 
@@ -23077,6 +23183,9 @@ const OperationsPage = lazy(() => import('./tmpages/OperationsPage.jsx'))
 
 const ADMIN_NAV = [
   { id: 'appointfix', label: 'Sales' },
+  // Organic — the ORGANIC sheet's Lead Generation + Conversion dashboard — its own main
+  // page after Sales (the user's call, 2026-12-02; was Sales → Organic).
+  { id: 'organic', label: 'Organic', keywords: ['ORGANIC sheet', 'Lead Generation'] },
   { id: 'adfarmer', label: 'Marketing' },
   // RB Module (the user's call, 2026-11-19) — its own main page after Marketing,
   // a dropdown of its pages (PAGE_SUBS.rbmodule). Demo data for now.
@@ -23154,6 +23263,7 @@ export default function Admin() {
   useEffect(() => enableSearchClear(document), [])
   const [mnavExp, setMnavExp] = useState({})
   const [mMoreOpen, setMMoreOpen] = useState(false)   // phone bottom bar's More sheet
+  const [, setMhPinTick] = useState(0)   // re-draw the phone bar after its 3 pages change (PhoneBarSheet)
   /* Which sub-page was last picked for each page, so the drawer can show it (the pages keep their own state;
      this is the menu's memory of what it opened). */
   const [mnavSub, setMnavSub] = useState(() => { try { return JSON.parse(localStorage.getItem('mnav.sub') || '{}') || {} } catch { return {} } })
@@ -23808,9 +23918,13 @@ export default function Admin() {
             A page with MH_MORE keeps only its main pages on the bar + a More button that
             opens the rest as a bottom sheet. */}
         {mActive && mActiveSubs.length > 0 && (() => {
+          // 3 pages of the user's choice + More (the user's call, 2026-12-03) once a page has more
+          // than 4 sub-pages; 4 or fewer all fit on the bar. MH_MORE only seeds the first choice.
           const moreSet = MH_MORE[mActive.id]
-          const barSubs = moreSet ? mActiveSubs.filter((x) => x.kind !== 'promo' && !moreSet.has(x.sid)) : mActiveSubs
-          const sheetSubs = moreSet ? mActiveSubs.filter((x) => !barSubs.includes(x)) : []
+          const usePins = mActiveSubs.length > PIN_COUNT + 1
+          const seed = moreSet ? mActiveSubs.filter((x) => x.kind !== 'promo' && !moreSet.has(x.sid)) : mActiveSubs
+          const barSubs = usePins ? pickPins(mActive.id, mActiveSubs, seed) : mActiveSubs
+          const sheetSubs = usePins ? mActiveSubs.filter((x) => !barSubs.includes(x)) : []
           const curMore = sheetSubs.find((x) => mSubOn(mActive, x, mActiveSubs))
           const subIco = (x) => SUB_ICON[`${mActive.id}:${x.sid}`] || DROP_SUB_ICON[x.sid] || mActive.ico || mActive.id
           return (
@@ -23837,31 +23951,12 @@ export default function Admin() {
                   </button>
                 )}
               </nav>
-              {mMoreOpen && sheetSubs.length > 0 && createPortal((
-                <>
-                  <div className="mh-sheet-back" onClick={() => setMMoreOpen(false)} />
-                  <div className="mh-sheet" role="dialog" aria-modal="true" aria-label={`More ${mActive.label} pages`}
-                    onKeyDown={(e) => { if (e.key === 'Escape') setMMoreOpen(false) }}>
-                    <div className="mh-sheet-head">
-                      <b>More pages</b>
-                      <button type="button" className="mh-sheet-close" onClick={() => setMMoreOpen(false)}>Close</button>
-                    </div>
-                    <div className="mh-sheet-list">
-                      {sheetSubs.map((x) => {
-                        const on = mSubOn(mActive, x, mActiveSubs)
-                        return (
-                          <button key={`${x.kind}:${x.sid}`} type="button" className={`mh-sheet-opt${on ? ' is-on' : ''}`} aria-current={on ? 'page' : undefined}
-                            onClick={() => { setMMoreOpen(false); mOpenSub(mActive, x) }}>
-                            <span className="mh-sheet-ico"><NavIcon name={subIco(x)} /></span>
-                            <span className="mh-sheet-lab">{x.slabel}</span>
-                            {on && <span className="mh-sheet-dot" aria-hidden="true" />}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                </>
-              ), document.body)}
+              {mMoreOpen && sheetSubs.length > 0 && (
+                <PhoneBarSheet label={mActive.label} pinned={barSubs} others={sheetSubs}
+                  isOn={(x) => mSubOn(mActive, x, mActiveSubs)} icon={(x) => <NavIcon name={subIco(x)} />}
+                  onOpen={(x) => mOpenSub(mActive, x)} onClose={() => setMMoreOpen(false)}
+                  onPinsChange={(keys) => { savePins(mActive.id, keys); setMhPinTick((n) => n + 1) }} />
+              )}
             </>
           )
         })()}
@@ -23875,6 +23970,7 @@ export default function Admin() {
           <div style={{ display: tab === 'adfarmer' ? 'contents' : 'none' }}><AdFarmer active={tab === 'adfarmer'} /></div>
         )}
         {tab === 'agent' && canPage('agent') && <AgentPage />}
+        {tab === 'organic' && canPage('organic') && <Suspense fallback={<Loader />}><OrganicDashboard /></Suspense>}
         {tab === 'accounts' && canPage('accounts') && <Suspense fallback={<Loader />}><AccountsPage /></Suspense>}
         {tab === 'operations' && canPage('operations') && <Suspense fallback={<Loader />}><OperationsPage view={opsSub} onView={setOpsSub} /></Suspense>}
         {/* RB Module → VSL Funnel (rbmodule/RbModule.jsx), loaded only when opened. */}

@@ -548,6 +548,27 @@ export function auditAdfarmer(req, res, next) {
   return next()
 }
 
+// ---------- keeping only recent history ----------
+
+// The user's call (2026-12-02): keep 7 days of audit history; older rows are deleted
+// automatically by the 'audit-retention' job (index.js — live server only). Deleted in
+// chunks of 5,000 (oldest first) so the first run over a big backlog never holds a long
+// lock on the table the whole admin writes to.
+export const AUDIT_KEEP_DAYS = 7
+export async function pruneAuditLogs(days = AUDIT_KEEP_DAYS) {
+  await ensureAuditSchema()
+  let deleted = 0
+  for (;;) {
+    const { rowCount } = await query(
+      `DELETE FROM audit_logs WHERE id IN (
+         SELECT id FROM audit_logs WHERE created_at < now() - make_interval(days => $1)
+          ORDER BY created_at LIMIT 5000)`, [days])
+    deleted += rowCount
+    if (rowCount < 5000) break
+  }
+  return { note: deleted ? `Deleted ${deleted.toLocaleString('en-IN')} entries older than ${days} days` : `Nothing older than ${days} days`, counts: { deleted } }
+}
+
 /** An automatic job did something (the scheduler, an importer) — recorded as "System". */
 export function auditSystem(action, module, description, category = 'system') {
   audit({ userName: 'System', userRole: 'system', action, category, module, description })

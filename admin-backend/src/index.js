@@ -25,7 +25,7 @@ import { callerEventsHandler } from './lib/realtime.js'
 import { telephonyWebhook } from './lib/telephony/webhook.js'
 import { tataCallsTick } from './lib/telephony/tata-calls.js'
 import { createAdfarmerApp } from './adfarmer/app.js'
-import { ensureAuditSchema, auditAdfarmer, auditSystem } from './lib/audit.js'
+import { ensureAuditSchema, auditAdfarmer, auditSystem, pruneAuditLogs, AUDIT_KEEP_DAYS } from './lib/audit.js'
 import { getSetterAgent } from './lib/setter-agent.js'
 import { hcAgentTick } from './lib/hc-agent.js'
 import { createNadiRouter } from './routes/nadi.js'
@@ -302,6 +302,11 @@ const server = app.listen(config.port, () => {
   defineJob({ id: 'media-retention', name: 'Media clean-up (S3)', everyMs: 24 * 60 * MIN, firstDelayMs: 10 * MIN,
     enabled: mediaRetentionOn(), offReason: s3Enabled() ? 'Switched off — deleting is permanent, so it runs only where ENABLE_MEDIA_RETENTION=true is set.' : 'No S3 bucket is configured — nothing is cleaned up here.',
     description: `Deletes attendance selfies older than ${CHECKIN_PHOTO_DAYS} days and call recordings older than ${RECORDING_DAYS} days, and keeps chat / Query files and selfies in S3 only (drops their old database copies).` })
+  // Audit Logs keep 7 days (the user's call, 2026-12-02) — live server only: a dev
+  // Mac on the live DB must never delete the live history.
+  defineJob({ id: 'audit-retention', name: 'Audit log clean-up', everyMs: 60 * MIN, firstDelayMs: 5 * MIN,
+    enabled: autoAssignOn, offReason: oneServer('ENABLE_AUTO_ASSIGN'),
+    description: `Deletes Audit Logs entries older than ${AUDIT_KEEP_DAYS} days, every hour — so the Audit Logs page and the Attendance day activity show the last ${AUDIT_KEEP_DAYS} days only.` })
   defineJob({ id: 'tata-calls', name: 'Tata call log', everyMs: 10 * MIN, firstDelayMs: MIN,
     enabled: autoAssignOn, offReason: oneServer('ENABLE_AUTO_ASSIGN'),
     description: 'Keeps the Tata call log behind the Sales Board’s Call talk time cards complete: every call already arrives the moment it ends (Tata’s webhook); this pulls Tata’s call records for the last 3 hours (and the last 31 days once), links calls to setters by their Tata IDs in All Users, and re-reads stored calls when the reading rules change.' })
@@ -544,6 +549,12 @@ if (smsConfigured() && process.env.ENABLE_SMS_SYNC !== 'false' && (process.env.E
 if (process.env.ENABLE_AUTO_ASSIGN === 'true') {
   const runTata = tracked('tata-calls', tataCallsTick)
   setTimeout(() => { runTata(); setInterval(runTata, 10 * 60 * 1000) }, 60 * 1000)
+}
+
+// Audit Logs: drop entries older than 7 days, hourly (the 'audit-retention' job above).
+if (process.env.ENABLE_AUTO_ASSIGN === 'true') {
+  const runAuditPrune = tracked('audit-retention', () => pruneAuditLogs())
+  setTimeout(() => { runAuditPrune(); setInterval(runAuditPrune, 60 * 60 * 1000).unref() }, 5 * 60 * 1000).unref()
 }
 
 // Auto-assign scheduler — every 5 minutes, round-robin any NEW unassigned leads

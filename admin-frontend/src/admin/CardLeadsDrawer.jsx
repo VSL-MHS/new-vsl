@@ -21,6 +21,7 @@ import { adminApi } from './adminApi.js'
 import Loader from './Loader.jsx'
 import Select from './Select.jsx'
 import { MoveLeadsModal, RepeatTag } from './Admin.jsx'
+import Pager from './Pager.jsx'
 
 const PAGE = 200
 const fmtDT = (v) => {
@@ -37,7 +38,8 @@ const APPT = { rescheduled: 'Rescheduled', no_show: 'Not showed up', showed: 'Sh
 const statusOf = (r) => APPT[r.appt_label] || OUTCOME[r.last_note_outcome] || (r.last_note_at ? r.last_note_outcome || 'Called' : 'Untouched')
 
 // kind 'hc' = health-coach appointment rows (Coach · Appointment · HC status · Follow-up).
-export default function CardLeadsDrawer({ title, theme = 'purple', load, canMove = false, onMoved, onClose, kind = 'setter', onlyUnassigned = false, self = false, coachCol = false, dateCol = null, callBackCol = true }) {
+export default function CardLeadsDrawer({ title, theme = 'purple', load, canMove = false, onMoved, onClose, kind = 'setter', onlyUnassigned = false, self = false, coachCol = false, dateCol = null, callBackCol = true, hcStatusCols = true }) {
+  // hcStatusCols (2026-12-03): false = kind 'hc' without HC status · Follow-up (HC insights → Appointments).
   // callBackCol (2026-12-02): the setter dashboard shows Call back only on its Call Back card.
   // dateCol (2026-12-02): { label, get(row) } — the card's own date (Converted date /
   // Show up date / Not show up date) in place of the Call back column.
@@ -95,6 +97,20 @@ export default function CardLeadsDrawer({ title, theme = 'purple', load, canMove
     || String(r.name || '').toLowerCase().includes(query) || String(r.phone || '').includes(query))),
   // eslint-disable-next-line react-hooks/exhaustive-deps
   [rows, query, who, kind])
+  // Numbered pages of 50 on screen (Pager, the user's call, 2026-12-02 — was "Load more"):
+  // the leads still load 200 at a time; a page past what's loaded fetches the next lot.
+  // With a search / person picked, the pages run over the matches.
+  const CLD_PER = 50
+  const filtering = Boolean(query || who)
+  const [page, setPage] = useState(1)
+  useEffect(() => { setPage(1) }, [query, who, load])
+  const count = filtering ? shown.length : total
+  const pages = Math.max(1, Math.ceil(count / CLD_PER))
+  const pageRows = shown.slice((page - 1) * CLD_PER, page * CLD_PER)
+  useEffect(() => {
+    if (!filtering && rows && rows.length < total && rows.length < page * CLD_PER && !more) loadMore()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, rows, total, more, filtering])
   const allOn = shown.length > 0 && shown.every((r) => sel.has(r.phone))
   const toggleAll = () => setSel((s) => {
     const n = new Set(s)
@@ -145,12 +161,12 @@ export default function CardLeadsDrawer({ title, theme = 'purple', load, canMove
                   <tr>
                     {canMove && <th className="cld-ck" />}
                     {kind === 'hc'
-                      ? <><th>Name</th><th>Phone</th><th>Coach</th><th>Appointment</th><th>HC status</th><th>Follow-up</th></>
+                      ? <><th>Name</th><th>Phone</th><th>Coach</th><th>Appointment</th>{hcStatusCols && <><th>HC status</th><th>Follow-up</th></>}</>
                       : <><th>Name</th><th>Phone</th><th>Setter</th>{coachCol && <th>Health Coach</th>}<th>Registered</th><th>Status</th>{(dateCol || callBackCol) && <th>{dateCol ? dateCol.label : 'Call back'}</th>}</>}
                   </tr>
                 </thead>
                 <tbody>
-                  {shown.map((r) => {
+                  {pageRows.map((r) => {
                     const on = sel.has(r.phone)
                     return (
                       <tr key={r.phone} className={on ? 'is-on' : ''} onClick={canMove ? () => toggle(r.phone) : undefined}>
@@ -165,8 +181,8 @@ export default function CardLeadsDrawer({ title, theme = 'purple', load, canMove
                         {kind === 'hc' ? (<>
                           <td>{self ? 'You' : r.coach_name || <i>Unassigned</i>}</td>
                           <td>{r.appt_at ? fmtDT(r.appt_at) : r.slot_date ? `${String(r.slot_date).slice(0, 10)} ${r.slot_time || ''}` : '—'}</td>
-                          <td>{r.hc_data?.status || r.hc_status || '—'}</td>
-                          <td>{r.hc_data?.followup_date ? fmtDT(r.hc_data.followup_date) : '—'}</td>
+                          {hcStatusCols && <td>{r.hc_data?.status || r.hc_status || '—'}</td>}
+                          {hcStatusCols && <td>{r.hc_data?.followup_date ? fmtDT(r.hc_data.followup_date) : '—'}</td>}
                         </>) : (<>
                           <td>{self ? 'You' : r.assigned_user_id ? (nameOf[String(r.assigned_user_id)] || <i>Removed / off user #{r.assigned_user_id}</i>) : <i>Unassigned</i>}</td>
                           {coachCol && <td>{r.coach_name || '—'}</td>}
@@ -183,10 +199,9 @@ export default function CardLeadsDrawer({ title, theme = 'purple', load, canMove
                 </tbody>
               </table>
             )}
-          {rows && rows.length < total && !query && !who && (
-            <div className="cld-more">
-              <button type="button" className="adm-btn adm-btn-ghost" onClick={loadMore} disabled={more}>{more ? 'Loading…' : `Load more (${total - rows.length} left)`}</button>
-            </div>
+          {rows && count > CLD_PER && (
+            <Pager page={page} pages={pages} busy={more && pageRows.length === 0} onPage={setPage}
+              info={<>{((page - 1) * CLD_PER + 1).toLocaleString('en-IN')}–{Math.min(page * CLD_PER, count).toLocaleString('en-IN')} of {count.toLocaleString('en-IN')}</>} />
           )}
         </div>
       </aside>

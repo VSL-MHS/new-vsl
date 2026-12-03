@@ -12,6 +12,7 @@ import { applyStatusChanges } from '../adfarmer/lib/spend.js'
 import { applyChannelChanges } from '../adfarmer/lib/messaging.js'
 import { SYNC_MINUTES } from '../adfarmer/lib/sync.js'
 import { cx } from '../adfarmer/ui/bits.jsx'
+import { setPhoneFilterExtra, useFilterHostCount } from '../phoneFilterExtra.js'
 import './afnative.css'
 import './af-shared.css'
 
@@ -51,6 +52,18 @@ function useAdminHeadSlot() {
     return () => mq.removeEventListener('change', pick)
   }, [])
   return el
+}
+
+// Phone width (the same 760px the pages' Filter buttons appear at).
+function usePhoneWidth() {
+  const [on, setOn] = useState(() => typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 760px)').matches)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 760px)')
+    const f = () => setOn(mq.matches)
+    mq.addEventListener('change', f)
+    return () => mq.removeEventListener('change', f)
+  }, [])
+  return on
 }
 
 export default function AdFarmerShell({ allowedTabs = null, soloTab = null, onTabChange = null, active = true }) {
@@ -169,10 +182,73 @@ export default function AdFarmerShell({ allowedTabs = null, soloTab = null, onTa
   )
   const pick = (id) => { setTab(id); setMenuOpen(false) }
 
+  // Phones (the user's call, 2026-12-03): ONE row — Next · Set · Ad on the left, Filter (and ×
+  // while a filter is in use) on the right. "Saved" and the ⋯ page menu are not drawn on a phone
+  // (the bottom bar switches pages). Filter / × press the page's own phone filter buttons, which
+  // are hidden on a phone: every page with filters has a PhoneFilterDrawer (Analytics, Lead
+  // registry, and AfPhoneFilter on Results, Creative, Ads Data) — a bottom sheet with Apply and
+  // Clear all, nothing applied until Apply. A page without one gets no Filter button.
+  const phone = usePhoneWidth()
+  const filterHosts = useFilterHostCount()
+  const phoneRow = active && phone
+  const hosted = phoneRow && filterHosts > 0
+  const PAGE_FILTER = '.adf-wrap :is(.ma-mobfilter-wrap, .leads-mobfilter-wrap, .afn-mobfilter)'
+  // Is a filter in use? The page shows its (hidden) × only then — watch for it.
+  const [canClear, setCanClear] = useState(false)
+  useEffect(() => {
+    if (!phoneRow) { setCanClear(false); return undefined }
+    const wrap = document.querySelector('.adf-wrap')
+    if (!wrap) return undefined
+    const look = () => setCanClear(Boolean(document.querySelector(`${PAGE_FILTER} .sd-mobclear`)))
+    look()
+    const mo = new MutationObserver(look)
+    mo.observe(wrap, { childList: true, subtree: true })
+    return () => mo.disconnect()
+  }, [phoneRow, navTab]) // eslint-disable-line react-hooks/exhaustive-deps
+  const openFilter = () => document.querySelector(`${PAGE_FILTER} .sd-mobfilter-btn`)?.click()
+  const clearFilter = () => document.querySelector(`${PAGE_FILTER} .sd-mobclear`)?.click()
+  const showBand = data && data.settings?.ticker?.on === false
+  const extraNode = hosted && showBand ? (
+    <div className="pfx">
+      <button type="button" className="pfx-row pfx-btn"
+        onClick={() => update((prev) => ({ ...prev, settings: { ...prev.settings, ticker: { ...prev.settings?.ticker, on: true } } }))}>
+        <span className="pfx-lab"><Eye size={15} /> Show band</span>
+      </button>
+    </div>
+  ) : null
+  // A new node every render, so hand it over in an effect; cleared when the shell leaves.
+  useEffect(() => { setPhoneFilterExtra(extraNode) })
+  useEffect(() => () => setPhoneFilterExtra(null), [])
+  const phoneBar = phoneRow && (
+    <div className="afn-phonerow">
+      {counters && (
+        <div className="counters" title="Next free numbers">
+          <span className="counter counter--muted"><span className="counter__key">Next</span><span className="counter__val">{padCode('C', counters.lastCampaign + 1)}</span></span>
+          <span className="counter counter--muted"><span className="counter__key">Set</span><span className="counter__val">{padCode('AS', counters.lastAdSet + 1)}</span></span>
+          <span className="counter"><span className="counter__key">Ad</span><span className="counter__val">{nextAdNumber(data)}</span></span>
+        </div>
+      )}
+      {filterHosts > 0 && (
+        <span className="afn-filterbtns">
+        {canClear && (
+          <button type="button" className="afn-clearx" onClick={clearFilter} aria-label="Clear filters" title="Clear filters">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        )}
+        <button type="button" className="afn-filterbtn" onClick={openFilter} aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></svg>
+          Filter
+        </button>
+        </span>
+      )}
+    </div>
+  )
+
   return (
     <div className="afn afn-shell shell shell--external">
-      {toolCard && (headSlot ? createPortal(<div className="afn afhead">{toolCard}</div>, headSlot) : toolCard)}
-      <div className="stickytop">
+      {phoneBar}
+      {toolCard && !phoneRow && (headSlot ? createPortal(<div className="afn afhead">{toolCard}</div>, headSlot) : toolCard)}
+      {!phoneRow && <div className="stickytop">
       <header className={cx('topbar', menuOpen && 'is-menu-open')} ref={barRef}>
         <button type="button" className="topbar__menubtn" aria-expanded={menuOpen} aria-controls="af-topbar-menu"
           aria-label={menuOpen ? 'Close' : 'Next numbers and backups'} onClick={() => setMenuOpen((o) => !o)}>
@@ -198,7 +274,7 @@ export default function AdFarmerShell({ allowedTabs = null, soloTab = null, onTa
         </div>
         <span className="savestate" title="Everything is written."><span className="savestate__dot" />Saved</span>
       </header>
-      </div>
+      </div>}
       <Dock items={NAV.filter(navOk)} tab={navTab} onPick={setTab} split={Boolean(data)} />
     </div>
   )

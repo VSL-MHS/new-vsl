@@ -10,6 +10,13 @@
    trackpad or touch swipe should stay inside the app (scroll date strips, tables,
    etc.) and never pop the page to the previous route. */
 html, body { overscroll-behavior-x: none; }
+/* …and the up/down "bounce" past the top or bottom of the page (2026-12-03, all logins):
+   on a Mac trackpad the whole page stretched past its end, the pinned left sidebar
+   rode up with it and the white page background showed under it ("the left side card
+   is moving up"). Computers only — on a phone, pulling down still reloads the page. */
+@media (hover: hover) and (pointer: fine) {
+  html, body { overscroll-behavior-y: none; }
+}
 
 /* Checkbox tick — deliberately green rather than the panel violet, so "on" reads
    as confirmation at a glance instead of as another accent surface. Declared on
@@ -1923,6 +1930,11 @@ html[data-theme="dark"] .hcw-rf-field input, html[data-theme="dark"] .hcw-rf-fie
 .ete-tl--appt .ete-tl-dot { border-color: #f59e0b; }
 /* A Page Test link click (no form) — a hollow pink dot, the colour of the Page pill. */
 .ete-tl--guide .ete-tl-dot { border-color: #ec4899; border-style: dashed; }
+/* After the sale (2026-12-03): Accounts (payments, verification, refunds, the Accounts check)
+   and the lead's current state in SMS CRM — the last row of the timeline. */
+.ete-tl--acc .ete-tl-dot { background: #0f766e; border-color: #0f766e; }
+.ete-tl--sms .ete-tl-dot { border-color: #0891b2; }
+.ete-tl-item.ete-tl--sms:last-child .ete-tl-dot { background: #0891b2; box-shadow: 0 0 0 4px rgba(8, 145, 178, .18); }
 
 .ete-split { display: flex; align-items: flex-start; gap: 16px; }
 .ete-listcol { flex: 1 1 auto; min-width: 0; transition: flex-basis 0.28s ease; }
@@ -15518,3 +15530,18 @@ html[data-theme="dark"] .ms-group-btn { color: #e7e2f5; }
 html body .adm-overlay .pcf-classpill.pcf-paidpill,
 .pcf-classpill.pcf-paidpill { background: rgba(34, 197, 94, .14); color: #15803d; border: 1px solid rgba(34, 197, 94, .35); }
 html[data-theme="dark"] body .adm-overlay .pcf-classpill.pcf-paidpill { background: rgba(34, 197, 94, .16); color: #6ee7a8; border-color: rgba(34, 197, 94, .35); }
+.af-edit-btn.af-audit-btn { margin-left: 6px; }  /* Appointment table: Audit beside Edit (2026-12-02) */
+
+/* Audit Logs date: 1D · 5D · 7D only (2026-12-02 — the log keeps 7 days). Same height as the selects beside it. */
+.aud-field--date .aud-days { height: 40px; align-items: center; width: max-content; }
+.aud-field--date .aud-days .seg-btn { height: 32px; padding: 0 16px; font-weight: 700; }
+
+/* Converted Leads → SMS Status (2026-12-02): in the SMS application or not. */
+.cvl-sms { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  white-space: nowrap; background: var(--vx-soft, #f4f2fa); color: var(--vx-muted, #6b6684); }
+.cvl-sms.is-in { background: #e7f8ee; color: #15803d; }
+.cvl-sms-sub { display: block; margin-top: 3px; white-space: nowrap; }
+html[data-theme="dark"] .cvl-sms.is-in { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+
+/* Run log: "Show 100 more" under the list (2026-12-03 — 7 days of runs are kept). */
+.crl-more { display: block; margin: 10px auto 4px; }

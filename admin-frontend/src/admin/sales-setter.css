@@ -259,3 +259,14 @@ html body .adm-shell .ss-dash .ss-talk .sdc.sdc .sdc-sub { font-size: 11px !impo
   html body .adm-shell .ss-dash .ss-talk.ss-talk .sdc.sdc .sdc-num { font-size: 19px !important; margin: 2px 0 0 !important; }
   html body .adm-shell .ss-dash .ss-talk.ss-talk .sdc.sdc .sdc-sub { font-size: 10px !important; line-height: 1.3; }
 }
+
+/* Caller insights Cards / List are live — the note beside the toggle (2026-12-02),
+   same wording + look as the Sales Board today cards' note (.stc-note). */
+.ss-insights-note { font-size: 12px; font-weight: 600; color: var(--vx-muted, #6b6684); }
+
+/* Caller insights Live / Record (2026-12-03): a small heading over each group of cards, with the sum it adds up to. */
+.ss-bd-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 14px 2px 8px; }
+.ss-bd-head b { font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--vx-ink, #1b1530); }
+.ss-bd-head span { font-size: 12.5px; color: var(--vx-muted, #6b6684); }
+.ss-insights-table .ss-bd-total { font-weight: 800; }
+.ss-insights-table .ss-bd-part { color: var(--vx-muted, #6b6684); }

@@ -67,7 +67,7 @@ leadsRouter.post(
               (SELECT code FROM batches
                 WHERE (now() AT TIME ZONE 'Asia/Kolkata')::date BETWEEN start_date AND end_date
                 ORDER BY start_date DESC LIMIT 1))
-       ON CONFLICT (phone) DO UPDATE SET name = EXCLUDED.name,
+       ON CONFLICT (phone) DO UPDATE SET name = CASE WHEN COALESCE(leads.hc_data->'onboard'->>'name', '') <> '' THEN leads.name ELSE EXCLUDED.name END,  -- onboarding Name stays (2026-12-02)
               batch_code = COALESCE(leads.batch_code, EXCLUDED.batch_code),
               source = COALESCE(leads.source, EXCLUDED.source),
               source_detail = COALESCE(leads.source_detail, EXCLUDED.source_detail),

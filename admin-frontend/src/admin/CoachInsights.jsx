@@ -143,7 +143,7 @@ export function HcInsights({ api, coaches = [], from = '', to = '', viewKey = 's
         )}
         {openCard && (
           <CardLeadsDrawer kind="hc" title={`${prefix}${openCard.name}`} theme={TODAY_THEME[openCard.key]} load={loadCard}
-            onClose={() => setOpenCard(null)} />
+            hcStatusCols={openCard.key !== 'appts'} onClose={() => setOpenCard(null)} />
         )}
     </>
   )

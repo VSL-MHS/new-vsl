@@ -1,0 +1,136 @@
+# VSL on one server, all in Docker (2026-12-03).
+#
+# Layout on the server (/opt/vsl):
+#   app/        the live code (one folder per backend/frontend, each backend keeps its .env)
+#   www/        squeeze sites (mycare / myjourney)
+#   secrets/    google-meet-key.json
+#   letsencrypt/ SSL certificates (copied from the old server, renewed by certbot)
+#   docker/     this folder
+#   docker/.env VSL_DATABASE_URL + POSTGRES_PASSWORD + VSL_APP_PASSWORD  (chmod 600, never in git)
+#
+# Start:            docker compose up -d --build
+# Test mode (jobs off, apps without internet):
+#                   docker compose -f docker-compose.yml -f compose.test.yml up -d --build
+name: vsl
+
+x-node-app: &node-app
+  restart: unless-stopped
+  depends_on:
+    db: { condition: service_healthy }
+  networks: [back]
+  environment: &node-env
+    # The database now lives in the "db" container (was 172.31.9.159).
+    DATABASE_URL: ${VSL_DATABASE_URL}
+    DATABASE_SSL: "false"
+    TZ: Asia/Kolkata
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    shm_size: 256mb
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      VSL_APP_PASSWORD: ${VSL_APP_PASSWORD}
+    command:
+      - postgres
+      - -c
+      - max_connections=100
+      - -c
+      - shared_buffers=384MB
+      - -c
+      - effective_cache_size=1GB
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=128MB
+      - -c
+      - jit=off
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db-init:/docker-entrypoint-initdb.d:ro
+      - ../backups:/backups
+    networks: [back]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d vsl_funnel"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  admin-api:
+    <<: *node-app
+    build: { context: ../app/admin-backend, dockerfile: ../../docker/node.Dockerfile }
+    env_file: ../app/admin-backend/.env
+    environment:
+      <<: *node-env
+      AIBOT_URL: http://aibot:8000
+    volumes:
+      - admin-logs:/app/logs
+      - admin-afdata:/app/adfarmer-data
+      - ../secrets/google-meet-key.json:/home/ubuntu/secrets/google-meet-key.json:ro
+
+  funnel-api:
+    <<: *node-app
+    build: { context: ../app/funnel-backend, dockerfile: ../../docker/node.Dockerfile }
+    env_file: ../app/funnel-backend/.env
+
+  consult-api:
+    <<: *node-app
+    build: { context: ../app/199-funnel-backend, dockerfile: ../../docker/node.Dockerfile }
+    env_file: ../app/199-funnel-backend/.env
+
+  funnel2-api:
+    <<: *node-app
+    build: { context: ../app/funnel2-backend, dockerfile: ../../docker/node.Dockerfile }
+    env_file: ../app/funnel2-backend/.env
+
+  aibot:
+    restart: unless-stopped
+    build: { context: ../app/aibot-backend, dockerfile: ../../docker/aibot.Dockerfile }
+    env_file: ../app/aibot-backend/.env
+    environment:
+      # The AI bot reads the same VSL database through its own setting.
+      SUPABASE_DB_URL: ${VSL_DATABASE_URL}
+    networks: [back]
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on: [admin-api, funnel-api, consult-api, funnel2-api]
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/snippets:/etc/nginx/snippets:ro
+      - ../letsencrypt:/etc/letsencrypt:ro
+      - ../acme:/var/www/acme:ro
+      - ../app:/srv/vsl:ro
+      - ../www/squeeze:/srv/squeeze:ro
+    networks: [front, back]
+
+  # Nightly DB backup: "docker compose run --rm backup" (host cron, switched on at the switch-over).
+  backup:
+    profiles: [tools]
+    build: { context: ./backup }
+    env_file: ../app/admin-backend/.env
+    environment:
+      DATABASE_URL: ${VSL_DATABASE_URL}
+    volumes:
+      - ../backups:/backups
+    networks: [back]
+
+  # SSL renewal: "docker compose run --rm certbot renew --webroot -w /var/www/acme" (weekly host cron), then reload nginx.
+  certbot:
+    image: certbot/certbot:latest
+    profiles: [tools]
+    volumes:
+      - ../letsencrypt:/etc/letsencrypt
+      - ../acme:/var/www/acme
+
+networks:
+  front: {}
+  back: {}
+
+volumes:
+  pgdata: {}
+  admin-logs: {}
+  admin-afdata: {}

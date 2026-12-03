@@ -7,6 +7,7 @@ import { adminApi } from '../adminApi.js'
 import Loader from '../Loader.jsx'
 import TimeRangePicker from '../TimeRangePicker.jsx'
 import { dDate, inr, levelLabel } from './tmShared.jsx'
+import Pager from '../Pager.jsx'
 
 const RANGE_CHIPS = ['today', 'last7', 'thismonth', 'lastmonth']
 const ORD = ['', '1st', '2nd', '3rd']
@@ -23,7 +24,9 @@ export default function AccountsPage() {
   const [data, setData] = useState(null)
   const [err, setErr] = useState('')
   const [q, setQ] = useState('')
-  const [limit, setLimit] = useState(100)
+  // Numbered pages of 100 (Pager, the user's call, 2026-12-02 — was "Show more").
+  const ACC_PER = 100
+  const [page, setPage] = useState(1)
 
   const load = useCallback(() => {
     if (!dates) return
@@ -36,6 +39,7 @@ export default function AccountsPage() {
     return (data?.rows || []).filter((r) => !s || String(r.name || '').toLowerCase().includes(s)
       || String(r.coach || '').toLowerCase().includes(s) || (digits.length >= 3 && String(r.phone || '').includes(digits)))
   }, [data, q])
+  useEffect(() => { setPage(1) }, [data, q])   // a new search / new dates start on page 1
 
   return (
     <section className="adm-panel adm-panel--bare tmp-page">
@@ -47,7 +51,7 @@ export default function AccountsPage() {
         <div className="tmp-tools">
           <input type="search" className="tmp-input" placeholder="Search name, phone, coach" value={q} onChange={(e) => setQ(e.target.value)} />
           <TimeRangePicker from={dates?.from || ''} to={dates?.to || ''} defaultPreset="thismonth" persist={false} quickIds={RANGE_CHIPS}
-            onChange={(f, t) => { setDates({ from: f || '', to: t || '' }); setLimit(100) }} />
+            onChange={(f, t) => { setDates({ from: f || '', to: t || '' }); setPage(1) }} />
         </div>
       </div>
 
@@ -61,7 +65,7 @@ export default function AccountsPage() {
                 <th className="tmp-num">Amount</th><th>Verified</th>
               </tr></thead>
               <tbody>
-                {shown.slice(0, limit).map((r) => (
+                {shown.slice((page - 1) * ACC_PER, page * ACC_PER).map((r) => (
                   <tr key={r.key}>
                     <td>{dDate(r.day)}</td>
                     <td><div className="tmp-name">{r.name || '—'}</div><div className="tmp-phone">{r.phone}</div></td>
@@ -79,9 +83,8 @@ export default function AccountsPage() {
             </table>
             {!shown.length && <div className="tmp-empty">No payments in these dates.</div>}
           </div>
-          {shown.length > limit && (
-            <div className="tmp-foot"><button type="button" className="tmp-btn" onClick={() => setLimit((l) => l + 200)}>Show more</button></div>
-          )}
+          <Pager page={page} pages={Math.ceil(shown.length / ACC_PER)} onPage={setPage}
+            info={shown.length > ACC_PER ? <>{((page - 1) * ACC_PER + 1).toLocaleString('en-IN')}–{Math.min(page * ACC_PER, shown.length).toLocaleString('en-IN')} of {shown.length.toLocaleString('en-IN')}</> : null} />
         </div>
       )}
     </section>

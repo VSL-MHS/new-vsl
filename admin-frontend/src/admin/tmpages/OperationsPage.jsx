@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { adminApi } from '../adminApi.js'
 import Loader from '../Loader.jsx'
 import { Drawer, Kpi, Pill, Prog, SyncBar, ago, dDate, dDateTime, inr, istDay, lastDays, levelLabel, useTmSync } from './tmShared.jsx'
+import Pager from '../Pager.jsx'
 
 const NO_BATCH = '__none__'
 const PAGE = 50   // Students rows per server page
@@ -197,11 +198,7 @@ export default function OperationsPage({ view = 'board', onView = () => {} }) {
           <div className="tmp-foot">
             <span>{pd?.total ? `${((page - 1) * PAGE + 1).toLocaleString('en-IN')}–${Math.min(page * PAGE, pd.total).toLocaleString('en-IN')} of ${pd.total.toLocaleString('en-IN')}` : '0 students'}</span>
             {pages > 1 && (
-              <span className="tmp-pager">
-                <button type="button" className="tmp-btn" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>← Prev</button>
-                <b>Page {page} / {pages}</b>
-                <button type="button" className="tmp-btn" disabled={page >= pages} onClick={() => setPage((p) => Math.min(pages, p + 1))}>Next →</button>
-              </span>
+              <Pager className="pgr--inline" page={page} pages={pages} onPage={setPage} />
             )}
             <span>Batch and health coach from SMS CRM · daily watching counts from the first sync day onwards</span>
           </div>

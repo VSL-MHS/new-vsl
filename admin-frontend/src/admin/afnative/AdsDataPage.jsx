@@ -3,7 +3,8 @@ import { afApi } from '../adminApi.js'
 import Loader from '../Loader.jsx'
 import TimeRangePicker from '../TimeRangePicker.jsx'
 // The same list logic and pieces the old tab used (adfarmer/views/AdsData.jsx) — imported, not copied.
-import { MEASURES, hidesQuiet, inScope, matches, measureOf, phraseFor, rankBy, scopeOf, scopesIn } from '../adfarmer/lib/adsdata.js'
+import { MEASURES, SCOPES, hidesQuiet, inScope, matches, measureOf, phraseFor, rankBy, scopeOf, scopesIn } from '../adfarmer/lib/adsdata.js'
+import AfPhoneFilter, { onOff, yes } from './AfPhoneFilter.jsx'
 import { ROAS_OK } from '../adfarmer/lib/roas.js'
 import { setLabel } from '../adfarmer/lib/model.js'
 import { madeOn } from '../adfarmer/lib/daterange.js'
@@ -182,6 +183,23 @@ export default function AdsDataPage({ onOpenAd, seedAd, onSeedHandled }) {
   return (
     <div className="afn">
       {head}
+      {/* Phone (2026-12-03): the controls below are in the Filter sheet — applied only on Apply
+          (AfPhoneFilter); on a phone only this card's search box stays. */}
+      <AfPhoneFilter
+        topics={[
+          { id: 'view', label: 'View', kind: 'radio', options: [{ value: 'ad', label: 'Every ad' }, { value: 'set', label: 'By ad set' }], value: bySet ? 'set' : 'ad', defaultValue: 'ad' },
+          { id: 'measure', label: 'Rank by', kind: 'radio', options: MEASURES.map((m) => ({ value: m.key, label: m.label })), value: measure, defaultValue: 'roas' },
+          { id: 'scope', label: 'Show', kind: 'radio', options: SCOPES.map((sc) => ({ value: sc.key, label: sc.group === 'score' ? `Score ${sc.label}` : sc.group === 'run' ? `Run · ${sc.label}` : sc.label })), value: scope, defaultValue: 'all', allLabel: 'All ads' },
+          { id: 'data', label: 'With data', kind: 'radio', options: onOff, value: yes(busyOnly), defaultValue: 'on' },
+          { id: 'merged', label: 'Merge copies', kind: 'radio', options: onOff, value: yes(merged), defaultValue: 'off' },
+        ]}
+        onApply={(d) => {
+          setBySet(d.view === 'set')
+          if (d.measure !== measure) { setMeasure(d.measure); setDirection('desc') }
+          setScope(d.scope || 'all'); setBusyOnly(d.data === 'on'); setMerged(d.merged === 'on')
+        }}
+        active={bySet || measure !== 'roas' || scope !== 'all' || !busyOnly || merged}
+        onClear={() => { setBySet(false); setMeasure('roas'); setDirection('desc'); setScope('all'); setBusyOnly(true); setMerged(false) }} />
       <section className="afn-card afn-toolbar">
         <div className="afn-tools">
           <div className="afn-seg" role="tablist" aria-label="How to read the ads">

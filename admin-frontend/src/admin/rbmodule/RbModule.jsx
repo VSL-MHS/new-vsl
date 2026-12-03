@@ -31,6 +31,7 @@ import Loader from '../Loader.jsx'
 import TimeRangePicker from '../TimeRangePicker.jsx'
 import { L2_SALE_PRICE, NOT_TRACKED, TRIPWIRE_PRICE, aggregate, addDays, daysInMonth, makeDataset, monthlyProgress, percent, todayIst } from './rbData.js'
 import './rb-module.css'
+import Pager from '../Pager.jsx'
 
 // ---- formatting --------------------------------------------------------------
 const nf = new Intl.NumberFormat('en-IN')
@@ -775,11 +776,7 @@ export default function RbModule() {
             </div>
             <div className="rbm-table-foot">
               <span>{rows.length ? `${(curPage - 1) * PAGE_SIZE + 1}–${Math.min(curPage * PAGE_SIZE, rows.length)} of ${rows.length} ads` : '0 ads'} · {columns.length} columns · Drag column handles to rearrange; Ad stays fixed</span>
-              <div className="rbm-actions">
-                <button type="button" className="rbm-btn" disabled={curPage === 1} onClick={() => setPage(curPage - 1)}>Previous</button>
-                <span>Page {curPage} of {pages}</span>
-                <button type="button" className="rbm-btn" disabled={curPage === pages} onClick={() => setPage(curPage + 1)}>Next</button>
-              </div>
+              <Pager className="pgr--inline" page={curPage} pages={pages} onPage={setPage} />
             </div>
           </div>
       </div>

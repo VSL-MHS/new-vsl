@@ -58,3 +58,10 @@ html body .adm-shell .stc .sdc.sdc .stc-dot { position: absolute; top: 9px; righ
   border: 1px solid var(--vx-line, #ececf3); box-shadow: 0 1px 2px rgba(17, 12, 46, .04); }
 .stc-box > .stc { margin: 0; }
 .stc-note { margin: 0 0 12px; font-size: 12px; font-weight: 600; color: var(--vx-muted, #6b6684); text-align: left; }
+
+/* Today lists (Live now / Follow-up overdue / Appointments overdue) as a SIDE card
+   (the user's call, 2026-12-02): slides in from the right, full height — no floating
+   card in the middle. Same look as the dashboard card drawers (.cld). */
+html body .adm-overlay.stc-back { display: flex; justify-content: flex-end; align-items: stretch; padding: 0; }
+html body .adm-overlay.stc-back .stc-modal { width: min(980px, 96vw); height: 100%; max-height: none; border-radius: 22px 0 0 22px;
+  border-top: 0; border-bottom: 0; border-right: 0; animation: cld-in 0.24s cubic-bezier(0.2, 0.8, 0.3, 1); }

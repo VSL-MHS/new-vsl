@@ -47,8 +47,13 @@ function alreadyHasClear(el) {
   return !!ownClearOf(el) || !!parent.querySelector('.sc-clear')
 }
 
+// A type="search" box already has the browser's own ✕ (styled app-wide in vsl-theme.css, the
+// "one ✕, right side, only while typing" rule of 2026-12-02) — adding this one made TWO (the user
+// saw both in Sales → Leads' search, 2026-12-03). Only plain text boxes get this helper's ✕.
+const nativeClear = (el) => String(el.getAttribute('type') || '').toLowerCase() === 'search'
+
 function wire(el, tracked) {
-  if (el.__scWired || !looksLikeSearch(el) || alreadyHasClear(el)) return
+  if (el.__scWired || !looksLikeSearch(el) || nativeClear(el) || alreadyHasClear(el)) return
   const parent = el.parentElement
   el.__scWired = true
 
@@ -72,11 +77,17 @@ function wire(el, tracked) {
     btn.style.top = `${el.offsetTop + Math.max(0, (el.offsetHeight - 20) / 2)}px`
   }
   const sync = () => {
-    const on = !!el.value && document.activeElement !== null
-    if (!el.isConnected) return
+    // The box is gone (a page moved its search elsewhere — Sales → Leads moves it into the top
+    // bar once the header is ready): take the ✕ away with it. Before 2026-12-03 it was only left
+    // alone, so a ✕ showing at that moment stayed frozen over whatever took the box's place
+    // (the Leads date filter's "1D").
+    if (!el.isConnected) { btn.remove(); return }
+    // A box that is on the page but not drawn (display: none — a phone-only copy on a computer) gets no ✕.
+    const drawn = el.offsetParent !== null || getComputedStyle(el).position === 'fixed'
+    const on = drawn && !!el.value && document.activeElement !== null
     // A box that draws its own clear button once it has text (it did not have one when this was wired) keeps
     // just that one - two ✕ side by side was the result of both showing.
-    if (ownClearOf(el)) { btn.style.display = 'none'; return }
+    if (ownClearOf(el) || nativeClear(el)) { btn.style.display = 'none'; return }
     btn.style.display = on ? 'inline-flex' : 'none'
     if (on) place()
   }
@@ -117,7 +128,7 @@ export function enableSearchClear(root = document) {
   // A value changed from code (another button cleared it, a page reset it) sends no event.
   const timer = setInterval(() => {
     tracked.forEach((t) => {
-      if (!t.el.isConnected) { tracked.delete(t); return }
+      if (!t.el.isConnected) { t.sync(); tracked.delete(t); return }   // sync removes the box's ✕
       t.sync()
     })
   }, 600)

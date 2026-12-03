@@ -1035,6 +1035,16 @@ html body .trp-seg--card .trp-seg-btn { height: 30px !important; padding: 0 12px
   html body .trp--quick .trp-seg.trp-seg:not(.trp-seg--card) { flex: 1 1 auto; flex-wrap: nowrap !important; }
   html body .trp--quick .trp-seg:not(.trp-seg--card) .trp-seg-btn { flex: 1 1 0; min-width: 0; height: 32px !important; padding: 0 4px !important; justify-content: center; }
   html body .trp--quick .trp-seg:not(.trp-seg--card) .trp-seg-btn--custom { flex: 2.3 1 0; gap: 4px; }
+  /* Each button as wide as its own words (2026-12-03, all logins): equal 1/5 shares were
+     narrower than "This mon" / "Last mon", so the text spilled over the next button. The
+     spare width is still shared out; a phone too narrow for all five scrolls the row
+     sideways instead of overlapping. Only a long picked range (Custom) shortens with "…". */
+  html body .trp--quick .trp-seg.trp-seg:not(.trp-seg--card) { overflow-x: auto; scrollbar-width: none; }
+  html body .trp--quick .trp-seg.trp-seg:not(.trp-seg--card)::-webkit-scrollbar { display: none; }
+  html body .trp--quick .trp-seg:not(.trp-seg--card) .trp-seg-btn { flex: 1 0 auto; min-width: max-content; padding: 0 7px !important;
+    font-size: 12.5px !important; white-space: nowrap; }
+  html body .trp--quick .trp-seg:not(.trp-seg--card) .trp-seg-btn--custom { flex: 1 1 auto; min-width: 84px; max-width: 46%; overflow: hidden; }
+  html body .trp--quick .trp-seg:not(.trp-seg--card) .trp-seg-btn--custom > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   /* a Filter-card field holding a date picker takes the card's full width, so the one row fits */
   html body .adm-shell .al-fcard .al-fcard-field:has(.trp--quick) { flex: 1 1 100% !important; width: 100%; }
   html body .adm-shell .al-fcard .al-fcard-field:has(.trp--quick) :is(.trp, .trp-seg) { width: 100%; }
@@ -2325,6 +2335,25 @@ html body .cvl-rejectbtn:hover:not(:disabled) { color: #e11d48 !important; borde
 .mh-sheet-dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: var(--vx-accent-ink); }
 .mh-sheet-opt.is-on { border-color: var(--vx-accent-ink); color: var(--vx-accent-ink); }
 .mh-sheet-opt.is-on .mh-sheet-ico { color: var(--vx-accent-ink); }
+/* More sheet: the 3 bottom-bar pages in their own card, Edit top right, drag to choose
+   (the user's call, 2026-12-03 — PhoneBarSheet.jsx). */
+.mh-pin-card { margin: 4px 16px 12px; padding: 10px 0 8px; border: 1.5px solid var(--vx-line); border-radius: 18px; background: var(--vx-soft); }
+.mh-pin-card .mh-sheet-list { padding: 4px 10px 2px; }
+.mh-pin-head { display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 16px; }
+.mh-pin-head > span { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--vx-muted); }
+.mh-pin-edit { height: 30px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--vx-line); background: var(--vx-panel);
+  color: var(--vx-accent-ink); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.mh-pin-edit.is-on { background: var(--vx-grad); border-color: transparent; color: #fff; }
+.mh-pin-tip { margin: 6px 16px 2px; font-size: 12px; color: var(--vx-muted); }
+.mh-pin-sub { padding: 4px 20px 2px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--vx-muted); }
+.mh-pin-grip { flex: 0 0 auto; color: var(--vx-muted); font-size: 14px; letter-spacing: -2px; }
+.mh-sheet.is-editing .mh-sheet-opt { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.mh-sheet.is-editing .mh-pin-tile { border-style: dashed; border-color: var(--vx-accent-ink); }
+.mh-sheet-opt.is-picked { border-color: var(--vx-accent-ink); box-shadow: 0 0 0 3px var(--vx-soft); }
+.mh-sheet-opt.is-dragging { opacity: .35; }
+.mh-pin-ghost { position: fixed; z-index: 9500; transform: translate(-50%, -60%); pointer-events: none; display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; border-radius: 14px; background: var(--vx-panel); border: 1.5px solid var(--vx-accent-ink); color: var(--vx-ink);
+  box-shadow: 0 14px 30px rgba(30, 18, 60, .3); font-weight: 700; font-size: 13.5px; white-space: nowrap; }
 @keyframes mh-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes mh-fade { from { opacity: 0; } to { opacity: 1; } }
 
@@ -2913,3 +2942,149 @@ html body .al-paidcard-x {
 }
 html body .al-paidcard-x:hover { border-color: var(--vx-muted); }
 @media (max-width: 640px) { html body .al-paidcard { padding: 8px; } html body .al-paidcard-box { padding: 16px; } }
+
+/* Leads drill-down (LeadsModal) as a SIDE card (the user's call, 2026-12-02): no
+   floating card in the middle — it slides in from the right, full height, like the
+   dashboard card drawers (.cld). The lead's journey opens beside it, to its left. */
+html body .adm-overlay.alm-side { justify-content: flex-end; align-items: stretch; padding: 0; }
+html body .adm-overlay.alm-side .alm-wrap { flex-direction: row-reverse; gap: 0; height: 100%; max-width: 100vw; }
+html body .adm-overlay.alm-side .alm-wrap :is(.alm, .alm-journey) { height: 100%; border-radius: 0 !important; border-top: 0; border-bottom: 0; }
+html body .adm-overlay.alm-side .alm-wrap .alm { width: min(560px, 100vw); border-right: 0; animation: cld-in 0.24s cubic-bezier(0.2, 0.8, 0.3, 1); }
+html body .adm-overlay.alm-side .alm-wrap .alm-journey { width: min(440px, calc(100vw - 560px)); border-radius: 22px 0 0 22px !important; border-right: 0; }
+html body .adm-overlay.alm-side .alm-wrap:not(:has(.alm-journey)) .alm { border-radius: 22px 0 0 22px !important; }
+@media (max-width: 1000px) {
+  /* no room for both: the journey covers the list (its × brings the list back) */
+  html body .adm-overlay.alm-side .alm-wrap .alm-journey { position: fixed; inset: 0 0 0 auto; width: min(560px, 100vw); z-index: 2; }
+}
+
+/* Sales → Leads toolbar in two fixed rows (the user's call, 2026-12-02): row 1 = Funnel ·
+   dates · Move / Import / Export; row 2 = table views + quick filters + Paid leads. */
+/* Same strength as the wide-screen "one line" rule above (html body .adm-shell
+   .al-toolbar.al-toolbar--v2 { flex-wrap: nowrap }, ≥1280px) and later in the file, so the
+   break works on every screen — it pushed row 2 off the right edge on wide screens. */
+html body .adm-shell .al-toolbar.al-toolbar--v2 { flex-wrap: wrap; row-gap: 10px; }
+html body .adm-shell .al-toolbar--v2 > .al-rowbreak { flex: 0 0 100%; height: 0; margin: 0; padding: 0; }
+html body .adm-shell .al-toolbar--v2 > .al-funnel { flex: 0 0 auto; min-width: 180px; }
+
+/* Leads toolbar ROW 1 on one line (the user's call, 2026-12-02): Funnel · dates · Move /
+   Import / Export · Re-registered · Paid · Filter (+ ✕ when a filter is on) · Paid leads.
+   Nothing wraps or hides on a computer; the pieces shrink with the screen (clamp) instead. */
+html body .adm-shell .al-toolbar--v2 > .al-row1 { display: flex; flex-wrap: nowrap; align-items: center; flex: 1 1 100%; min-width: 0;
+  gap: clamp(4px, 0.45vw, 8px); }
+html body .adm-shell .al-row1 > * { flex: 0 0 auto; }
+html body .adm-shell .al-row1 > .al-funnel { flex: 0 1 clamp(118px, 9.5vw, 180px); min-width: 0; }
+html body .adm-shell .al-row1 > .al-funnel > * { width: 100%; min-width: 0; }
+html body .adm-shell .al-row1 :is(.seg-toggle, .trp-seg) { height: clamp(34px, 2.4vw, 40px) !important; padding: 2px !important; }
+html body .adm-shell .al-row1 :is(.seg-btn, .trp-seg-btn) { height: clamp(28px, 2vw, 32px) !important;
+  padding: 0 clamp(5px, 0.5vw, 9px) !important; font-size: clamp(11.5px, 0.78vw, 13px) !important; gap: 4px; }
+html body .adm-shell .al-row1 .al-ibtn { width: clamp(34px, 2.4vw, 40px); height: clamp(34px, 2.4vw, 40px); }
+html body .adm-shell .al-row1 :is(.al-filterbtn, #vx-flat#vx-flat) { height: clamp(34px, 2.4vw, 40px) !important; min-height: 0 !important;
+  padding: 0 clamp(8px, 0.6vw, 12px) !important; font-size: clamp(12px, 0.8vw, 13.5px) !important; }
+html body .adm-shell .al-row1 :is(.al-clearbtn.al-clearbtn--x, #vx-flat#vx-flat) { width: clamp(34px, 2.4vw, 40px) !important; height: clamp(34px, 2.4vw, 40px) !important; }
+html body .adm-shell .al-row1 .al-paidonly { height: clamp(34px, 2.4vw, 44px); padding: 0 4px 0 clamp(8px, 0.7vw, 14px); gap: 6px; margin-left: auto;
+  font-size: clamp(12px, 0.8vw, 13.5px); }
+html body .adm-shell .al-row1 .al-count { flex: 0 1 auto; min-width: 0; }
+/* Small screens: row 1 may wrap (no room for one line) */
+@media (max-width: 1279px) { html body .adm-shell .al-toolbar--v2 > .al-row1 { flex-wrap: wrap; row-gap: 8px; } }
+/* The Funnel dropdown's own button has min-width 170px — inside row 1 it must shrink
+   with its box (it spilled over the dates), long funnel names end in "…". Same height
+   and text size as the other row-1 pieces. */
+html body .adm-shell .al-row1 > .al-funnel .dd-btn { min-width: 0 !important; width: 100% !important; box-sizing: border-box;
+  height: clamp(34px, 2.4vw, 40px) !important; min-height: 0 !important; font-size: clamp(12px, 0.8vw, 13.5px) !important;
+  padding: 0 clamp(8px, 0.7vw, 12px) !important; }
+html body .adm-shell .al-row1 > .al-funnel .dd-btn > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Row 2 (the table views) in the SAME sizes as row 1 (the user's call, 2026-12-02). */
+html body .adm-shell .al-toolbar--v2 > .trp-seg { height: clamp(34px, 2.4vw, 40px) !important; padding: 2px !important; }
+html body .adm-shell .al-toolbar--v2 > .trp-seg .trp-seg-btn { height: clamp(28px, 2vw, 32px) !important;
+  padding: 0 clamp(5px, 0.5vw, 9px) !important; font-size: clamp(11.5px, 0.78vw, 13px) !important; }
+/* Leads Filter card: Table view tools on their own first row (2026-12-02). */
+html body .adm-shell .al-fcard-top.al-fcard-views { margin-bottom: 14px; }
+
+/* Paid Leads card as a SIDE card sliding in from the LEFT (the user's call, 2026-12-02)
+   — full height, no longer a full-size card in the middle. */
+@keyframes al-paid-in { from { transform: translateX(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
+html body .al-paidcard { justify-content: flex-start; align-items: stretch; padding: 0; z-index: 9400;
+  background: rgba(15, 10, 30, 0.42); animation: cld-fade 0.18s ease; }
+html body .al-paidcard-box { flex: 0 0 auto; width: min(1100px, 96vw); max-width: none; height: 100%; max-height: none; margin: 0;
+  border-radius: 0 22px 22px 0 !important; border-left: 0; overflow-y: auto; box-sizing: border-box;
+  box-shadow: 24px 0 60px rgba(46, 16, 101, 0.2); animation: al-paid-in 0.24s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@media (max-width: 640px) { html body .al-paidcard-box { width: 100vw; border-radius: 0 !important; } }
+
+/* ── Phone filters, every login (the user's call, 2026-12-03): the filter drawer is a BOTTOM
+   sheet — the topics list with Apply / Clear all at its foot (nothing applies until Apply),
+   and a topic's options slide up the same way over it. Last in the file + doubled class, so
+   it beats the older side-drawer / top-card phone rules. ── */
+@media (max-width: 760px) {
+  html body .afdrawer-back.fap-back.fap-back { align-items: flex-end !important; justify-content: stretch !important; padding: 0 !important; gap: 0 !important; }
+  html body .afdrawer-back.fap-back > .afdrawer.fap-fdrawer.fap-fdrawer {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; flex: 1 1 100% !important;
+    height: auto !important; max-height: 86vh !important; border: 0 !important; border-radius: 22px 22px 0 0 !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px); animation: mh-up .22s cubic-bezier(.2, .8, .2, 1);
+    box-shadow: 0 -18px 50px rgba(30, 18, 60, .28) !important; }
+  html body .afdrawer-back.fap-back > .afdrawer.fap-fdrawer::before { content: ''; display: block; flex: 0 0 auto; width: 42px; height: 5px;
+    border-radius: 999px; background: var(--vx-input); margin: 10px auto 0; }
+  html body .fap-fdrawer .afdrawer-topics { padding: 12px 16px !important; gap: 8px !important; background: transparent !important; }
+  html body .fap-fdrawer .afdrawer-topic { width: 100%; padding: 10px 14px !important; }
+  html body .fap-fdrawer .afdrawer-topic-lab { font-size: 0.9rem !important; }
+  html body .fap-fdrawer .afdrawer-topic-val { font-size: 0.78rem !important; }
+  html body .fap-fdrawer .afdrawer-foot { padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)) !important; gap: 10px; }
+  html body .fap-fdrawer .afdrawer-foot .adm-btn { flex: 1 1 0; height: 44px; font-size: 0.92rem !important; }
+  html body .afdrawer-back.fap-back > .fap-optwrap { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important;
+    z-index: 3; display: flex; }
+  html body .afdrawer-back.fap-back > .fap-optwrap > .fap-optcard.fap-optcard { position: static !important; inset: auto !important; width: 100% !important;
+    max-width: 100% !important; min-width: 0 !important; max-height: 86vh !important; border-radius: 22px 22px 0 0 !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px); animation: mh-up .22s cubic-bezier(.2, .8, .2, 1); }
+  /* "Clear" beside a page's Filter button is an × (shown only while a filter is in use) */
+  html body .adm-content .sd-mobclear { width: 38px; min-width: 38px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 20px !important; font-weight: 700; line-height: 1; }
+}
+/* Sales → Leads Filter card (it applies each pick as it's made on a computer): on a phone it is
+   the same bottom sheet — Apply keeps the picks, a tap outside puts back what was set when it
+   opened (AppointLeads cancelFilters), Clear all resets. */
+.al-fcard-foot, .al-fcard-back { display: none; }
+@media (max-width: 760px) {
+  html body .adm-shell .al-fcard.al-fcard { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important;
+    z-index: 12001; width: auto !important; max-height: 86vh; overflow-y: auto; margin: 0 !important; border-radius: 22px 22px 0 0 !important;
+    padding: 18px 16px 0 !important; background: var(--vx-panel) !important; box-shadow: 0 -18px 50px rgba(30, 18, 60, .28) !important;
+    animation: mh-up .22s cubic-bezier(.2, .8, .2, 1); }
+  html body .adm-shell .al-fcard .al-fcard-foot { display: flex; gap: 10px; position: sticky; bottom: 0; margin: 14px -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--vx-panel); border-top: 1px solid var(--vx-line); }
+  html body .adm-shell .al-fcard .al-fcard-foot .adm-btn { flex: 1 1 0; height: 44px; justify-content: center; }
+  .al-fcard-back { display: block; position: fixed; inset: 0; z-index: 12000; background: rgba(12, 12, 20, .45); }
+}
+/* Sales → Appointment on a phone (the user's call, 2026-12-03): only the search box, Filter and
+   its × stay in the row — Funnel, Types, Coaches, Date, Move and Export live in the Filter sheet
+   (PhoneFilterDrawer); the Filter card's limit / setters too. The table views and their tools
+   (Edit columns, Save / Delete preset) stay on the page. */
+.af-views-phonetools { display: none; }
+@media (max-width: 760px) {
+  html body .adm-shell .af-row > :not(.af-search):not(.al-filterbtn):not(.af-clearall) { display: none !important; }
+  html body .adm-shell .af-row { flex-wrap: nowrap !important; gap: 8px !important; }
+  html body .adm-shell .af-row > .af-search { flex: 1 1 auto; min-width: 0; }
+  html body .adm-shell .af-fcard { display: none !important; }
+  html body .adm-shell .af-views-phonetools { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; margin-top: 8px; }
+  html body .af-phone-acts { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--vx-line); }
+}
+/* Sales → Leads toolbar on a phone in THREE rows (the user's call, 2026-12-03):
+   1 · Funnel · Move · Import · Export · Paid leads
+   2 · the date range, full width
+   3 · All / Re-registered / Unique · All / Paid / Free · the count */
+@media (max-width: 760px) {
+  html body .adm-shell .al-toolbar--v2 > .al-row1 { display: flex !important; flex-wrap: wrap !important; align-items: center; column-gap: 6px !important; row-gap: 8px !important; }
+  html body .adm-shell .al-row1 > .al-funnel { order: 1; flex: 1 1 0 !important; min-width: 0 !important; }
+  html body .adm-shell .al-row1 > .al-ibtn--move { order: 2; }
+  html body .adm-shell .al-row1 > .al-ibtn--up { order: 3; }
+  html body .adm-shell .al-row1 > .al-ibtn--down { order: 4; }
+  html body .adm-shell .al-row1 > .al-paidonly { order: 5; margin-left: 0 !important; flex: 0 0 auto; }
+  html body .adm-shell .al-row1 > .al-regdate { order: 10; flex: 1 1 100% !important; width: 100%; }
+  html body .adm-shell .al-row1 > .al-regdate :is(.trp, .trp-seg) { width: 100%; }
+  html body .adm-shell .al-row1 > .seg-toggle { order: 20; flex: 0 1 auto; min-width: 0; }
+  html body .adm-shell .al-toolbar--v2 > .al-row1 > .seg-toggle { padding: 2px !important; gap: 0 !important; }
+  html body .adm-shell .al-toolbar--v2 > .al-row1 > .seg-toggle .seg-btn { padding: 0 6px !important; font-size: 11.5px !important; letter-spacing: -0.01em; }
+  html body .adm-shell .al-toolbar--v2 > .al-row1 > .al-count { order: 30; margin-left: auto; white-space: nowrap; font-size: 11.5px !important; }
+  html body .adm-shell .al-row1 > :not(.al-funnel):not(.al-ibtn):not(.al-paidonly):not(.al-regdate):not(.seg-toggle):not(.al-count) { order: 40; }
+}
+@media (max-width: 380px) {
+  html body .adm-shell .al-toolbar--v2 > .al-row1 > .seg-toggle .seg-btn { padding: 0 4px !important; font-size: 11px !important; }
+  html body .adm-shell .al-toolbar--v2 > .al-row1 > .al-count { font-size: 11px !important; }
+}

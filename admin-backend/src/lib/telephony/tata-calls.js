@@ -235,12 +235,16 @@ export async function tataCallsReady() {
 // before it to 10 min after (any time when there is no note). Returns SQL text
 // for a SELECT list ('NULL' while the Tata call log doesn't exist yet — never
 // creates it). phoneExpr / atExpr are the caller's own column expressions.
-export async function tataRecordingSql(phoneExpr, atExpr) {
+// sinceExpr (optional) = when the lead registered: a call made BEFORE that is never
+// theirs (the user's call, 2026-12-03 — never-called new leads showed a setter's
+// Sep / Nov call to the same number, because "any time" had no lower bound).
+export async function tataRecordingSql(phoneExpr, atExpr, sinceExpr = null) {
   if (!(await tataCallsReady())) return 'NULL'
   return `(SELECT t.recording_url FROM tata_calls t
      WHERE t.customer = right(regexp_replace(${phoneExpr}, '[^0-9]', '', 'g'), 10)
        AND t.connected AND t.recording_url ~ '^https?://'
        AND (${atExpr} IS NULL OR t.call_at BETWEEN ${atExpr} - interval '3 hours' AND ${atExpr} + interval '10 minutes')
+       ${sinceExpr ? `AND (${sinceExpr} IS NULL OR t.call_at >= ${sinceExpr} - interval '10 minutes')` : ''}
      ORDER BY abs(EXTRACT(EPOCH FROM t.call_at - COALESCE(${atExpr}, now()))) LIMIT 1)`
 }
 
