@@ -37,7 +37,7 @@ leadsRouter.post(
       `INSERT INTO leads (phone, name, source, source_detail, funnel,
               utm_source, utm_medium, utm_campaign, utm_content, utm_term, fbclid, gclid, landing_page_url)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
-       ON CONFLICT (phone) DO UPDATE SET name = EXCLUDED.name,
+       ON CONFLICT (phone) DO UPDATE SET name = CASE WHEN COALESCE(leads.hc_data->'onboard'->>'name', '') <> '' THEN leads.name ELSE EXCLUDED.name END,  -- onboarding Name stays (2026-12-02)
               source = COALESCE(leads.source, EXCLUDED.source),
               source_detail = COALESCE(leads.source_detail, EXCLUDED.source_detail),
               funnel = EXCLUDED.funnel,

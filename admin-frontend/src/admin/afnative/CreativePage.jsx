@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import AfPhoneFilter, { yes } from './AfPhoneFilter.jsx'
 import { ArrowDown, ArrowUp, ChevronRight, Pencil, Play, Plus, Scissors, Search, Users } from 'lucide-react'
 import Select from '../Select.jsx'
 import { afApi } from '../adminApi.js'
@@ -203,7 +204,7 @@ function WorkViews({ tab, data, f, update, metaOn, onPlay, onOpenAd }) {
     <div className="afn-tools">
       <ScoreGuide />
       {missing > 0 && (
-        <button type="button" className={cx('afn-btn afn-btn--sm', !unnamed && 'is-on')} onClick={() => setUnnamed((v) => !v)}
+        <button type="button" className={cx('afn-btn afn-btn--sm afn-deskonly', !unnamed && 'is-on')} onClick={() => setUnnamed((v) => !v)}
           title={unnamed ? `${missing} ${missing === 1 ? 'creative has' : 'creatives have'} nobody named against them. Turn this on to leave them out.` : `Showing only the ${works.length - missing} that say who made them.`}>
           <Scissors size={13} /> {unnamed ? `${missing} unnamed` : 'Named only'}
         </button>
@@ -213,7 +214,26 @@ function WorkViews({ tab, data, f, update, metaOn, onPlay, onOpenAd }) {
   if (!data.ads.length) return <Empty>No ads in the register yet — build some in the Builder first.</Empty>
 
   const panel = (
-    <section className="afn-card afn-stack">
+    <>
+    {/* Phone (2026-12-03): every control below is in the Filter sheet instead — applied only on
+        Apply (AfPhoneFilter); this card is hidden on a phone. */}
+    <AfPhoneFilter
+      topics={[
+        { id: 'group', label: 'Add up by', kind: 'radio', options: GROUPS.map((g) => ({ value: g.key, label: g.label })), value: group, defaultValue: 'editor' },
+        { id: 'measure', label: 'Rank by', kind: 'radio', options: MEASURES.map((m) => ({ value: m.key, label: m.label })), value: measure, defaultValue: 'score' },
+        { id: 'live', label: 'Show', kind: 'radio', options: [{ value: 'off', label: 'All ads' }, { value: 'on', label: 'Live only' }], value: yes(live), defaultValue: 'off' },
+        { id: 'set', label: 'Ad set', kind: 'radio', options: [{ value: '', label: 'Every ad set' }, ...setChoices.map((c) => ({ value: c.id, label: `${c.label} · ${c.ads}` }))], value: set, defaultValue: '', allLabel: 'Every ad set' },
+        ...(missing > 0 ? [{ id: 'named', label: 'Unnamed creatives', kind: 'radio', options: [{ value: 'on', label: `Show (${missing})` }, { value: 'off', label: 'Named only' }], value: yes(unnamed), defaultValue: 'on' }] : []),
+        ...(kindChoices.length > 1 ? [{ id: 'kind', label: 'Category', kind: 'radio', options: [{ value: '', label: 'All' }, ...kindChoices.map((c) => ({ value: c.key, label: `${c.key} · ${c.ads}` }))], value: kind, defaultValue: '', allLabel: 'All' }] : []),
+      ]}
+      onApply={(d) => {
+        if (d.group !== group) { setGroup(d.group); setPicked(null) }
+        if (d.measure !== measure) { setMeasure(d.measure); setDirection('desc') }
+        setLive(d.live === 'on'); setSet(d.set || ''); if ('kind' in d) setKind(d.kind || ''); if ('named' in d) setUnnamed(d.named === 'on')
+      }}
+      active={group !== 'editor' || measure !== 'score' || live || Boolean(set) || Boolean(kind) || !unnamed}
+      onClear={() => { setGroup('editor'); setPicked(null); setMeasure('score'); setDirection('desc'); setLive(false); setSet(''); setKind(''); setUnnamed(true) }} />
+    <section className="afn-card afn-stack afn-phonefilters">
       <div className="afn-tools">
         <span className="afn-label"><Users size={12} /> Add up by</span>
         <div className="afn-seg" role="group" aria-label="Add up by">
@@ -259,6 +279,7 @@ function WorkViews({ tab, data, f, update, metaOn, onPlay, onOpenAd }) {
         </div>
       )}
     </section>
+    </>
   )
   const heldNote = heldBy && (
     <p className="afn-note afn-held">

@@ -314,3 +314,90 @@ function MeetUnmatchedModal({ rows, onClose, onChanged }) {
     </div>
   ), document.body)
 }
+
+// ---- Sales → Appointment table: G Meet + Recording columns (the user's call, 2026-12-02) ----
+// The row carries meetUri / recStatus / recCount from /appointments-page (server reads only).
+// Recording opens the lead's recordings in a SIDE card (no floating cards — 2026-12-02);
+// the video link is a signed S3 URL fetched on open through /meet/lead/:phone.
+export function MeetLinkCell({ uri }) {
+  if (!uri) return <span className="meet-state">Not created</span>
+  return (
+    <a className="meet-btn meet-btn--sm" href={uri} target="_blank" rel="noopener noreferrer"
+      title={uri} onClick={(e) => e.stopPropagation()}>{Ico.video}Link</a>
+  )
+}
+export const meetRecText = (status, count) => (status === 'copied' ? `Recorded${count > 1 ? ` (${count})` : ''}`
+  : status === 'processing' || status === 'copying' ? 'Processing'
+    : status === 'failed' ? 'Copy failed' : status === 'expired' ? 'Removed after 90 days' : 'No recording')
+export function MeetRecordingCell({ row }) {
+  const [open, setOpen] = useState(false)
+  const st = row.recStatus
+  if (st !== 'copied') return <span className={`meet-state${st === 'failed' ? ' meet-state--bad' : ''}`}>{st === 'processing' || st === 'copying' ? '⏳ ' : ''}{meetRecText(st, 0)}</span>
+  return (
+    <>
+      <button type="button" className="meet-btn meet-btn--sm" onClick={(e) => { e.stopPropagation(); setOpen(true) }}>
+        {Ico.play}Watch{row.recCount > 1 ? ` (${row.recCount})` : ''}
+      </button>
+      {open && <MeetRecordingsSide phone={row.phone} name={row.name} onClose={() => setOpen(false)} />}
+    </>
+  )
+}
+function MeetRecordingsSide({ phone, name, onClose }) {
+  const [d, setD] = useState(null)
+  const [err, setErr] = useState('')
+  const [playing, setPlaying] = useState(null)
+  useEffect(() => {
+    adminApi.meetLead(phone).then((x) => {
+      setD(x)
+      const first = (x?.recordings || []).find((r) => r.status === 'copied' && r.url)
+      if (first) setPlaying(first.id)
+    }).catch((e) => setErr(e.message || 'Could not load the recordings.'))
+    const k = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [phone, onClose])
+  const recs = d?.recordings || []
+  return createPortal((
+    <div className="cld-back" onMouseDown={onClose}>
+      <aside className="cld cld--purple meet-side" role="dialog" aria-label="Recordings" onMouseDown={(e) => e.stopPropagation()}>
+        <header className="cld-head">
+          <div><h2>Recordings · {name || phone}</h2><span>{phone}{d?.coachName ? ` · ${d.coachName}` : ''}</span></div>
+          <button type="button" className="cld-x" onClick={onClose} aria-label="Close">✕</button>
+        </header>
+        <div className="cld-body meet-side-body">
+          {err ? <p className="meet-state meet-state--bad">{err}</p>
+            : !d ? <p className="meet-state">Loading…</p>
+              : !recs.length ? <p className="meet-state">No recording for this lead.</p> : (
+                <ul className="meet-recs">
+                  {recs.map((r) => (
+                    <li key={r.id} className="meet-rec">
+                      <div className="meet-rec-row">
+                        <span className="meet-rec-when">{fmtWhen(r.start_at)}{fmtMins(r.start_at, r.end_at) ? ` · ${fmtMins(r.start_at, r.end_at)}` : ''}</span>
+                        {r.coach_name && <span className="meet-rec-who">{r.coach_name}</span>}
+                        <span className="meet-rec-end">
+                          {r.status === 'copied' && r.url ? (
+                            <button type="button" className="meet-btn meet-btn--sm" onClick={() => setPlaying((p) => (p === r.id ? null : r.id))}>
+                              {Ico.play}{playing === r.id ? 'Hide' : 'Play'}
+                            </button>
+                          ) : r.noPlay ? (
+                            <span className="meet-state meet-state--bad" title={r.noPlay === 'no_storage'
+                              ? 'The video is kept in the live site’s storage, which this copy of the app cannot reach'
+                              : 'The video file is missing from storage'}>
+                              {r.noPlay === 'no_storage' ? 'Can’t play here — open it on the live site' : 'Video file missing'}
+                            </span>
+                          ) : <span className="meet-state">{meetRecText(r.status, 0)}</span>}
+                        </span>
+                      </div>
+                      {playing === r.id && r.url && (
+                        // eslint-disable-next-line jsx-a11y/media-has-caption
+                        <video className="meet-player" src={r.url} controls autoPlay preload="metadata" />
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+        </div>
+      </aside>
+    </div>
+  ), document.body)
+}

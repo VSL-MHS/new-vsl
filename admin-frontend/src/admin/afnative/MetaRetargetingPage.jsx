@@ -3,6 +3,7 @@ import { adminApi } from '../adminApi.js'
 import Loader from '../Loader.jsx'
 import './afnative.css'
 import './metaretarget.css'
+import Pager from '../Pager.jsx'
 
 /* Marketing → Meta Retargeting (the user's call, 2026-11-30).
    Only the leads whose 1:1 was CANCELLED or who were NOT CONVERTED (coach Not paid),
@@ -142,14 +143,8 @@ export default function MetaRetargetingPage({ funnelLabel = (r) => r.funnel || '
                 </tbody>
               </table>
             </div>
-            <div className="mrt-pager">
-              <span className="afn-muted">{(data?.total || 0).toLocaleString('en-IN')} leads</span>
-              <div className="afn-actions">
-                <button type="button" className="afn-btn afn-btn--sm" disabled={page <= 1 || busy} onClick={() => setPage((p) => p - 1)}>Prev</button>
-                <span className="afn-muted">Page {page} of {pages}</span>
-                <button type="button" className="afn-btn afn-btn--sm" disabled={page >= pages || busy} onClick={() => setPage((p) => p + 1)}>Next</button>
-              </div>
-            </div>
+            <Pager page={page} pages={pages} busy={busy} onPage={setPage} always
+              info={<>{(data?.total || 0).toLocaleString('en-IN')} leads</>} />
           </>
         )}
       </section>

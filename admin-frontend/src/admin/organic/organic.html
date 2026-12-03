@@ -1030,6 +1030,36 @@ html.light.app body [style*="background:rgba(255,255,255,.07)"]{background:var(-
 html.light.app svg rect[fill="#000"]{fill:#fff;stroke:var(--input)}
 html.light.app svg circle[stroke^="rgba(255,255,255"]{stroke:var(--soft)}
 html.light.app body #c-l2f{filter:drop-shadow(0 6px 14px rgba(27,21,48,.12))!important}
+/* Break-up boxes inside the Lead Generation tiles (the user's call, 2026-12-02): one clean
+   look per tile — white box with a thin border in the TILE's own colour, grey labels, dark
+   numbers, and the Overall row as a soft band in the tile's deep colour. Replaces the old
+   mixed colours (white / yellow / green "Overall", pink / blue totals from --c by position). */
+html.light.app body .kpis.expanded details.bk .bkl{background:#fff!important;border:1px solid rgba(var(--t-rgb),.2)!important;
+  border-radius:14px!important;box-shadow:0 1px 2px rgba(var(--t-rgb),.08),0 6px 16px -10px rgba(var(--t-rgb),.35)!important;padding:2px 12px!important}
+html.light.app body .kpis .bkl .row{border-top:1px solid rgba(var(--t-rgb),.1)!important;color:#5b5670!important}
+html.light.app body .kpis .bkl .row:first-child{border-top:0!important}
+html.light.app body .kpis .bkl .row span{color:#5b5670!important;font-weight:500}
+html.light.app body .kpis .bkl .row b,html.light.app body .kpis .bkl .r3 .p{color:#1b1530!important;font-weight:700}
+html.light.app body .kpis .bkl .r3 .c{color:#8a85a0!important;font-weight:500}
+html.light.app body .kpis .bkl>.row:last-child{background:rgba(var(--t-rgb),.07);margin:0 -12px!important;padding-left:12px!important;padding-right:12px!important;
+  border-top:1px solid rgba(var(--t-rgb),.18)!important;border-radius:0 0 13px 13px}
+html.light.app body .kpis .bkl>.row:last-child:first-child{border-radius:13px}
+html.light.app body .kpis .bkl>.row:last-child span,html.light.app body .kpis .bkl>.row:last-child b,
+html.light.app body .kpis .bkl>.row:last-child .p,html.light.app body .kpis .bkl>.row:last-child .c{color:var(--t-deep)!important;font-weight:800}
+html.light.app body .kpis .bkl>.row:last-child .c{font-weight:600}
+/* Overall row side padding needs !important (2026-12-03): `.kpis.expanded .bkl .row{padding:8px 0!important}`
+   above zeroed it, so "Overall" and its number sat on the box's edges. */
+/* dark: same layout, white / grey */
+html:not(.light) body .kpis.expanded details.bk .bkl{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:14px!important;box-shadow:none!important;padding:2px 12px!important}
+html:not(.light) body .kpis .bkl .row{border-top:1px solid rgba(255,255,255,.08)!important}
+html:not(.light) body .kpis .bkl .row:first-child{border-top:0!important}
+html:not(.light) body .kpis .bkl .row span,html:not(.light) body .kpis .bkl .r3 .c{color:rgba(255,255,255,.62)!important;font-weight:500}
+html:not(.light) body .kpis .bkl .row b,html:not(.light) body .kpis .bkl .r3 .p{color:#fff!important;font-weight:700}
+html:not(.light) body .kpis .bkl>.row:last-child{background:rgba(255,255,255,.06);margin:0 -12px!important;padding-left:12px!important;padding-right:12px!important;border-radius:0 0 13px 13px}
+html:not(.light) body .kpis .bkl>.row:last-child span,html:not(.light) body .kpis .bkl>.row:last-child b,
+html:not(.light) body .kpis .bkl>.row:last-child .p,html:not(.light) body .kpis .bkl>.row:last-child .c{color:#fff!important;font-weight:800}
+/* Break ups always open (2026-12-02): the per-tile Break up / Hide pill is gone */
+.kpis details.bk>summary{display:none!important}
 </style>
 </head>
 <body>
@@ -1366,14 +1396,11 @@ function setLabel(el,txt){const n=[...el.childNodes].find(x=>x.nodeType===3);n?n
 document.querySelectorAll('.kpis details.bk').forEach(d=>d.addEventListener('toggle',()=>setLabel(d.querySelector('summary'),d.open?'Hide':'Break up')));
 const VIBGYOR=['#ec4899','#5e5ce6','#0a84ff','#30d158','#ffd60a','#ff9f0a','#ff453a','#14b8a6','#a3e635','#38bdf8','#f97316','#e879f9'];
 document.querySelectorAll('.kpis .kpi').forEach((k,n)=>k.style.setProperty('--c',VIBGYOR[n%VIBGYOR.length]));
-/* double click / double tap on a tile toggles its break up */
-document.querySelectorAll('.kpis .kpi').forEach(k=>{const d=k.querySelector('details.bk');if(!d)return;
-  k.title='Double-tap for break up';k.tabIndex=0;
-  const tog=()=>{d.open=!d.open};
-  k.addEventListener('dblclick',e=>{if(e.target.closest('.bkl'))return;e.preventDefault();getSelection()?.removeAllRanges();tog()});
-  let last=0;k.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'||e.target.closest('.bkl'))return;const t=Date.now();if(t-last<320){last=0;tog()}else last=t});
-  k.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===k)tog()});
-});
+/* Break ups are ALWAYS open (the user's call, 2026-12-02): no Break up / Hide button,
+   no per-tile pill, no double tap — every tile shows its break up by default. */
+kpisEl.classList.add('expanded');
+document.querySelectorAll('.kpis details.bk').forEach(d=>{d.open=true;try{fitPop(d)}catch(e){}});
+bkAll.style.display='none';
 function route(){const v=window.__orgView==='conversion'?'conversion':'lead'; /* admin app: tabs, not the URL hash */
   ['lead','conversion'].forEach(k=>$('view-'+k).hidden=k!==v);
   document.querySelectorAll('.nav').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
@@ -1519,8 +1546,8 @@ document.addEventListener('click',e=>{const path=e.composedPath(),within=q=>path
   [['c-f5','#c-g5'],['c-m','#c-g2p,#c-g4,#c-g3p,#c-g4p']].forEach(([id,q])=>{if(pk[id]&&!within(q)){cSet(id,BASE());pk[id]=false}})});
 const cOpen=new Set();
 (()=>{const sm=$('c-sum'),b=$('cBkAll');
-  sm.addEventListener('dblclick',e=>{const t=e.target.closest('.ct');if(!t)return;getSelection()?.removeAllRanges();const i=+t.dataset.i;cOpen.has(i)?cOpen.delete(i):cOpen.add(i);t.classList.toggle('open')});
-  b.onclick=()=>{const on=!sm.classList.contains('expanded');sm.classList.toggle('expanded',on);b.classList.toggle('on',on);b.setAttribute('aria-expanded',on)}})();
+  /* always open, no button / double tap (the user's call, 2026-12-02) */
+  sm.classList.add('expanded');b.style.display='none'})();
 function l2split(){const m=$('c-f6').value,SX=(window.PAID&&PAID.splitX)||{},src=m==='all'?Object.values(SX):m==='R'?Object.entries(PAID.splitXD||{}).filter(([d])=>inR(d)).map(([,o])=>o):[SX[m]||{}];
   const g={};src.forEach(o=>Object.entries(o).forEach(([lm,c])=>{const t=(g[lm]||={form:0,call:0,none:0});t.form+=c.form||0;t.call+=c.call||0;t.none+=c.none||0}));
   const CATS=[{k:'form',l:'Form leads'},{k:'call',l:'Incoming calls'},{k:'none',l:'Not in lead sheet'}],PR={form:['#9b4dca','#3b0f55'],call:['#d9a877','#6b4423'],none:['#94a3b8','#334155']};

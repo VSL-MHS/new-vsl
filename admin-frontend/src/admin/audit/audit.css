@@ -66,6 +66,12 @@ html[data-theme="dark"] .aud-tag.is-wait { background: rgba(245, 180, 60, .16); 
 
 /* Transcript / Audit tabs */
 .aud-tabs-card .aud-tabs { padding: 0 14px; margin: 0; }
+/* Tabs at the very top of the card (the user's call, 2026-12-02): src/styles.css (the
+   funnel site's sheet, loaded here too) gives EVERY <section> 48–68px top/bottom
+   padding — this card had none of its own, so the tabs sat ~68px down with a big
+   gap under the text. No outer padding here; the tab row spans the card's full width. */
+html body .aud-tabs-card { padding: 0; overflow: hidden; }
+html body .adm-shell .aud-tabs-card .aud-tabs { display: flex; width: auto; margin: 0; padding: 4px 14px 0 !important; }
 .aud-tab-body { padding: 14px 18px 18px; max-height: 560px; overflow-y: auto; }
 .aud-blank { padding: 28px 8px; text-align: center; color: var(--vx-muted, #6b6684); font-size: 14px; line-height: 1.5; }
 .aud-blank--quiet { min-height: 160px; }
@@ -104,3 +110,33 @@ html[data-theme="dark"] .aud-tag.is-wait { background: rgba(245, 180, 60, .16); 
   .aud-voice { max-width: none; }
   .aud-kv > div { grid-template-columns: 104px minmax(0, 1fr); }
 }
+
+/* One lead's audit — side card from Sales → Leads / Appointment (2026-12-02). */
+.cld.aud-side { width: min(1240px, 96vw); }
+.aud-side-body { padding-top: 6px; }
+html body .aud-side .aud-side-tabs { display: flex; margin: 0 0 14px; }
+.aud-side-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.aud-side-item { width: 100%; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--vx-line, #ececf3);
+  border-radius: 14px; background: var(--vx-panel, #fff); font: inherit; text-align: left; cursor: pointer; color: var(--vx-ink, #1b1530); }
+.aud-side-item:hover { background: var(--vx-soft, #f7f5fc); }
+.aud-side-play { flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--vx-ink, #1b1530); color: var(--vx-panel, #fff); }
+.aud-side-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.aud-side-main b { font-size: 14px; }
+.aud-side-go { flex: none; font-size: 13px; font-weight: 700; color: var(--vx-muted, #6b6684); }
+.aud-side .aud-grid { grid-template-columns: minmax(0, 1fr) 340px; }
+@media (max-width: 1100px) { .aud-side .aud-grid { grid-template-columns: minmax(0, 1fr); } }
+/* the audit tabs card inside a side card is a <section> too — keep it flush (see audit.css top) */
+html body .aud-side .aud-tabs-card { padding: 0; }
+/* The side card is portaled outside .adm-shell, so the app's underline tabs
+   (vsl-theme.css "html body .adm-shell .mkt-tab…") don't reach it — same look here. */
+html body .aud-side .mkt-tabs { display: flex; gap: 2px; padding: 0 !important; margin: 0 0 16px; border-radius: 0; background: none;
+  border-bottom: 1px solid var(--vx-line, #ececf3); align-items: flex-end; }
+html body .aud-side .aud-tabs-card .mkt-tabs { margin: 0; padding: 4px 14px 0 !important; }
+html body .aud-side .mkt-tab, html body .aud-side .mkt-tab:not(.is-active),
+html body .aud-side .mkt-tab.is-active, html body .aud-side .mkt-tab.is-active:hover {
+  background: transparent !important; box-shadow: none !important; transform: none !important;
+  border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important;
+  padding: 12px 14px 11px !important; color: var(--vx-muted, #6b6684) !important; font-weight: 600; }
+html body .aud-side .mkt-tab:not(.is-active):hover { color: var(--vx-ink, #1b1530) !important; border-bottom-color: var(--vx-input, #e4e2ee) !important; }
+html body .aud-side .mkt-tab.is-active, html body .aud-side .mkt-tab.is-active:hover {
+  color: var(--vx-accent-ink, #5b21b6) !important; border-bottom-color: var(--vx-accent, #6d28f0) !important; font-weight: 700; }

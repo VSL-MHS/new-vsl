@@ -291,5 +291,8 @@ export async function recordingsForLead(phone) {
       ORDER BY r.start_at DESC NULLS LAST`, [phone])
   return Promise.all(rows.map(async ({ s3_key: key, ...r }) => ({
     ...r, url: key && r.status === 'copied' && s3Enabled() ? await s3SignedUrl(key, 3 * 3600) : null,
+    // Copied, but this server has no video storage keys (local copies never do) → no play link;
+    // the page says so instead of a bare "Recorded" (the user's call, 2026-12-03).
+    noPlay: r.status === 'copied' && !(key && s3Enabled()) ? (key ? 'no_storage' : 'no_file') : null,
   })))
 }

@@ -591,7 +591,8 @@ async function catalog() {
     if (BLOCK_TABLES.has(r.t) || BLOCK_COL.test(r.col) || r.typ === 'bytea') continue
     // DB restructure link columns (2026-11-26) are not offered yet — same shapes as before.
     // paid_leads (2026-11-30): the L1 / L2 paid sheets — Sales → Paid Leads only, not offered here.
-    if (['lead_id', 'person_id', 'manager_id', 'assistant_manager_id'].includes(r.col) || ['people', 'funnels', 'data_rule_breaks', 'paid_leads'].includes(r.t)) continue
+    // lead_ids (2026-12-03): every Lead ID ever given (0017) — not offered yet either.
+    if (['lead_id', 'person_id', 'manager_id', 'assistant_manager_id'].includes(r.col) || ['people', 'funnels', 'data_rule_breaks', 'paid_leads', 'lead_ids'].includes(r.t)) continue
     ;(tables[r.t] ||= {})[r.col] = r.typ
   }
   _catalog = tables; _catalogAt = Date.now()

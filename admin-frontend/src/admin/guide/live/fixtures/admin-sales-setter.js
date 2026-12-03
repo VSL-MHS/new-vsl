@@ -50,6 +50,17 @@ export default [
     const r = fromSetter('^\\/caller\\/queue$').data(ctx)
     return { ...r, rows: (r.rows || []).map((x, i) => ({ ...x, assigned_user_id: SETTERS[i % SETTERS.length].id })) }
   } },
+  // Caller insights Live / Record (2026-12-03): every lead in one status, so each row adds up.
+  { method: 'GET', path: /^\/caller\/breakdown$/, data: (ctx) => {
+    const rec = ctx?.query?.mode === 'record'
+    const row = (id, u, np, cb, nb, fx, rs, sh, ns, ca, mv, cv) => ({ id, untouched: u, not_picked: np, call_back: cb, not_booked: nb,
+      booked: fx + rs + sh + ns + ca, moved: 0, parked: 0, b_fixed: fx, b_rescheduled: rs, b_showed: sh, b_no_show: ns, b_cancelled: ca, c_noshow: Math.min(1, ca), c_resched: 0, c_fixed: ca - Math.min(1, ca), converted: cv,
+      total: u + np + cb + nb + fx + rs + sh + ns + ca })
+    return { mode: rec ? 'record' : 'live', setters: [
+      row(701, 12, 40, 18, 30, 6, 2, 28, 3, 9, 7, 9), row(702, 8, 35, 11, 22, 4, 1, 19, 2, 6, 4, 5),
+      row(703, 15, 28, 9, 19, 5, 3, 22, 1, 7, 2, 7), row(704, 4, 31, 14, 25, 3, 2, 15, 4, 5, 6, 3)] }
+  } },
+  { method: 'GET', path: /^\/caller\/breakdown\/leads$/, data: (ctx) => fromSetter('^\\/caller\\/queue$').data(ctx) },
   fromSetter('^\\/setters\\/leaderboard$'),
   fromSetter('^\\/setter\\/goals$'),
   { method: 'GET', path: /^\/setter\/response-time$/, data: { day: { leads: 18, called: 15, waiting: 3, avgSecs: 742 }, night: { leads: 9, called: 9, waiting: 0, avgSecs: 2310 } } },

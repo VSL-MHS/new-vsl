@@ -10,8 +10,10 @@
 // The Audit tabs are blank on purpose — the user will say what goes there.
 // Server: routes/call-audit.js (read-only).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { adminApi } from '../adminApi.js'
 import { RecPlay } from '../Admin.jsx'
+import Pager from '../Pager.jsx'
 import './audit.css'
 
 const fmtWhen = (v) => {
@@ -33,35 +35,34 @@ const words = (k) => String(k).replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUp
 const TAG_CLS = { Converted: 'is-ok', 'Not converted': 'is-no', 'Follow up': 'is-wait', 'No show': 'is-no' }
 
 // ---------------------------------------------------------------- list views
+const AUD_PAGE = 50
+// Numbered pages (Pager, the user's call, 2026-12-02 — was "Show more"): each page is
+// its own request of AUD_PAGE rows; a new search goes back to page 1.
 function useList(load) {
   const [q, setQ] = useState('')
+  const [page, setPage] = useState(1)
   const [rows, setRows] = useState(null)
   const [total, setTotal] = useState(0)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  useEffect(() => { setPage(1) }, [q])
   useEffect(() => {
     let live = true
-    setRows(null); setErr('')
+    setErr(''); setBusy(true)
+    if (page === 1) setRows(null)
     const t = setTimeout(() => {
-      load({ q: q.trim(), offset: 0 })
+      load({ q: q.trim(), offset: (page - 1) * AUD_PAGE, limit: AUD_PAGE })
         .then((d) => { if (live) { setRows(d?.rows || []); setTotal(Number(d?.total) || 0) } })
         .catch((e) => { if (live) { setRows([]); setErr(e.message || 'Could not load.') } })
-    }, q ? 300 : 0)
+        .finally(() => { if (live) setBusy(false) })
+    }, q && page === 1 ? 300 : 0)
     return () => { live = false; clearTimeout(t) }
-  }, [q, load])
-  const more = async () => {
-    if (busy) return
-    setBusy(true)
-    try {
-      const d = await load({ q: q.trim(), offset: (rows || []).length })
-      setRows((r) => [...(r || []), ...(d?.rows || [])]); setTotal(Number(d?.total) || 0)
-    } catch { /* keep what is shown */ } finally { setBusy(false) }
-  }
-  return { q, setQ, rows, total, busy, err, more }
+  }, [q, page, load])
+  return { q, setQ, rows, total, busy, err, page, setPage }
 }
 
 function ListShell({ list, placeholder, head, children, empty, noun = ['recording', 'recordings'] }) {
-  const { q, setQ, rows, total, busy, err, more } = list
+  const { q, setQ, rows, total, busy, err, page, setPage } = list
   return (
     // Same pieces as Call Records (cc-search-row / cc-table) so it looks like the app.
     <div className="aud-list">
@@ -80,11 +81,9 @@ function ListShell({ list, placeholder, head, children, empty, noun = ['recordin
           </tbody>
         </table>
       </div>
-      {rows && rows.length < total && (
-        <div className="adm-pager">
-          <span className="adm-pager-info">Showing {rows.length.toLocaleString('en-IN')} of {total.toLocaleString('en-IN')}</span>
-          <button type="button" className="adm-pager-btn" onClick={more} disabled={busy}>{busy ? 'Loading…' : 'Show more'}</button>
-        </div>
+      {rows && total > AUD_PAGE && (
+        <Pager page={page} pages={Math.ceil(total / AUD_PAGE)} busy={busy} onPage={(n) => { setPage(n); window.scrollTo({ top: 0 }) }}
+          info={<>{((page - 1) * AUD_PAGE + 1).toLocaleString('en-IN')}–{Math.min(page * AUD_PAGE, total).toLocaleString('en-IN')} of {total.toLocaleString('en-IN')}</>} />
       )}
     </div>
   )
@@ -314,7 +313,7 @@ function CallAudit({ id, onBack }) {
   const c = d?.call
   return (
     <div className="aud-detail">
-      <button type="button" className="aud-back" onClick={onBack}>← All calls</button>
+      {onBack && <button type="button" className="aud-back" onClick={onBack}>← All calls</button>}
       {err ? <p className="reg-error">{err}</p> : !d ? <p className="aud-muted">Loading…</p> : (
         <div className="aud-grid">
           <div className="aud-main">
@@ -341,7 +340,7 @@ function HcVideo({ id, onBack }) {
   const v = d?.video
   return (
     <div className="aud-detail">
-      <button type="button" className="aud-back" onClick={onBack}>← All videos</button>
+      {onBack && <button type="button" className="aud-back" onClick={onBack}>← All videos</button>}
       {err ? <p className="reg-error">{err}</p> : !d ? <p className="aud-muted">Loading…</p> : (
         <div className="aud-grid aud-grid--video">
           <div className="aud-main">
@@ -384,4 +383,67 @@ export default function AuditPage() {
       {open?.kind === 'video' && <HcVideo id={open.id} onBack={() => setOpen(null)} />}
     </div>
   )
+}
+
+// ---- One lead's audit, from Sales → Leads / Appointment (the user's call, 2026-12-02) ----
+// The Audit button on a lead's row opens THIS lead's recordings in a SIDE card (no
+// floating cards), each opening the same view as the Audit page. ONE kind only (the
+// user's call, 2026-12-02): `start` = 'setter' (Sales → Leads: the setter's calls —
+// CallAudit, transcript + audit) or 'hc' (Appointment: the coach's 1:1 videos —
+// HcVideo). No tabs. One recording → straight into it; several → a list first.
+const last10 = (p) => String(p || '').replace(/\D/g, '').slice(-10)
+export function LeadAuditSide({ phone, name, start = 'setter', onClose }) {
+  const tab = start === 'hc' ? 'hc' : 'setter'
+  const [list, setList] = useState(null)
+  const [err, setErr] = useState('')
+  const [open, setOpen] = useState(null)       // { kind: 'call' | 'video', id }
+  useEffect(() => {
+    const mine = (rows) => (rows || []).filter((r) => last10(r.phone) === last10(phone))
+    const load = tab === 'hc' ? adminApi.auditHcVideos : adminApi.auditSetterCalls
+    load({ q: last10(phone), limit: 200 }).then((d) => {
+      const rows = mine(d?.rows)
+      setList(rows)
+      if (rows.length === 1) setOpen({ kind: tab === 'hc' ? 'video' : 'call', id: rows[0].id })
+    }).catch((e) => { setList([]); setErr(e.message || (tab === 'hc' ? 'Could not load the videos.' : 'Could not load the calls.')) })
+    const k = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [phone, tab, onClose])
+  return createPortal((
+    <div className="cld-back" onMouseDown={onClose}>
+      <aside className="cld cld--purple aud-side" role="dialog" aria-label="Audit" onMouseDown={(e) => e.stopPropagation()}>
+        <header className="cld-head">
+          <div><h2>{tab === 'hc' ? 'Coach 1:1 audit' : 'Setter call audit'} · {name || phone}</h2>
+            <span>{phone}{list ? ` · ${list.length} ${tab === 'hc' ? `video${list.length === 1 ? '' : 's'}` : `call${list.length === 1 ? '' : 's'}`}` : ''}</span></div>
+          <button type="button" className="cld-x" onClick={onClose} aria-label="Close">✕</button>
+        </header>
+        <div className="cld-body aud-side-body">
+          {err && <p className="reg-error">{err}</p>}
+          {/* "← All calls / videos" only when there are several to go back to (the user's call, 2026-12-02). */}
+          {open?.kind === 'call' ? <CallAudit id={open.id} onBack={list && list.length > 1 ? () => setOpen(null) : null} />
+            : open?.kind === 'video' ? <HcVideo id={open.id} onBack={list && list.length > 1 ? () => setOpen(null) : null} />
+              : list === null ? <p className="aud-muted">Loading…</p>
+                : !list.length ? <p className="aud-blank">{tab === 'hc' ? 'No 1:1 video recorded for this lead yet.' : 'No setter call recording for this lead yet.'}</p> : (
+                  <ul className="aud-side-list">
+                    {list.map((r) => (
+                      <li key={r.id}>
+                        <button type="button" className="aud-side-item" onClick={() => setOpen({ kind: tab === 'hc' ? 'video' : 'call', id: r.id })}>
+                          <span className="aud-side-play"><PlayIcon /></span>
+                          <span className="aud-side-main">
+                            <b>{tab === 'hc' ? (r.coach_name || 'Coach') : (r.setter_name || 'Setter')}</b>
+                            <span className="aud-muted">{fmtWhen(r.at)}{tab === 'hc'
+                              ? (r.end_at && r.at ? ` · ${clock((new Date(r.end_at) - new Date(r.at)) / 1000)}` : '')
+                              : `${r.secs ? ` · ${clock(r.secs)}` : ''} · ${r.direction === 'in' || r.direction === 'inbound' ? 'Incoming' : 'Outgoing'}`}</span>
+                          </span>
+                          {tab === 'hc' && r.tag && <span className={`aud-tag ${TAG_CLS[r.tag] || ''}`}>{r.tag}</span>}
+                          <span className="aud-side-go">Audit →</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+        </div>
+      </aside>
+    </div>
+  ), document.body)
 }

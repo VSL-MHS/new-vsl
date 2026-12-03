@@ -98,3 +98,9 @@ html body .adm-dialog.meet-unm { width: min(760px, calc(100vw - 32px)) !importan
   .meet-unm-dd { width: 100%; }
   .meet-unm-acts { width: 100%; }
 }
+
+/* Sales → Appointment: Recording side card (2026-12-02) — narrower than the lead drawers. */
+.cld.meet-side { width: min(720px, 96vw); }
+.meet-side-body { padding-top: 16px; }
+.meet-side .meet-recs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.meet-side .meet-player { max-height: none; }

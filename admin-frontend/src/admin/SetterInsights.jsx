@@ -10,6 +10,7 @@ import Loader from './Loader.jsx'
 import { EfficiencyList, classifyLocation, SegToggle, usePersistentState, setDT } from './Admin.jsx'
 import CardLeadsDrawer from './CardLeadsDrawer.jsx'
 import './sales-setter.css'
+import Pager from './Pager.jsx'
 const NUM = (v) => Number(v || 0).toLocaleString('en-IN')
 const PCT = (n, d) => (d ? `${((n / d) * 100).toFixed(1)}%` : '0.0%')
 
@@ -27,8 +28,6 @@ const ICON = {
   userX: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4" /><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7M17 8l5 5M22 8l-5 5" /></svg>,
   userCheck: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4" /><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7M16 11l2 2 4-4" /></svg>,
 }
-const BUCKETS = ['assigned', 'untouched', 'follow_up', 'not_picked', 'not_eligible', 'eligible', 'cancelled', 'no_show', 'showed',
-  'nb_from_noshow', 'nb_from_resched', 'nb_from_fixed']
 const dur = (s) => {
   if (s == null) return '—'
   if (s < 60) return `${s}s`
@@ -39,57 +38,48 @@ const dur = (s) => {
   return `${Math.floor(h / 24)}d ${h % 24}h`
 }
 
-// Caller insights → List: every card's number per setter (one row each), in
-// the same order as the cards.
-const INSIGHT_COLS = [
-  { b: 'assigned', label: 'Assigned' }, { b: 'untouched', label: 'Untouched' }, { b: 'follow_up', label: 'Call Back' },
-  { b: 'not_picked', label: 'Not Picked' }, { b: 'not_eligible', label: 'Not Booked' }, { b: 'eligible', label: 'Booked' },
+// Caller insights → List (the user's call, 2026-12-03): every card is a column, in the cards'
+// order, one row per setter, from the same ONE-status count as the cards — so a setter's
+// Untouched + Call Back + Not Picked + Not Booked + Booked = their Assigned, and the three
+// "→ Cancelled" columns add up to Cancelled. Unassigned has no setter, so it has no column.
+const BD_COLS = [
+  { k: 'total', label: 'Assigned', strong: true }, { k: 'untouched', label: 'Untouched' },
+  { k: 'call_back', label: 'Call Back' }, { k: 'not_picked', label: 'Not Picked' },
+  { k: 'not_booked', label: 'Not Booked' }, { k: 'booked', label: 'Booked' },
   { r: 'day', label: 'Response 9–6' }, { r: 'night', label: 'Response 6–9' },
-  { b: 'cancelled', label: 'Cancelled' }, { b: 'no_show', label: 'Not Show Up' }, { b: 'showed', label: 'Show Up' },
-  { b: 'nb_from_noshow', label: 'Not Show Up → Cancelled' }, { b: 'nb_from_resched', label: 'Rescheduled → Cancelled' },
-  { b: 'nb_from_fixed', label: 'Appt Fixed → Cancelled' },
+  { k: 'b_cancelled', label: 'Cancelled' }, { k: 'b_no_show', label: 'Not Show Up' }, { k: 'b_showed', label: 'Show Up' },
+  { k: 'c_noshow', label: 'Not Show Up → Cancelled' }, { k: 'c_resched', label: 'Rescheduled → Cancelled' },
+  { k: 'c_fixed', label: 'Appt Fixed → Cancelled' },
 ]
-// The dashboard's date filter → the queue's registered-date range.
-const rangeOpts = (from, to) => (from || to ? { range: 'custom', from, to } : {})
-function InsightsList({ api, ids, nameById, from = '', to = '' }) {
-  const [per, setPer] = useState(null)     // { bucket: { id: n } }
-  const [resp, setResp] = useState({})     // { id: { day, night } }
+const bdVal = (r, k) => (r[k] || 0)
+function BreakdownList({ api, rows, ids, nameById, from = '', to = '' }) {
+  const [resp, setResp] = useState({})     // { id: { day, night } } — in the page dates, like the cards
   useEffect(() => {
     let live = true
-    const load = () => {
-      // One request per card for ALL the picked setters together (?perOwner=1).
-      Promise.all(BUCKETS.map((b) => api.callerQueue(b, null, { limit: 1, perOwner: true, ...rangeOpts(from, to) }).then((d) => d?.byOwner || {}).catch(() => ({}))))
-        .then((all) => { if (live) setPer(Object.fromEntries(BUCKETS.map((b, i) => [b, all[i]]))) })
-      api.setterResponseTime({ perOwner: true }).then((d) => { if (live) setResp(d?.byOwner || {}) }).catch(() => {})
-    }
-    load()
-    const t = setInterval(load, 60 * 1000)
-    return () => { live = false; clearInterval(t) }
-  }, [api, from, to])
-  if (per === null) return <div className="ss-insights-empty"><Loader inline /></div>
-  const rows = [...ids].sort((a, b) => String(nameById[a] || '').localeCompare(String(nameById[b] || '')))
-  const cell = (c, id) => (c.r ? dur(resp[id]?.[c.r]?.avgSecs) : NUM(per[c.b]?.[id] || 0))
-  const total = (c) => (c.r ? '' : NUM(rows.reduce((t, id) => t + (Number(per[c.b]?.[id]) || 0), 0)))
+    api.setterResponseTime({ perOwner: true, from, to }).then((d) => { if (live) setResp(d?.byOwner || {}) }).catch(() => {})
+    return () => { live = false }
+  }, [api, rows, from, to])
+  // ids may arrive as text ("701") and the server's as numbers (701) — match them as text
+  const byId = new Map((rows || []).map((r) => [String(r.id), r]))
+  const list = [...ids].map(String).sort((a, b) => String(nameById[a] || '').localeCompare(String(nameById[b] || '')))
+  const cell = (c, id) => (c.r ? dur(resp[id]?.[c.r]?.avgSecs) : NUM(bdVal(byId.get(id) || {}, c.k)))
+  const sum = (c) => (c.r ? '' : NUM(list.reduce((t, id) => t + bdVal(byId.get(id) || {}, c.k), 0)))
   return (
     <div className="set-card ss-insights-card">
       <div className="set-table-wrap">
         <table className="set-table ss-insights-table">
-          <thead>
-            <tr><th>#</th><th>Setter</th>{INSIGHT_COLS.map((c) => <th key={c.label}>{c.label}</th>)}</tr>
-          </thead>
+          <thead><tr><th>#</th><th>Setter</th>{BD_COLS.map((c) => <th key={c.label}>{c.label}</th>)}</tr></thead>
           <tbody>
-            {rows.map((id, i) => (
+            {list.map((id, i) => (
               <tr key={id}>
                 <td>{i + 1}</td>
                 <td className="ss-insights-name">{nameById[id] || `User #${id}`}</td>
-                {INSIGHT_COLS.map((c) => <td key={c.label} className="ss-insights-num">{cell(c, id)}</td>)}
+                {BD_COLS.map((c) => <td key={c.label} className={`ss-insights-num${c.strong ? ' ss-bd-total' : ''}`}>{cell(c, id)}</td>)}
               </tr>
             ))}
           </tbody>
-          {rows.length > 1 && (
-            <tfoot>
-              <tr><td /><td className="ss-insights-name">Total</td>{INSIGHT_COLS.map((c) => <td key={c.label} className="ss-insights-num">{total(c)}</td>)}</tr>
-            </tfoot>
+          {list.length > 1 && (
+            <tfoot><tr><td /><td className="ss-insights-name">Total</td>{BD_COLS.map((c) => <td key={c.label} className="ss-insights-num">{sum(c)}</td>)}</tr></tfoot>
           )}
         </table>
       </div>
@@ -105,40 +95,42 @@ export function CallerInsights({ api, ids, nameById = {}, from = '', to = '', vi
   // 2026-11-30, matches Overall Leads) or by the day they were ASSIGNED —
   // remembered per browser. New key so everyone starts on Registration.
   const [effBasis, setEffBasis] = usePersistentState('ss-eff-basis-v2', 'registered')
+  // Record only (the user's call, 2026-12-03 — Live removed): the leads given to each setter in
+  // the dates, in their status now, ONE status per lead so the columns add up.
+  const lmode = 'record'
+  const record = true
+  const idsKey = [...ids].sort().join(',')
+  const [bd, setBd] = useState(null)               // { setters: [...] }
   const [counts, setCounts] = useState({})
   const [resp, setResp] = useState(null)
   // A clicked card → its leads in the side panel (CardLeadsDrawer), with Move.
   const [openCard, setOpenCard] = useState(null) // { title, theme, b }
   const [tick, setTick] = useState(0)            // bump after a Move to refresh the numbers
+  // Cards, List and the card panels follow the page's date filter (by registered date) — the
+  // user's call, 2026-12-03 (on 2026-12-02 they had been made live / all dates, which read as
+  // wrong next to the dates picked above). Efficiency follows it too.
   const loadCard = useCallback((offset) => (openCard?.b === 'unassigned'
-    ? adminApi.unassignedLeads({ from, to, limit: 200, offset })
-    : api.callerQueue(openCard.b, null, { limit: 200, offset, ...rangeOpts(from, to) })), [openCard, api, from, to])
+    ? adminApi.unassignedLeads({ ...(record ? { from, to } : {}), limit: 200, offset })
+    : openCard?.st
+      ? adminApi.callerBreakdownLeads({ mode: lmode, ids: [...ids], from, to, status: openCard.st, limit: 200, offset })
+      : api.callerQueue(openCard.b, null, { limit: 200, offset })), [openCard, api, from, to, lmode, record, idsKey]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     let live = true
     const load = () => {
       // Totals only — one row per bucket is enough for the card numbers.
-      Promise.all(BUCKETS.map((b) => api.callerQueue(b, null, { limit: 1, ...rangeOpts(from, to) }).then((d) => Number(d?.total) || 0).catch(() => null)))
-        .then((n) => { if (live) setCounts((c) => ({ ...c, ...Object.fromEntries(BUCKETS.map((b, i) => [b, n[i]])) })) })
-      api.setterResponseTime().then((d) => { if (live) setResp(d) }).catch(() => {})
+      adminApi.callerBreakdown({ mode: lmode, ids: [...ids], from, to }).then((d) => { if (live) setBd(d) }).catch(() => { if (live) setBd({ setters: [] }) })
+      // Response 9–6 / 6–9 follow the page dates too (the user's call, 2026-12-03)
+      api.setterResponseTime({ from, to }).then((d) => { if (live) setResp(d) }).catch(() => {})
       // Unassigned has no setter, so it is one count for everyone (plain admin call).
-      adminApi.unassignedCount({ from, to }).then((d) => Number(d?.total) || 0).catch(() => null)
+      adminApi.unassignedCount(record ? { from, to } : {}).then((d) => Number(d?.total) || 0).catch(() => null)
         .then((v) => { if (live) setCounts((c) => ({ ...c, unassigned: v })) })
     }
     load()
     const t = setInterval(load, 60 * 1000)
     return () => { live = false; clearInterval(t) }
-  }, [api, from, to, tick])
+  }, [api, tick, from, to, lmode, idsKey]) // eslint-disable-line react-hooks/exhaustive-deps
   const n = (b) => (counts[b] == null ? '—' : String(counts[b]).padStart(2, '0'))
-  const respSub = (w) => (!w || !w.leads ? 'No leads yet today' : `${w.called} of ${w.leads} called${w.waiting ? ` · ${w.waiting} waiting` : ''}`)
-  const row1 = [
-    { title: 'Assigned', b: 'assigned', theme: 'red', icon: ICON.phone },
-    { title: 'Unassigned', b: 'unassigned', theme: 'purple', icon: ICON.userX },
-    { title: 'Untouched', b: 'untouched', theme: 'teal', icon: ICON.inbox },
-    { title: 'Call Back', b: 'follow_up', theme: 'amber', icon: ICON.swap },
-    { title: 'Not Picked', b: 'not_picked', theme: 'purple', icon: ICON.ban },
-    { title: 'Not Booked', b: 'not_eligible', theme: 'blue', icon: ICON.calX },
-    { title: 'Booked', b: 'eligible', theme: 'green', icon: ICON.calCheck },
-  ]
+  const respSub = (w) => (!w || !w.leads ? (from || to ? 'No leads in these dates' : 'No leads yet today') : `${w.called} of ${w.leads} called${w.waiting ? ` · ${w.waiting} waiting` : ''}`)
   return (
     <>
         <div className="ss-insights-head ss-insights-head--near">
@@ -148,55 +140,66 @@ export function CallerInsights({ api, ids, nameById = {}, from = '', to = '', vi
           {/* Which day a setter's lead counts on (the user's call, 2026-11-16):
               Assigned = the day it reached them (production's rule), Registration =
               the day it registered. */}
+          {view !== 'efficiency' && (
+            <span className="ss-insights-note">Leads given to each setter in the dates — status now</span>
+          )}
           {view === 'efficiency' && (
             <SegToggle value={effBasis} onChange={setEffBasis} title="Count leads by"
               options={[{ value: 'registered', label: 'Registration' }, { value: 'assigned', label: 'Assigned' }]} />
           )}
         </div>
         {view === 'efficiency' ? <EfficiencyList kind="setter" ids={ids} from={from} to={to} basis={effBasis} />
-          : view === 'list' ? <InsightsList api={api} ids={ids} nameById={nameById} from={from} to={to} /> : (<>
-        {/* Every card in ONE grid, four to a row, all the same size (the user's call,
-            2026-11-15 — admin page only; the setter's own dashboard is unchanged). */}
-        <div className="sdc-grid sdc-grid--setter ss-kpis">
-          {row1.map((c) => (
-            <div className={`sdc sdc--${c.theme} sdc--click`} key={c.title} role="button" tabIndex={0}
+          : view === 'list' ? (bd === null ? <div className="ss-insights-empty"><Loader inline /></div>
+            : <BreakdownList api={api} rows={bd.setters} ids={ids} nameById={nameById} from={from} to={to} />) : (<>
+        {(() => {
+          // The old cards (the user's call, 2026-12-03), every value from the ONE-status count:
+          //   Assigned = Untouched + Call Back + Not Picked + Not Booked + Booked
+          //   Cancelled = Not Show Up → Cancelled + Rescheduled → Cancelled + Appt Fixed → Cancelled
+          // Cancelled / Not Show Up / Show Up are parts of Booked (it also holds upcoming and
+          // rescheduled 1:1s, which have no card here).
+          const t = (k) => (bd === null ? null : (bd.setters || []).reduce((n, r) => n + bdVal(r, k), 0))
+          const num = (v) => (v == null ? '—' : NUM(v))
+          const card = (c) => (
+            <div className={`sdc sdc--${c.theme} sdc--click`} key={c.title} title={c.hint} role="button" tabIndex={0}
               onClick={() => setOpenCard(c)} onKeyDown={(e) => { if (e.key === 'Enter') setOpenCard(c) }}>
               <span className="sdc-icon">{c.icon}</span>
               <div className="sdc-title">{c.title}</div>
-              <div className="sdc-num">{n(c.b)}</div>
+              <div className="sdc-num">{c.v}</div>
             </div>
-          ))}
-          {[
-            { key: 'day', title: 'Response 9–6', theme: 'sky', icon: ICON.sun, hint: 'Leads that came in today 9 AM – 6 PM: average time from registration to the first call' },
-            { key: 'night', title: 'Response 6–9', theme: 'night', icon: ICON.moon, hint: 'Leads that came in 6 PM yesterday – 9 AM today: average time from registration to the first call' },
-          ].map((c) => (
+          )
+          const resp1 = (c) => (
             <div className={`sdc sdc--${c.theme} sdc--resp`} key={c.key} title={c.hint}>
               <span className="sdc-icon">{c.icon}</span>
               <div className="sdc-title">{c.title}</div>
               <div className="sdc-num">{dur(resp?.[c.key]?.avgSecs)}</div>
               <div className="sdc-sub">{resp ? respSub(resp[c.key]) : ' '}</div>
             </div>
-          ))}
-          {[
-            { title: 'Cancelled', b: 'cancelled', theme: 'amber', icon: ICON.calX },
-            { title: 'Not Show Up', b: 'no_show', theme: 'red', icon: ICON.userX },
-            { title: 'Show Up', b: 'showed', theme: 'green', icon: ICON.userCheck },
-            // Booked leads the setter later cancelled, by where their 1:1 stood then.
-            { title: 'Not Show Up → Cancelled', b: 'nb_from_noshow', theme: 'red', icon: ICON.calX,
-              hint: 'Leads the coach marked Not showed up that the setter then cancelled' },
-            { title: 'Rescheduled → Cancelled', b: 'nb_from_resched', theme: 'amber', icon: ICON.calX,
-              hint: 'Leads whose 1:1 was rescheduled that the setter then cancelled' },
-            { title: 'Appt Fixed → Cancelled', b: 'nb_from_fixed', theme: 'blue', icon: ICON.calX,
-              hint: 'Leads with an Appointment fixed that the setter then cancelled' },
-          ].map((c) => (
-            <div className={`sdc sdc--${c.theme} sdc--click`} key={c.title} title={c.hint} role="button" tabIndex={0}
-              onClick={() => setOpenCard(c)} onKeyDown={(e) => { if (e.key === 'Enter') setOpenCard(c) }}>
-              <span className="sdc-icon">{c.icon}</span>
-              <div className="sdc-title">{c.title}</div>
-              <div className="sdc-num">{n(c.b)}</div>
+          )
+          return (
+            <div className="sdc-grid sdc-grid--setter ss-kpis">
+              {card({ title: 'Assigned', st: 'all', theme: 'red', icon: ICON.phone, v: num(t('total')),
+                hint: `${record ? 'Leads given to these setters in the dates' : 'Every lead these setters have now'} = Untouched + Call Back + Not Picked + Not Booked + Booked` })}
+              {card({ title: 'Unassigned', b: 'unassigned', theme: 'purple', icon: ICON.userX, v: n('unassigned'),
+                hint: record ? 'Leads registered in the dates that no setter has' : 'Leads no setter has right now' })}
+              {card({ title: 'Untouched', st: 'untouched', theme: 'teal', icon: ICON.inbox, v: num(t('untouched')), hint: 'Never called' })}
+              {card({ title: 'Call Back', st: 'call_back', theme: 'amber', icon: ICON.swap, v: num(t('call_back')) })}
+              {card({ title: 'Not Picked', st: 'not_picked', theme: 'purple', icon: ICON.ban, v: num(t('not_picked')) })}
+              {card({ title: 'Not Booked', st: 'not_booked', theme: 'blue', icon: ICON.calX, v: num(t('not_booked')) })}
+              {card({ title: 'Booked', st: 'booked', theme: 'green', icon: ICON.calCheck, v: num(t('booked')), hint: 'Ever booked a 1:1' })}
+              {resp1({ key: 'day', title: 'Response 9–6', theme: 'sky', icon: ICON.sun, hint: 'Leads that registered 9 AM – 6 PM on the picked days: average time from registration to the first call' })}
+              {resp1({ key: 'night', title: 'Response 6–9', theme: 'night', icon: ICON.moon, hint: 'Leads that registered 6 PM – 9 AM on the picked days: average time from registration to the first call' })}
+              {card({ title: 'Cancelled', st: 'label:cancelled', theme: 'amber', icon: ICON.calX, v: num(t('b_cancelled')), hint: 'Booked, then cancelled — split in the last three cards' })}
+              {card({ title: 'Not Show Up', st: 'label:no_show', theme: 'red', icon: ICON.userX, v: num(t('b_no_show')) })}
+              {card({ title: 'Show Up', st: 'label:showed', theme: 'green', icon: ICON.userCheck, v: num(t('b_showed')) })}
+              {card({ title: 'Not Show Up → Cancelled', st: 'cx:noshow', theme: 'red', icon: ICON.calX, v: num(t('c_noshow')),
+                hint: 'Cancelled after the coach marked Not showed up' })}
+              {card({ title: 'Rescheduled → Cancelled', st: 'cx:resched', theme: 'amber', icon: ICON.calX, v: num(t('c_resched')),
+                hint: 'Cancelled after the 1:1 had been rescheduled' })}
+              {card({ title: 'Appt Fixed → Cancelled', st: 'cx:fixed', theme: 'blue', icon: ICON.calX, v: num(t('c_fixed')),
+                hint: 'Cancelled while the appointment was still just fixed' })}
             </div>
-          ))}
-        </div>
+          )
+        })()}
         </>)}
         {openCard && (
           <CardLeadsDrawer title={openCard.title} theme={openCard.theme} load={loadCard} canMove
@@ -634,6 +637,16 @@ function DemoDetails({ ids, status = '', from = '', to = '', kind = '', board = 
     try { const d = await fetchPage(res.rows.length); setRes((r) => ({ ...r, rows: [...r.rows, ...(d.rows || [])] })) } catch { /* keep what we have */ }
     setMore(false)
   }
+  // Numbered pages of 50 (Pager, the user's call, 2026-12-02 — was "Load more"): a page
+  // past what's loaded fetches the next lot.
+  const SSD_PER = 50
+  const [page, setPage] = useState(1)
+  useEffect(() => { setPage(1) }, [cur])
+  useEffect(() => {
+    if (res && res.rows.length < res.total && res.rows.length < page * SSD_PER && !more) loadMore()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, res, more])
+  const pageRows = res ? res.rows.slice((page - 1) * SSD_PER, page * SSD_PER) : []
   return createPortal((
     <div className="adm-overlay ssd-modal-back" onClick={onClose}>
       <div className="ssd-modal" role="dialog" aria-label={`${card.title} details`} onClick={(e) => e.stopPropagation()}>
@@ -660,9 +673,9 @@ function DemoDetails({ ids, status = '', from = '', to = '', kind = '', board = 
                   <table className="set-table ssd-table">
                     <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>{kind === 'hc' ? 'Health Coach' : 'Setter'}</th>{!cur.missing && <th>Saved answer</th>}<th>Registered</th></tr></thead>
                     <tbody>
-                      {res.rows.map((r, i) => (
+                      {pageRows.map((r, i) => (
                         <tr key={r.phone}>
-                          <td className="set-num">{i + 1}</td><td><b>{r.name || '—'}</b></td><td>{r.phone}</td>
+                          <td className="set-num">{(page - 1) * SSD_PER + i + 1}</td><td><b>{r.name || '—'}</b></td><td>{r.phone}</td>
                           <td>{r.setter_name || '—'}</td>{!cur.missing && <td>{r.value || '—'}</td>}<td className="set-reg">{setDT(r.registered_at)}</td>
                         </tr>
                       ))}
@@ -670,10 +683,9 @@ function DemoDetails({ ids, status = '', from = '', to = '', kind = '', board = 
                     </tbody>
                   </table>
                 </div>
-                {res.rows.length < res.total && (
-                  <button type="button" className="adm-btn adm-btn-ghost ssd-loadmore" disabled={more} onClick={loadMore}>
-                    {more ? 'Loading…' : `Load more (${NUM(res.total - res.rows.length)} left)`}
-                  </button>
+                {res.total > SSD_PER && (
+                  <Pager page={page} pages={Math.ceil(res.total / SSD_PER)} busy={more && pageRows.length === 0} onPage={setPage}
+                    info={<>{NUM((page - 1) * SSD_PER + 1)}–{NUM(Math.min(page * SSD_PER, res.total))} of {NUM(res.total)}</>} />
                 )}
               </>
             )}

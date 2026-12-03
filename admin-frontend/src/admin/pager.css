@@ -1,0 +1,30 @@
+/* Numbered pager (Pager.jsx, 2026-12-02): ← 1 2 3 4 5 … 12 →. Current page = filled
+   circle in the app accent; the rest plain numbers; arrows muted until usable.
+   `html body` so it wins over the older per-page pager rules it replaces. */
+html body .pgr { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap;
+  margin: 14px 0 4px; padding: 6px 0; font-family: inherit; }
+html body .pgr-info { margin-right: auto; font-size: 13px; color: var(--vx-muted, #6b6684); font-variant-numeric: tabular-nums; }
+html body .pgr-nums { display: flex; align-items: center; gap: 6px; margin: 0 auto; }
+html body .pgr-info + .pgr-nums { margin: 0 0 0 auto; }
+html body .pgr button.pgr-num, html body .pgr button.pgr-arrow {
+  min-width: 38px; height: 38px; padding: 0 6px; border: 0 !important; border-radius: 999px !important;
+  background: transparent !important; box-shadow: none !important; transform: none !important;
+  display: inline-flex; align-items: center; justify-content: center;
+  font: inherit; font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums;
+  color: var(--vx-ink, #1b1530) !important; cursor: pointer; transition: background .15s ease, color .15s ease; }
+html body .pgr button.pgr-num:hover:not(.is-on):not(:disabled) { background: var(--vx-soft, #f4f2fa) !important; }
+html body .pgr button.pgr-num.is-on { background: var(--vx-accent, #6d28f0) !important; color: #fff !important; font-weight: 700; cursor: default; }
+html body .pgr button.pgr-arrow { color: var(--vx-accent, #6d28f0) !important; }
+html body .pgr button.pgr-arrow:hover:not(:disabled) { background: var(--vx-soft, #f4f2fa) !important; }
+html body .pgr button.pgr-arrow:disabled { color: var(--vx-input, #cfcbe0) !important; cursor: default; }
+html body .pgr button.pgr-num:disabled:not(.is-on) { opacity: .5; cursor: default; }
+html body .pgr-gap { min-width: 28px; text-align: center; color: var(--vx-muted, #6b6684); font-size: 16px; letter-spacing: 1px; user-select: none; }
+@media (max-width: 560px) {
+  html body .pgr { gap: 8px; }
+  html body .pgr-info { margin: 0; width: 100%; text-align: center; }
+  html body .pgr-nums { margin: 0 auto !important; gap: 2px; }
+  html body .pgr button.pgr-num, html body .pgr button.pgr-arrow { min-width: 34px; height: 34px; font-size: 15px; }
+}
+/* inside a footer row that already has its own count text */
+html body .pgr.pgr--inline { margin: 0; padding: 0; }
+html body .pgr.pgr--inline .pgr-nums { margin: 0; }

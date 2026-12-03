@@ -45,6 +45,7 @@ for (let i = 0; i < 28; i++) {
   LEADS.push({
     _fk: fk,
     arr_id: 9000 + i,
+    lead_id: 618400 - i * 37, // Sales → Leads' Lead ID column (2026-12-03)
     registered_at: reg,
     name: `${FIRST[i % FIRST.length]} Demo`,
     phone: `90000007${pad(i + 10)}`,

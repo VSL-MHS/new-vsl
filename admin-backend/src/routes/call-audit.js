@@ -21,11 +21,15 @@ import { meetConfigured, tokenFor } from '../lib/google-meet.js'
 
 export const callAuditRouter = Router()
 
+// The Audit page left the Sales menu (2026-12-02): a lead's audit now opens from the
+// Audit button on Sales → Leads and Sales → Appointment, so those two pages' ticks
+// open it too (the old Audit tick still works).
+const AUDIT_KEYS = ['appointfix', 'appointfix:audit', 'appointfix:leads', 'appointfix:appointments']
 function canSee(req) {
   if (!req.userId) return req.role === 'admin'
   const p = req.pages
-  if (Array.isArray(p)) return p.includes('appointfix') || p.includes('appointfix:audit')
-  return Boolean(p && ((p.appointfix && p.appointfix.view) || (p['appointfix:audit'] && p['appointfix:audit'].view)))
+  if (Array.isArray(p)) return AUDIT_KEYS.some((k) => p.includes(k))
+  return Boolean(p && AUDIT_KEYS.some((k) => p[k] && p[k].view))
 }
 callAuditRouter.use((req, res, next) => (canSee(req) ? next() : res.status(403).json({ error: 'audit only' })))
 

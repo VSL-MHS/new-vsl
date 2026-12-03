@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import TimeRangePicker from './TimeRangePicker.jsx'
 import useScrollLock from './useScrollLock.js'
+import { usePhoneFilterExtra, useRegisterFilterHost } from './phoneFilterExtra.js'
 
 /* ==========================================================================
    The phone filter, as the same two-step drawer the Leads and Fixed Appointments pages use:
@@ -32,6 +33,10 @@ export default function PhoneFilterDrawer({ open, topics, onApply, onClose, extr
   const [topic, setTopic] = useState(null)
   const [q, setQ] = useState('')
   useScrollLock(open)
+  // The page frame's own controls (Ad Farmer's numbers / Show band / pages) join this drawer on
+  // a phone — phoneFilterExtra.js (2026-12-03).
+  useRegisterFilterHost()
+  const frameExtra = usePhoneFilterExtra()
 
   useEffect(() => {
     if (open) { setDraft(initial(topics)); setTopic(null); setQ('') }
@@ -139,6 +144,7 @@ export default function PhoneFilterDrawer({ open, topics, onApply, onClose, extr
               </button>
             ))}
             {extra}
+            {frameExtra}
           </div>
         </div>
         <div className="afdrawer-foot">

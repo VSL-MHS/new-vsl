@@ -171,3 +171,47 @@
    not pages, so no page padding. */
 .afn.afn-shell { padding: 0; gap: 0; }
 .afn.afhead { padding: 0; gap: 0; display: block; }
+
+/* Phone Filter drawer: Ad Farmer's numbers, Show band and pages (2026-12-03 — they left the
+   page frame on a phone and live in the one Filter button). The drawer is portalled to
+   <body>, so these are plain (not .afn-scoped) classes. */
+.pfx { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--vx-line, #e7e4f0); }
+.pfx-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 8px 14px;
+  border: 1px solid var(--vx-line, #e7e4f0); border-radius: 12px; background: var(--vx-card, #fff); font: inherit; color: inherit; text-align: left; }
+.pfx-btn { cursor: pointer; width: 100%; }
+.pfx-lab { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 14px; }
+.pfx-nums { display: inline-flex; gap: 12px; font-variant-numeric: tabular-nums; font-weight: 700; }
+.pfx-nums small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--vx-muted, #6b6684); }
+.pfx-pages { display: flex; flex-direction: column; gap: 8px; }
+.pfx-pagelist { display: flex; flex-wrap: wrap; gap: 8px; }
+.pfx-page { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--vx-line, #e7e4f0); background: var(--vx-card, #fff);
+  font: inherit; font-size: 13px; font-weight: 600; color: inherit; cursor: pointer; }
+.pfx-page.is-on { background: var(--crm-primary, #5b21b6); border-color: transparent; color: #fff; }
+
+/* Phones: ONE row — Next · Set · Ad + Filter (the user's call, 2026-12-03). "Saved" and the ⋯
+   page menu are not drawn on a phone; the pages' own Filter buttons are hidden — this one
+   presses them. Ads Data / Creative / Results: the controls card is the Filter sheet. */
+.afn .afn-phonerow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; min-height: 40px; }
+.afn .afn-phonerow .counters { display: flex; gap: 14px; min-width: 0; }
+.afn .afn-phonerow .counter { display: flex; flex-direction: column; line-height: 1.15; }
+.afn .afn-phonerow .counter__key { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--vx-muted, #6b6684); }
+.afn .afn-phonerow .counter__val { font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--vx-ink, #1b1530); }
+.afn .afn-phonerow .counter--muted .counter__val { color: var(--vx-muted, #6b6684); }
+.afn .afn-filterbtn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 15px; border-radius: 12px;
+  border: 1.5px solid var(--vx-line, #e7e4f0); background: var(--vx-panel, #fff); color: var(--vx-accent-ink, #5b21b6);
+  font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.afn .afn-filterbtns { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.afn .afn-clearx { width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--vx-line, #e7e4f0); background: var(--vx-panel, #fff); color: var(--vx-ink, #1b1530); cursor: pointer; padding: 0; }
+/* The pages' own phone filter buttons (AfPhoneFilter, Analytics, Lead registry): never drawn on a
+   desktop (AfPhoneFilter) and hidden on a phone — the shell's row presses them. On a phone the
+   controls they replace are hidden: Results' date + switches, Creative's controls card, Ads
+   Data's controls (its search box stays). */
+.afn-mobfilter { display: none; }
+@media (max-width: 760px) {
+  .afn-mobfilter { display: contents; }
+  .adf-wrap :is(.ma-mobfilter-wrap, .leads-mobfilter-wrap, .afn-mobfilter) :is(.sd-mobfilter-btn, .sd-mobclear) { display: none !important; }
+  .adf-wrap :is(.afn-phonefilters, .afn-deskdate, .afn-deskonly) { display: none !important; }
+  .adf-wrap .afn-toolbar > :not(:first-child), .adf-wrap .afn-toolbar > .afn-tools:first-child > :not(.afn-search) { display: none !important; }
+  .adf-wrap .afn-toolbar > .afn-tools:first-child .afn-search { flex: 1 1 auto; width: 100%; }
+}

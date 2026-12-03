@@ -218,6 +218,15 @@ export const adminApi = {
   // …every matching lead at once, for the page's Export CSV (recorded in Audit Logs as a download).
   metaRetargetingExport: ({ kind = 'all', q = '', days = 15 } = {}) =>
     req(`/meta-retargeting/export?${new URLSearchParams({ kind, q, days: String(days) })}`),
+  // Marketing → Retargeting (2026-12-03): uploaded INACTIVE leads — their own table, in no lead count.
+  inactiveLeads: ({ q = '', page = 1, size = 50 } = {}) =>
+    req(`/inactive-leads?${new URLSearchParams({ q, page: String(page), size: String(size) })}`),
+  inactiveLeadsExport: ({ q = '' } = {}) => req(`/inactive-leads/export?${new URLSearchParams({ q })}`),
+  uploadInactiveLeads: (file, onProgress) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    return postFormProgress('/inactive-leads/upload', fd, onProgress)
+  },
   // The signed-in setter's own WhatsApp reply alerts (bell list).
   myWaReplies: () => req('/wa-retarget/my-replies'),
   // REAL WhatsApp send of a board's start template to the typed test numbers.
@@ -236,7 +245,7 @@ export const adminApi = {
   operationsPage: (f = {}) => req(`/operations?${new URLSearchParams(Object.entries(f).filter(([, v]) => v !== '' && v != null).map(([k, v]) => [k, String(v)]))}`),
   opsStudent: (tail) => req(`/operations/student/${encodeURIComponent(tail)}`),
   // One job's run log (newest first) and one run with every lead it touched.
-  cronJobRuns: (id) => req(`/cron-jobs/${encodeURIComponent(id)}/runs`),
+  cronJobRuns: (id, { limit = 100, changed = false } = {}) => req(`/cron-jobs/${encodeURIComponent(id)}/runs?limit=${limit}${changed ? '&changed=1' : ''}`),
   cronJobRun: (id, n) => req(`/cron-jobs/${encodeURIComponent(id)}/runs/${encodeURIComponent(n)}`),
   // Agent page → Setter Lead Logic Agent: its switch, Leads Logic set-up, and the leads it shared.
   // Agent page — HC Lead Assign Agent: settings + its decisions (from/to = IST days).
@@ -580,7 +589,13 @@ export const adminApi = {
     if (to) p.set('to', to)
     return req(`/caller/talk-time?${p}`)
   },
-  setterResponseTime: ({ perOwner = false } = {}) => req(`/setter/response-time?funnel=all${perOwner ? '&perOwner=1' : ''}`),
+  // Caller insights Live / Record (2026-12-03): every lead in one status, so the columns add up.
+  callerBreakdown: ({ mode = 'live', ids = [], from = '', to = '' } = {}) => req(`/caller/breakdown?${new URLSearchParams({
+    mode, ids: ids.join(','), ...(mode === 'record' ? { from, to } : {}) })}`),
+  callerBreakdownLeads: ({ mode = 'live', ids = [], from = '', to = '', status = 'all', limit = 200, offset = 0 } = {}) => req(`/caller/breakdown/leads?${new URLSearchParams({
+    mode, ids: ids.join(','), status, limit, offset, ...(mode === 'record' ? { from, to } : {}) })}`),
+  // from/to (YYYY-MM-DD): leads registered in those days, split 9–6 / 6–9 by registration hour; none = today's windows
+  setterResponseTime: ({ perOwner = false, from = '', to = '' } = {}) => req(`/setter/response-time?funnel=all${perOwner ? '&perOwner=1' : ''}${from ? `&from=${from}` : ''}${to ? `&to=${to}` : ''}`),
   unassignedCount: ({ from = '', to = '' } = {}) => req(`/sales/unassigned-count?funnel=all${from || to ? `&range=custom${from ? `&from=${from}` : ''}${to ? `&to=${to}` : ''}` : ''}`),
   unassignedLeads: ({ from = '', to = '', limit = 200, offset = 0 } = {}) => req(`/sales/unassigned-leads?funnel=all&limit=${limit}&offset=${offset}${from || to ? `&range=custom${from ? `&from=${from}` : ''}${to ? `&to=${to}` : ''}` : ''}`),
   setterApptCount: (month) => req(`/setter/appt-count?month=${encodeURIComponent(month)}&funnel=all`),

@@ -17,6 +17,9 @@ export const SUGAR_BANDS = ['250+', '200-250', '150-200', 'No Diabetes']
 export const PROFESSIONS = ['Private', 'Govt', 'Daily wages', 'Retired', 'House wife', 'Business', 'Others']
 export const sugarBand = (v) => ({ '300 above': '250+', '250-300': '250+', '200-250': '200-250', '160-200': '150-200', 'no sugar': 'No Diabetes' }[String(v || '').trim().toLowerCase()] || '')
 export const ONBOARD_FIELDS = [
+  // Name first (the user's call, 2026-12-02): starts as the lead's name, the coach may
+  // correct it, and it is the name Sales → Requests → Converted Leads (and Approved) show.
+  { k: 'name', label: 'Name', wide: true, key: true },
   { k: 'altPhone', label: 'Alternate No.', type: 'tel' },
   { k: 'email', label: 'Email ID', type: 'email' },
   { k: 'age', label: 'Age', type: 'number' },
@@ -45,13 +48,14 @@ export const ONBOARD_FIELDS = [
 // The coach's 1:1 form asks ALL of these when the outcome is Paid (the user's call,
 // 2026-11-23) — every one required. What a field starts as there: the lead's own
 // number for App Access No., VSL for Tag, the setter's age; the rest blank.
-export function onboardDefaults({ phone, age, profession, sugar } = {}) {
+export function onboardDefaults({ name, phone, age, profession, sugar } = {}) {
   const a = String(age || '')
   return {
+    name: String(name || '').trim(),
     altPhone: '', email: '', age: /^\d{1,3}$/.test(a) ? a : '', studentType: '', studentCategory: '',
-    profession: String(profession || '').trim(), sugarLevel: sugarBand(sugar), kitDelivery: 'Need to Dispatch', kitStatus: 'Pending', conversionMode: '',
+    profession: String(profession || '').trim(), sugarLevel: sugarBand(sugar), kitDelivery: 'Need to Dispatch', kitStatus: 'Pending', conversionMode: 'Online',   // Online / Tamil by default (2026-12-02)
     appAccessNo: String(phone || '').replace(/\D/g, '').slice(-10),
-    language: '', tag: 'VSL', address: '', medicalHistory: '',
+    language: 'Tamil', tag: 'VSL', address: '', medicalHistory: '',
   }
 }
 // Students Type ⇄ the lead's level (hc_data.level, which every dashboard counts by).
@@ -69,17 +73,66 @@ export function optionsFor(fd, value, extra = []) {
   return v && !base.includes(v) ? [...base, v] : base
 }
 
-export function onboardProblem(v, required = false) {
-  const val = (k) => String(v?.[k] ?? '').trim()
-  const digits = (k) => val(k).replace(/\D/g, '')
-  for (const fd of ONBOARD_FIELDS) {
-    const x = val(fd.k)
-    if (!x) { if (required && !fd.optional) return { k: fd.k, msg: `${fd.label} is required` }; continue }
-    if ((fd.k === 'altPhone' || fd.k === 'appAccessNo') && digits(fd.k).length < 10) return { k: fd.k, msg: `${fd.label}: enter a 10-digit number` }
-    if (fd.k === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)) return { k: fd.k, msg: 'Enter a valid email' }
-    if (fd.k === 'age' && !(Number(x) > 0 && Number(x) < 120)) return { k: fd.k, msg: 'Enter an age in years' }
+// Field rules (the user's call, 2026-12-02) — admin-backend's cleanOnboard / onboardBad
+// repeat them, so a form that slips past these is still refused on save.
+// Alternate No. / App Access No. = an Indian mobile: exactly 10 digits starting 6–9;
+// a +91 or 0 in front is dropped.
+const PHONE_KEYS = new Set(['altPhone', 'appAccessNo'])
+export const mobile10 = (v) => {
+  const d = String(v ?? '').replace(/\D/g, '')
+  return d.length === 12 && d.startsWith('91') ? d.slice(2) : d.length === 11 && d.startsWith('0') ? d.slice(1) : d
+}
+export const isMobile10 = (v) => /^[6-9]\d{9}$/.test(mobile10(v))
+// name@domain.tld — ending 2–6 letters (.com, .in, .online …), no spaces / commas, no
+// "..", no dot at either end of the name. The big mail providers must be spelled
+// exactly, and gmail look-alikes (gamil.com, g.mail.com, gmail.comi — all seen in the
+// leads, 2026-12-02) get a "did you mean" — this is the message, '' = fine.
+const MAIL_HOSTS = { gmail: ['gmail.com'], yahoo: ['yahoo.com', 'yahoo.co.in', 'yahoo.in'], hotmail: ['hotmail.com'], outlook: ['outlook.com', 'outlook.in'],
+  live: ['live.com', 'live.in'], rediffmail: ['rediffmail.com'], icloud: ['icloud.com'], ymail: ['ymail.com'] }
+const GMAIL_TYPO = /^(gamil|gmial|gimal|gmal|gmai|gmil|gnail|gmaill|gmali|gmsil|gmail)$/
+export function emailIssue(v) {
+  const e = String(v ?? '').trim().toLowerCase()
+  const bad = 'Enter a valid email, like name@gmail.com'
+  if (!/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,6}$/.test(e) || e.includes('..') || /^\.|\.@/.test(e)) {
+    return /@g\.?m[a-z]*\.?[a-z]*$/.test(e) ? 'Check the email — did you mean @gmail.com?' : bad
   }
-  return null
+  const host = e.split('@')[1]
+  const first = host.split('.')[0]
+  if (MAIL_HOSTS[first] && !MAIL_HOSTS[first].includes(host)) return `Check the email — did you mean @${MAIL_HOSTS[first][0]}?`
+  if (host !== 'gmail.com' && (GMAIL_TYPO.test(first) || /gmail/.test(host.replace(/\./g, '')))) return 'Check the email — did you mean @gmail.com?'
+  return ''
+}
+export const emailOk = (v) => !emailIssue(v)
+// What a box lets through while typing: phones and age take digits only (a pasted
+// "+91 98765 43210" becomes 9876543210), email takes no spaces.
+export function typedOnboard(k, raw) {
+  const s = String(raw ?? '')
+  if (PHONE_KEYS.has(k)) {
+    let d = s.replace(/\D/g, '')
+    if (d.length > 10 && d.startsWith('91')) d = d.slice(2)
+    else if (d.length > 10 && d.startsWith('0')) d = d.slice(1)
+    return d.slice(0, 10)
+  }
+  if (k === 'age') return s.replace(/\D/g, '').slice(0, 3)
+  if (k === 'email') return s.replace(/\s/g, '')
+  return s
+}
+// Every problem, as { [k]: msg } — `required` = every field must be filled (the coach
+// form); otherwise only a typed value is checked (the admin's card).
+export function onboardErrors(v, required = false) {
+  const out = {}
+  for (const fd of ONBOARD_FIELDS) {
+    const x = String(v?.[fd.k] ?? '').trim()
+    if (!x) { if (required && !fd.optional) out[fd.k] = `${fd.label} is required`; continue }
+    if (PHONE_KEYS.has(fd.k) && !isMobile10(x)) out[fd.k] = `${fd.label}: enter a 10-digit mobile number`
+    else if (fd.k === 'email' && emailIssue(x)) out[fd.k] = emailIssue(x)
+    else if (fd.k === 'age' && !(/^\d{1,3}$/.test(x) && Number(x) >= 1 && Number(x) <= 119)) out[fd.k] = 'Enter an age in years (1–119)'
+  }
+  return out
+}
+export function onboardProblem(v, required = false) {
+  const [k, msg] = Object.entries(onboardErrors(v, required))[0] || []
+  return k ? { k, msg } : null
 }
 
 // 'level 1' → L1, 'level 2' → L2, 'level 1 & 2' → L1&L2.
@@ -91,6 +144,9 @@ function initialOf(row) {
   const ob = row?.hc_data?.onboard || {}
   const age = String(row?.setter_note?.age || '')
   return {
+    // the lead's own name until the coach / admin corrects it (lead_name = the CRM name;
+    // row.name from /conversions is already the onboarding name when one is saved)
+    name: ob.name || row?.lead_name || row?.name || '',
     altPhone: ob.altPhone || '',
     email: ob.email ?? realEmail(row?.email),
     age: ob.age || (/^\d{1,3}$/.test(age) ? age : ''),
@@ -100,9 +156,9 @@ function initialOf(row) {
     sugarLevel: ob.sugarLevel ?? sugarBand(row?.setter_note?.sugar_level),
     kitDelivery: ob.kitDelivery || 'Need to Dispatch',
     kitStatus: ob.kitStatus || 'Pending',
-    conversionMode: ob.conversionMode || '',
+    conversionMode: ob.conversionMode || 'Online',   // default Online / Tamil (the user's call, 2026-12-02)
     appAccessNo: ob.appAccessNo ?? String(row?.phone || '').replace(/\D/g, '').slice(-10),
-    language: ob.language || '',
+    language: ob.language || 'Tamil',
     tag: 'VSL',
     address: ob.address || '',
     medicalHistory: ob.medicalHistory || '',
@@ -120,17 +176,12 @@ export default function ConversionOnboardCard({ row, mode = 'approve', onClose, 
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   }, [onClose, busy])
-  const set = (k) => (e) => { const v = e.target.value; setF((s) => ({ ...s, [k]: v })); setErrs((x) => ({ ...x, [k]: '' })) }
+  const set = (k) => (e) => { const v = typedOnboard(k, e.target.value); setF((s) => ({ ...s, [k]: v })); setErrs((x) => ({ ...x, [k]: '' })) }
 
   const check = () => {
-    const e = {}
     // Every field is optional (the user's call, 2026-11-22) — only a value that IS
-    // typed must look right.
-    const digits = (v) => String(v || '').replace(/\D/g, '')
-    if (f.altPhone && digits(f.altPhone).length < 10) e.altPhone = 'Enter a 10-digit number'
-    if (f.appAccessNo && digits(f.appAccessNo).length < 10) e.appAccessNo = 'Enter a 10-digit number'
-    if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = 'Enter a valid email'
-    if (f.age && !(Number(f.age) > 0 && Number(f.age) < 120)) e.age = 'Enter an age in years'
+    // typed must look right (the same rules as the coach's form).
+    const e = onboardErrors(f, false)
     setErrs(e)
     return !Object.keys(e).length
   }
@@ -171,7 +222,8 @@ export default function ConversionOnboardCard({ row, mode = 'approve', onClose, 
               ) : fd.area ? (
                 <textarea rows={2} value={f[fd.k]} onChange={set(fd.k)} />
               ) : (
-                <input type={fd.type || 'text'} inputMode={fd.type === 'tel' || fd.type === 'number' ? 'numeric' : undefined} value={f[fd.k]} onChange={set(fd.k)} />
+                <input type={fd.type === 'email' ? 'email' : 'text'} inputMode={fd.type === 'tel' || fd.type === 'number' ? 'numeric' : fd.type === 'email' ? 'email' : undefined}
+                  value={f[fd.k]} onChange={set(fd.k)} />
               )}
               {errs[fd.k] && <small className="cob-err">{errs[fd.k]}</small>}
             </label>

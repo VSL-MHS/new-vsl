@@ -46,6 +46,9 @@ export const NAV = [
   /* New page (the user's call, 2026-11-30): afnative/MetaRetargetingPage.jsx — Cancelled / Not converted leads
      whose status has not changed for 15 days. Drawn by the admin shell. */
   { id: "metaretarget", label: "Meta Retargeting", more: true, external: true },
+  /* New page (the user's call, 2026-12-03): afnative/InactiveLeadsPage.jsx — upload INACTIVE leads, kept out of
+     Sales → Leads and every lead count. Drawn by the admin shell. */
+  { id: "retarget", label: "Retargeting", more: true, external: true },
 ];
 
 export const ON_BAR = NAV.filter((n) => !n.more);

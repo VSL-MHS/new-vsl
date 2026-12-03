@@ -2,7 +2,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { adminApi } from './adminApi.js'
 import Select from './Select.jsx'
 import PhoneFilterDrawer from './PhoneFilterDrawer.jsx'
-import TimeRangePicker, { triggerLabel } from './TimeRangePicker.jsx'
+import Pager from './Pager.jsx'
 
 /* ==========================================================================
    AUDIT LOGS — who did what, and when. Every sign-in (and failed one), every create / update /
@@ -26,6 +26,7 @@ const fmtWhen = (iso) => {
     })
   } catch { return String(iso || '') }
 }
+const DAY_LABEL = { 1: 'Today', 5: 'Last 5 days', 7: 'Last 7 days' }
 const dayKey = (iso) => { try { return new Date(iso).toLocaleDateString('en-CA', { timeZone: IST }) } catch { return '' } }
 const dayLabel = (key) => {
   if (!key) return ''
@@ -99,8 +100,12 @@ export default function AuditLogs() {
   const [user, setUser] = useState('')
   const [action, setAction] = useState('')
   const [moduleF, setModuleF] = useState('')
-  const [from, setFrom] = useState('')
-  const [to, setTo] = useState('')
+  // Date: 1D · 5D · 7D only (the user's call, 2026-12-02) — the log keeps 7 days (older
+  // entries are deleted every hour), so a longer range would only show nothing.
+  // 1D = today, 5D = today and the 4 days before (IST); 7D = everything kept (no bound).
+  const [days, setDays] = useState('7')
+  const to = days === '7' ? '' : dayKey(new Date().toISOString())
+  const from = days === '7' ? '' : dayKey(new Date(Date.now() - (Number(days) - 1) * 86400000).toISOString())
   const [hideRoutine, setHideRoutine] = useState(true)
   const [page, setPage] = useState(1)
   const [data, setData] = useState(null)
@@ -162,14 +167,14 @@ export default function AuditLogs() {
     } catch { setErr('Could not export — try again.') }
     setExporting(false)
   }
-  const clearFilters = () => { setUser(''); setAction(''); setModuleF(''); setFrom(''); setTo('') }
+  const clearFilters = () => { setUser(''); setAction(''); setModuleF(''); setDays('7') }
 
   // what is switched on, as removable chips (phones; the wide layout shows the controls themselves)
   const chips = []
   if (user) chips.push({ k: 'user', text: facets.users.find((u) => u.value === user)?.label || 'One person', off: () => setUser('') })
   if (action) chips.push({ k: 'action', text: `Action: ${action}`, off: () => setAction('') })
   if (moduleF) chips.push({ k: 'module', text: `Module: ${moduleF}`, off: () => setModuleF('') })
-  if (dateOn) chips.push({ k: 'date', text: triggerLabel(from, to), off: () => { setFrom(''); setTo('') } })
+  if (dateOn) chips.push({ k: 'date', text: DAY_LABEL[days], off: () => setDays('7') })
 
   const badge = (r) => <span className={`aud-badge aud-badge--${r.ok ? r.category : 'failed'}`}>{r.action}</span>
   const toggle = (id) => setOpen((o) => (o === id ? null : id))
@@ -182,7 +187,7 @@ export default function AuditLogs() {
           <div className="aud-eyebrow">System administration</div>
           <h2 className="aud-title">Audit Logs</h2>
           <p className="aud-sub">
-            <span className="aud-sub-long">Who did what, and when — sign-ins, user and permission changes, calls, uploads, exports and more.</span>
+            <span className="aud-sub-long">Who did what, and when — sign-ins, user and permission changes, calls, uploads, exports and more. Kept for the last 7 days.</span>
             <span className="aud-sub-short">Who did what, and when</span>
           </p>
         </div>
@@ -225,8 +230,12 @@ export default function AuditLogs() {
         </div>
         <div className="aud-field aud-desk aud-field--date">
           <span>Date</span>
-          <TimeRangePicker from={from} to={to} defaultPreset="max" persist={false} storageKey="aud-range"
-            onChange={(f, t) => { setFrom(f || ''); setTo(t || '') }} />
+          <div className="seg-toggle aud-days" role="group" aria-label="Date">
+            {['1', '5', '7'].map((d) => (
+              <button key={d} type="button" className={`seg-btn${days === d ? ' is-active' : ''}`} aria-pressed={days === d}
+                title={DAY_LABEL[d]} onClick={() => setDays(d)}>{d}D</button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -298,11 +307,8 @@ export default function AuditLogs() {
       </div>
 
       {total > PAGE_SIZE && (
-        <div className="aud-pager">
-          <button type="button" className="aud-btn" disabled={page <= 1 || loading} onClick={() => { setPage((p) => Math.max(1, p - 1)); window.scrollTo({ top: 0 }) }}>‹ Previous</button>
-          <span>Page {page} of {pages}</span>
-          <button type="button" className="aud-btn" disabled={page >= pages || loading} onClick={() => { setPage((p) => Math.min(pages, p + 1)); window.scrollTo({ top: 0 }) }}>Next ›</button>
-        </div>
+        <Pager page={page} pages={pages} busy={loading} onPage={(n) => { setPage(n); window.scrollTo({ top: 0 }) }}
+          info={<>{((page - 1) * PAGE_SIZE + 1).toLocaleString('en-IN')}–{Math.min(page * PAGE_SIZE, total).toLocaleString('en-IN')} of {total.toLocaleString('en-IN')}</>} />
       )}
 
       <PhoneFilterDrawer open={drawer} onClose={() => setDrawer(false)}
@@ -313,9 +319,10 @@ export default function AuditLogs() {
             options: [{ value: '', label: 'All actions' }, ...facets.actions.map((a) => ({ value: a, label: a }))] },
           { id: 'module', label: 'Module', kind: 'radio', value: moduleF, defaultValue: '', allLabel: 'All modules',
             options: [{ value: '', label: 'All modules' }, ...facets.modules.map((m) => ({ value: m, label: m }))] },
-          { id: 'date', label: 'Date', kind: 'range', value: { from, to }, defaultValue: { from: '', to: '' }, allLabel: 'All dates' },
+          { id: 'date', label: 'Date', kind: 'radio', value: days, defaultValue: '7', allLabel: DAY_LABEL['7'],
+            options: ['1', '5', '7'].map((d) => ({ value: d, label: DAY_LABEL[d] })) },
         ]}
-        onApply={(d) => { setUser(d.user); setAction(d.action); setModuleF(d.module); setFrom(d.date.from || ''); setTo(d.date.to || '') }} />
+        onApply={(d) => { setUser(d.user); setAction(d.action); setModuleF(d.module); setDays(d.date || '7') }} />
     </section>
   )
 }

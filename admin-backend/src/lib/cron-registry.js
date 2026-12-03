@@ -11,7 +11,9 @@
 // Run logs (the user's call, 2026-11-16): every run also leaves ONE log entry —
 // when it started and ended, how long it took, ok or the error, the job's note,
 // its counts, and the leads it touched (new / updated / added to a sheet /
-// shared …). The last KEEP_RUNS runs per job are kept in memory and in a small
+// shared …). The runs of the last KEEP_DAYS days per job (the user's call, 2026-12-03 —
+// was the last 300 runs, which meant 5 hours for an every-minute job and weeks for a
+// rare one) are kept in memory and in a small
 // file per job (logs/cron/<job>.runs.log, one JSON line per run), so a restart
 // keeps the history. A job returns either its note (a string) or
 // { note, counts, items } — items = [{ phone, name, what, detail }].
@@ -23,7 +25,9 @@ import { fileURLToPath } from 'node:url'
 const jobs = new Map()
 const BOOTED_AT = Date.now()
 
-const KEEP_RUNS = 300            // per job
+const KEEP_DAYS = 7              // per job: runs older than this are dropped
+const KEEP_MS = KEEP_DAYS * 24 * 60 * 60 * 1000
+const MAX_RUNS = 20000           // safety cap (an every-minute job makes ~10,080 in 7 days)
 const MAX_ITEMS = 2000           // leads listed in one run's log
 const LOG_DIR = process.env.CRON_LOG_DIR
   || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../logs/cron')
@@ -37,16 +41,23 @@ function loadHistory(id) {
     runs = fs.readFileSync(logFile(id), 'utf8').split('\n').filter(Boolean)
       .map((l) => { try { return JSON.parse(l) } catch { return null } }).filter(Boolean)
   } catch { /* no file yet */ }
-  history.set(id, runs.slice(-KEEP_RUNS))
+  history.set(id, prune(runs))
+}
+// Only the runs that started in the last KEEP_DAYS days (and at most MAX_RUNS). Runs are
+// oldest first, so the old ones are a block at the front.
+function prune(runs) {
+  const cut = Date.now() - KEEP_MS
+  let i = 0
+  while (i < runs.length && !(Number(runs[i]?.startAt) >= cut)) i += 1
+  if (runs.length - i > MAX_RUNS) i = runs.length - MAX_RUNS
+  return i ? runs.slice(i) : runs
 }
 
 // Keep the run, and append it to the job's file. Every 50 runs the file is
-// rewritten with only the kept runs, so it never grows past ~KEEP_RUNS lines.
+// rewritten with only the kept runs (the last KEEP_DAYS days), so it never holds much more.
 // A file problem never stops a job.
 function keepRun(id, run) {
-  const runs = history.get(id) || []
-  runs.push(run)
-  if (runs.length > KEEP_RUNS) runs.splice(0, runs.length - KEEP_RUNS)
+  const runs = prune([...(history.get(id) || []), run])
   history.set(id, runs)
   const n = (appendsSinceTrim.get(id) || 0) + 1
   appendsSinceTrim.set(id, n)
@@ -58,12 +69,16 @@ function keepRun(id, run) {
 }
 
 // GET /cron-jobs/:id/runs — newest first, without the lead lists (just how many).
-export function cronJobRuns(id, { limit = 100 } = {}) {
+// `changed` = only runs that touched a lead or failed — worked out over ALL kept runs,
+// so it reaches back the whole 7 days, not just the newest page. `total` = how many match.
+export function cronJobRuns(id, { limit = 100, changed = false } = {}) {
   const job = jobs.get(id)
   if (!job) return null
-  const runs = (history.get(id) || []).slice(-limit).reverse()
+  const all = prune(history.get(id) || [])
+  const pick = changed ? all.filter((r) => (r.items && r.items.length) || r.ok === false) : all
+  const runs = pick.slice(-limit).reverse()
     .map(({ items, ...r }) => ({ ...r, itemCount: items ? items.length : 0 }))
-  return { id, name: job.name, kept: KEEP_RUNS, runs }
+  return { id, name: job.name, keepDays: KEEP_DAYS, total: pick.length, all: all.length, runs }
 }
 // GET /cron-jobs/:id/runs/:n — one run with every lead it touched.
 export function cronJobRun(id, n) {

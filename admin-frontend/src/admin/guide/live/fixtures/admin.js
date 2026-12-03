@@ -227,6 +227,19 @@ export default [
     const rows = want ? hit.filter((r) => r.level === want) : hit
     return { rows, counts, total: rows.length, page: 1, size: 50, sheets: [] }
   } },
+  // Marketing → Retargeting: uploaded INACTIVE leads (own table, in no lead count). Made-up people.
+  { method: 'GET', path: /^\/inactive-leads(\/export)?$/, data: ({ query }) => {
+    const ago = (d) => new Date(Date.now() - d * 86400000).toISOString()
+    const all = [
+      { id: 4, phone: '9790011223', name: 'Kavitha R', email: 'kavitha.r@example.com', city: 'Coimbatore', note: 'Joined 2024 webinar', extra: { Source: 'Old FB list' }, in_crm: false, source_file: 'old-webinar-2024.xlsx', uploaded_by_name: 'Admin', created_at: ago(2), updated_at: ago(2) },
+      { id: 3, phone: '9790022334', name: 'Prakash M', email: '', city: 'Salem', note: '', extra: null, in_crm: true, source_file: 'old-webinar-2024.xlsx', uploaded_by_name: 'Admin', created_at: ago(2), updated_at: ago(2) },
+      { id: 2, phone: '9790033445', name: 'Deepa S', email: 'deepa@example.com', city: 'Trichy', note: 'Asked for Tamil batch', extra: { Batch: 'B12', Age: '46' }, in_crm: false, source_file: 'camp-list.csv', uploaded_by_name: 'Admin', created_at: ago(9), updated_at: ago(9) },
+      { id: 1, phone: '9790044556', name: 'Ganesh V', email: '', city: '', note: '', extra: null, in_crm: false, source_file: 'camp-list.csv', uploaded_by_name: 'Admin', created_at: ago(9), updated_at: ago(9) },
+    ]
+    const q = String(query.q || '').toLowerCase()
+    const rows = all.filter((r) => !q || r.phone.includes(q) || `${r.name} ${r.email} ${r.city}`.toLowerCase().includes(q))
+    return { ready: true, rows, total: rows.length, inCrm: rows.filter((r) => r.in_crm).length, page: 1, size: 50, canUpload: true }
+  } },
   // Marketing → Meta Retargeting: Cancelled / Not converted leads unchanged for 15+ days.
   { method: 'GET', path: /^\/meta-retargeting(\/export)?$/, data: ({ query }) => {
     const ago = (d) => new Date(Date.now() - d * 86400000).toISOString()

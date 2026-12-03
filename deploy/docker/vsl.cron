@@ -1,0 +1,5 @@
+# VSL host cron (install at the switch-over:  crontab /opt/vsl/docker/vsl.cron)
+# Nightly DB backup at 02:30 IST (same moment as the old server's 21:00 UTC job).
+30 2 * * * cd /opt/vsl/docker && docker compose run --rm backup >> /opt/vsl/backups/backup.log 2>&1
+# SSL renewal check, Mondays 04:00 IST; nginx reloads to pick up any renewed certificate.
+0 4 * * 1 cd /opt/vsl/docker && docker compose run --rm certbot renew --webroot -w /var/www/acme --quiet >> /opt/vsl/backups/certbot.log 2>&1 && docker compose exec -T nginx nginx -s reload

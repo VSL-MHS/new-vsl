@@ -99,9 +99,12 @@ function RunLog({ job, onClose }) {
   const [err, setErr] = useState('')
   const [open, setOpen] = useState(null)        // run number shown opened
   const [onlyChanges, setOnlyChanges] = useState(false)
+  // 7 days of an every-minute job is ~10,000 runs — the newest 100 show, "Show more" adds 100.
+  const [limit, setLimit] = useState(100)
+  useEffect(() => { setLimit(100) }, [onlyChanges])
   useEffect(() => {
     let live = true
-    const load = () => adminApi.cronJobRuns(job.id)
+    const load = () => adminApi.cronJobRuns(job.id, { limit, changed: onlyChanges })
       .then((d) => { if (live) { setData(d); setErr('') } })
       .catch((e) => { if (live) setErr(e?.message || 'Could not load the runs') })
     load()
@@ -109,8 +112,8 @@ function RunLog({ job, onClose }) {
     const esc = (e) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', esc)
     return () => { live = false; clearInterval(t); window.removeEventListener('keydown', esc) }
-  }, [job.id, onClose])
-  const runs = (data?.runs || []).filter((r) => !onlyChanges || r.itemCount || r.ok === false)
+  }, [job.id, onClose, limit, onlyChanges])
+  const runs = data?.runs || []
   return createPortal(
     <div className="crl-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <aside className="crl-panel" role="dialog" aria-modal="true" aria-label={`${job.name} run log`}>
@@ -125,13 +128,13 @@ function RunLog({ job, onClose }) {
           </button>
         </header>
         <div className="crl-bar">
-          <span>{data ? `${data.runs.length} run${data.runs.length === 1 ? '' : 's'} kept (the last ${data.kept})` : ''}</span>
+          <span>{data ? `${(data.total ?? data.runs.length).toLocaleString('en-IN')} run${data.total === 1 ? '' : 's'}${onlyChanges ? ' that changed something or failed' : ''} in the last ${data.keepDays || 7} days${runs.length < (data.total ?? 0) ? ` · newest ${runs.length.toLocaleString('en-IN')} shown` : ''}` : ''}</span>
           <label className="crl-toggle"><input type="checkbox" checked={onlyChanges} onChange={(e) => setOnlyChanges(e.target.checked)} /> Only runs that changed something or failed</label>
         </div>
         <div className="crl-list">
           {err && <div className="aud-err">{err}</div>}
           {!data && !err && <div className="crl-empty">Loading…</div>}
-          {data && !runs.length && <div className="crl-empty">{data.runs.length ? 'No run changed anything.' : 'No runs logged yet — the first one shows here when it finishes.'}</div>}
+          {data && !runs.length && <div className="crl-empty">{onlyChanges && data.all ? 'No run changed anything in the last 7 days.' : 'No runs in the last 7 days — the next one shows here when it finishes.'}</div>}
           {runs.map((r) => {
             const isOpen = open === r.n
             const k = r.ok === false ? 'fail' : r.ok ? 'ok' : 'run'
@@ -149,6 +152,9 @@ function RunLog({ job, onClose }) {
               </div>
             )
           })}
+          {data && runs.length < (data.total ?? 0) && (
+            <button type="button" className="adm-btn adm-btn-ghost crl-more" onClick={() => setLimit((n) => n + 100)}>Show 100 more</button>
+          )}
         </div>
       </aside>
     </div>,

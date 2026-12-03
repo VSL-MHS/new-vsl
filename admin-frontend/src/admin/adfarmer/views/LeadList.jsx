@@ -1,7 +1,8 @@
 import Select from '../../Select.jsx'
 import React, { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { CodeRail, Empty, cx } from "../ui/bits.jsx";
+import Pager from "../../Pager.jsx";
 
 /* ==========================================================================
    THE LEADS THEMSELVES
@@ -232,28 +233,9 @@ export default function LeadList({ rows, data, fmt }) {
         </div>
       )}
 
-      {filtered.length > PAGE_SIZE && (
-        <div className="row" style={{ gap: 8, justifyContent: "center", alignItems: "center", flexWrap: "wrap", margin: "12px 0 0" }}>
-          <button type="button" className="btn btn--ghost btn--sm" disabled={current <= 1} onClick={() => setPage(current - 1)}>
-            <ChevronLeft size={13} /> Previous
-          </button>
-          {pageList(current, pages).map((p, k) =>
-            p === "…" ? (
-              <span key={`gap${k}`} style={{ color: "var(--graphite)" }}>…</span>
-            ) : (
-              <button key={p} type="button" className={cx("btn btn--ghost btn--sm", p === current && "btn--on")} onClick={() => setPage(p)}>
-                {p}
-              </button>
-            )
-          )}
-          <button type="button" className="btn btn--ghost btn--sm" disabled={current >= pages} onClick={() => setPage(current + 1)}>
-            Next <ChevronRight size={13} />
-          </button>
-          <span style={{ fontSize: 11.5, color: "var(--graphite)" }}>
-            {(current - 1) * PAGE_SIZE + 1}–{Math.min(current * PAGE_SIZE, filtered.length)} of {filtered.length}
-          </span>
-        </div>
-      )}
+      {/* One numbered pager for every list (Pager.jsx, the user's call, 2026-12-02). */}
+      <Pager page={current} pages={pages} onPage={setPage}
+        info={<>{(current - 1) * PAGE_SIZE + 1}–{Math.min(current * PAGE_SIZE, filtered.length)} of {filtered.length}</>} />
     </div>
   );
 }

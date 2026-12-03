@@ -11,11 +11,15 @@ import { getOrganic } from '../lib/organic.js'
 
 export const organicRouter = Router()
 
+// Organic is its own main page since 2026-12-02 (was Sales › Organic): its own 'organic'
+// tick decides; until that's set for someone, the old Sales › Organic / Sales tick does.
 function canSee(req) {
   if (!req.userId) return req.role === 'admin'
   const p = req.pages
-  if (Array.isArray(p)) return p.includes('appointfix') || p.includes('appointfix:organic')
-  return Boolean(p && ((p.appointfix && p.appointfix.view) || (p['appointfix:organic'] && p['appointfix:organic'].view)))
+  if (Array.isArray(p)) return p.includes('organic') || p.includes('appointfix') || p.includes('appointfix:organic')
+  if (!p) return false
+  if (p.organic !== undefined) return Boolean(p.organic && p.organic.view)
+  return Boolean((p.appointfix && p.appointfix.view) || (p['appointfix:organic'] && p['appointfix:organic'].view))
 }
 
 organicRouter.get('/', ah(async (req, res) => {
